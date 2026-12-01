@@ -11,9 +11,9 @@ Details, rules and risks: `tasks/plan.md`
   - [x] `brief/`, the zip and `Reshit_Individual_Screens/` added to `.gitignore` (they stay on your Mac, not in git)
   - Check: `git status` is clean · Files: `.gitignore`, `package.json`, existing changes
 
-- [ ] **Task 2: Lint** (S). Depends: 1. *This is what was running when the Mac froze, so it's alone.*
-  - [ ] `eslint` + `eslint-config-expo` installed directly with `npx expo install`, not auto-installed by `expo lint`
-  - [ ] `nice npx expo lint` passes
+- [x] **Task 2: Lint** (S). Depends: 1. *This is what was running when the Mac froze, so it's alone.*
+  - [x] `eslint` + `eslint-config-expo` installed directly with `npx expo install`, not auto-installed by `expo lint`
+  - [x] `nice npx expo lint` passes
   - Check: you've saved your work first; Mac stays responsive · Files: `eslint.config.js`, `package.json`
 
 - [ ] **Task 3: Tests** (S). Depends: 2.
