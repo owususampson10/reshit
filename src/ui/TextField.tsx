@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { AccessibilityInfo, TextInput, View } from "react-native";
 
+import { Icon } from "./Icon";
 import { Text } from "./Text";
 
 type Props = {
@@ -50,13 +51,7 @@ export function TextField({
       />
       {error ? (
         <View className="mt-helper flex-row items-start gap-2">
-          <View
-            className="h-5 w-5 items-center justify-center rounded-pill bg-ink"
-            aria-hidden
-          >
-            <View className="h-2 w-0.5 bg-bg-screen" />
-            <View className="mt-px h-0.5 w-0.5 bg-bg-screen" />
-          </View>
+          <Icon name="info" size={20} />
           <Text variant="caption" className="flex-1">
             {error}
           </Text>

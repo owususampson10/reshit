@@ -1,5 +1,9 @@
 /** All of the app's wording, ready for translation. */
 export const strings = {
+  brand: {
+    name: "Reshit",
+    tagline: "Start the work that matters.",
+  },
   common: {
     back: "Back",
     cancel: "Cancel",

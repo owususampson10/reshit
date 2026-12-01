@@ -3,6 +3,7 @@ import { Pressable, useWindowDimensions, View } from "react-native";
 
 import { strings } from "@/strings/en";
 
+import { Icon } from "./Icon";
 import { Text } from "./Text";
 
 /**
@@ -61,11 +62,7 @@ export function TopBar({ onBack, onCancel, title }: Props) {
         {/* Equal sides keep the title in the middle. */}
         <View className="flex-1 items-start">
           <BarButton label={strings.common.back} onPress={onBack}>
-            {/* A drawn chevron. Task 11 swaps in the icon set. */}
-            <View
-              aria-hidden
-              className="h-3 w-3 rotate-45 border-b-2 border-l-2 border-primary-text"
-            />
+            <Icon name="back" color="primary-text" />
           </BarButton>
         </View>
         {below ? null : heading}

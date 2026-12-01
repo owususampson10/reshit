@@ -6,7 +6,12 @@ import { View } from "react-native";
 
 import { useDb } from "@/db/provider";
 import { draft, outbox, outcome, rescueEpisode } from "@/db/schema";
+import { Banner } from "@/ui/Banner";
+import { Blob } from "@/ui/Blob";
 import { Button } from "@/ui/Button";
+import { Icon, ICON_NAMES } from "@/ui/Icon";
+import { Illustration } from "@/ui/Illustration";
+import { Logo, Wordmark } from "@/ui/Logo";
 import { Screen } from "@/ui/Screen";
 import { Text } from "@/ui/Text";
 import { TextField } from "@/ui/TextField";
@@ -135,9 +140,37 @@ export default function Index() {
         </>
       }
     >
-      <Text heading variant="display-title" color="ink">
-        Make it doable.
-      </Text>
+      <Wordmark tagline />
+      <View className="items-center">
+        <Logo height={150} />
+      </View>
+      <Illustration name="rest" height={120} />
+      <Blob color="lilac">
+        <Text heading variant="display-title" color="ink">
+          Go do the work.
+        </Text>
+      </Blob>
+      <Banner
+        title="Welcome back."
+        body="No backlog to clear."
+        spark
+        action={
+          <Button
+            kind="link"
+            label="Go to Reflection"
+            chevron
+            onPress={() => {}}
+          />
+        }
+      />
+      <Banner tone="words" title="If lunch ends, then I open the report." />
+      <View className="flex-row flex-wrap gap-2">
+        {ICON_NAMES.map((name) => (
+          <Icon key={name} name={name} />
+        ))}
+      </View>
+      <Illustration name="thinking" height={160} />
+      <Illustration name="writing" height={160} />
       <TextField
         label="Task title"
         value={title}

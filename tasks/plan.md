@@ -33,6 +33,8 @@ The brief, designs and starter project are ready. NativeWind is installed, and t
 | Notes up to 1000 characters, category up to 60 | Chosen by Claude; the brief sets no limit |
 | Top bar buttons are 48 high, not the README's 44 | The locked rules say 48 minimum, and rules win |
 | Buttons scroll with the page instead of sticking to the bottom | At large text a fixed stack could cover the screen |
+| The logo is the vector pack in `assets/brand` | Added by the user 2026-12-01. Letters use `ink`, so they show in dark mode |
+| Only 3 pictures are used: thinking, writing, rest | The others have stray lettering, cream corners or holes, or repeat a scene |
 | `web.output` is `single`, used for browser testing only | A server build would try to open the phone database on the server |
 | Two suggestions per barrier, as in `src/domain/barriers.ts` | Approved 2026-12-01. The brief often gives only one |
 

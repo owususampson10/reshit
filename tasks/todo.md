@@ -70,9 +70,9 @@ Details, rules and risks: `tasks/plan.md`
   - [x] Match component READMEs; grow at 200% text without clipping; labels and disabled state announced
   - Files: `src/ui/*` + tests
 
-- [ ] **Task 11: Artwork** (M). Depends: 9. Icon (`react-native-svg`), Illustration, Wordmark, Banner, Blob.
-  - [ ] Drawn Back chevron and error mark swapped for the icon set; link buttons get their trailing chevron
-  - [ ] Assets copied from the zip; art ignored by screen readers; shrinks before text does
+- [x] **Task 11: Artwork** (M). Depends: 9. Icon (`react-native-svg`), Illustration, Wordmark, Banner, Blob.
+  - [x] Drawn Back chevron and error mark swapped for the icon set; link buttons get their trailing chevron
+  - [x] Assets copied from the zip; art ignored by screen readers; shrinks before text does
   - Files: `assets/`, `src/ui/*`
 
 - [ ] **Task 12: App shell** (M). Depends: 10, 11. Three tabs + pushed flow screens.
@@ -165,7 +165,8 @@ Details, rules and risks: `tasks/plan.md`
   - [ ] Cold start under 3 s measured on a release build; upgrade from the first migration tested
 
 - [ ] **Task 27: Brand and release setup** (M). Depends: 26.
-  - [ ] Splash and icon from `00_Splash.png`; starter blue `#208AEF` and Expo icon removed; dark splash
+  - [ ] Splash and icon from the vector logo in `assets/brand`; starter blue `#208AEF` and Expo icon removed; dark splash
+  - [ ] Clean 3x pictures replace the three placeholders; `task-laptop`, `resume-laptop` and `plant-and-books` need redoing
   - [ ] App IDs and EAS profiles ready. **Building or submitting waits for your separate OK**
   - [ ] Nunito's licence notice (OFL-1.1) is included in the app
 

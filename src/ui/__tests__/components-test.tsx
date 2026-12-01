@@ -1,11 +1,16 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
-import { useState } from "react";
+import {
+  fireEvent,
+  render as renderBare,
+  screen,
+} from "@testing-library/react-native";
+import { useState, type ReactElement } from "react";
 import { AccessibilityInfo } from "react-native";
 
 import { Button } from "../Button";
 import { Screen } from "../Screen";
 import { Text } from "../Text";
 import { TextField } from "../TextField";
+import { ThemeProvider } from "../theme";
 import { TopBar } from "../TopBar";
 
 // Stand-ins that show which props they were given.
@@ -33,6 +38,9 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
 }));
 const phone = (width: number, fontScale: number) =>
   mockWindow.mockReturnValue({ width, height: 844, scale: 3, fontScale });
+
+const render = (ui: ReactElement) =>
+  renderBare(ui, { wrapper: ThemeProvider });
 
 const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
 beforeEach(() => {
