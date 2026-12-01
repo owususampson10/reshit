@@ -2,12 +2,16 @@ import { sql } from "drizzle-orm";
 import { randomUUID } from "expo-crypto";
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
 import { useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { View } from "react-native";
 
 import { useDb } from "@/db/provider";
 import { draft, outbox, outcome, rescueEpisode } from "@/db/schema";
+import { Button } from "@/ui/Button";
+import { Screen } from "@/ui/Screen";
+import { Text } from "@/ui/Text";
+import { TextField } from "@/ui/TextField";
 import { useTheme } from "@/ui/theme";
-import { type as typeStyles } from "@/ui/tokens";
+import { TopBar } from "@/ui/TopBar";
 import {
   captureDuty,
   chooseBarrier,
@@ -17,25 +21,15 @@ import {
   startNow,
 } from "@/domain/usecases";
 
-// TEMPORARY (Tasks 5 and 9): checks the database and the theme.
+// TEMPORARY (Tasks 5 to 10): checks the database, theme and components.
 // Replaced by the Now screen in Task 13.
-
-function Button({ label, onPress }: { label: string; onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      className="min-h-button justify-center rounded-md bg-primary p-4 active:bg-primary-pressed"
-      onPress={onPress}
-    >
-      <Text className="type-button text-center text-on-primary">{label}</Text>
-    </Pressable>
-  );
-}
 
 export default function Index() {
   const db = useDb();
   const { theme, preference, setPreference } = useTheme();
   const { data: drafts } = useLiveQuery(db.select().from(draft));
+  const [title, setTitle] = useState("");
+  const [action, setAction] = useState("");
   const [checks, setChecks] = useState("not run yet");
   const tables = db.all<{ name: string }>(
     sql`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '__drizzle%' ORDER BY name`,
@@ -114,37 +108,68 @@ export default function Index() {
   }
 
   return (
-    <ScrollView
-      contentContainerClassName="gap-4 p-6"
-      contentInsetAdjustmentBehavior="automatic"
+    <Screen
+      top={
+        <TopBar
+          title="Responsibility"
+          onBack={() => setChecks("Back tapped")}
+          onCancel={() => setChecks("Cancel tapped")}
+        />
+      }
+      footer={
+        <>
+          <Button label="Start now" onPress={runFlow} />
+          <Button kind="secondary" label="Make it smaller" onPress={runChecks} />
+          <Button
+            label="Save outcome"
+            onPress={() => {}}
+            disabledReason="Choose what happened first."
+          />
+          <Button
+            kind="link"
+            label="Finish for now"
+            onPress={() =>
+              db.insert(draft).values(row(`${Date.now()}`)).run()
+            }
+          />
+        </>
+      }
     >
-      <Text className="type-body text-text-muted">
-        Theme: {preference}, showing {theme}
+      <Text heading variant="display-title" color="ink">
+        Make it doable.
       </Text>
-      <Button label="Light" onPress={() => setPreference("light")} />
-      <Button label="Dark" onPress={() => setPreference("dark")} />
-      <Button label="System" onPress={() => setPreference("system")} />
-      <View className="gap-2 rounded-lg border border-border-subtle bg-bg-surface p-5">
-        <Text className="type-display-hero text-ink">display-hero</Text>
-        <Text className="type-title text-ink">title</Text>
-        <Text className="type-heading text-ink">heading</Text>
-        <Text className="type-label text-text">label</Text>
-        <Text className="type-caption text-text-subtle">caption</Text>
-        <Text className="type-tab text-tab-inactive">tab</Text>
-        <Text className="type-caption text-text-subtle">
-          {Object.keys(typeStyles).length} type styles
-        </Text>
-      </View>
-      <Text className="type-display-title text-ink">Tables: {tables.length}</Text>
-      <Text className="type-body text-text">{tables.map((t) => t.name).join(", ")}</Text>
-      <Text className="type-body text-text">Saved drafts: {drafts.length}</Text>
-      <Button
-        label="Add a draft"
-        onPress={() => db.insert(draft).values(row(`${Date.now()}`)).run()}
+      <TextField
+        label="Task title"
+        value={title}
+        onChangeText={setTitle}
+        helper="Up to 160 characters."
+        error={title.trim() ? undefined : "Type a title first."}
       />
-      <Button label="Run rescue flow" onPress={runFlow} />
-      <Button label="Run safety checks" onPress={runChecks} />
-      <Text className="type-body text-text">{checks}</Text>
-    </ScrollView>
+      <TextField
+        label="What will you actually do?"
+        value={action}
+        onChangeText={setAction}
+        multiline
+      />
+      <View className="gap-2 rounded-lg border border-border-subtle bg-bg-surface p-5">
+        <Text color="text-muted">
+          Theme: {preference}, showing {theme}
+        </Text>
+        <Text variant="caption" color="text-subtle">
+          {tables.length} tables, {drafts.length} drafts
+        </Text>
+        <Text>{checks}</Text>
+      </View>
+      <View className="gap-2">
+        {(["light", "dark", "system"] as const).map((p) => (
+          <Button
+            key={p}
+            kind="secondary"
+            label={p}
+            onPress={() => setPreference(p)}
+          />
+        ))}
+      </View>
+    </Screen>
   );
 }

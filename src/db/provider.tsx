@@ -5,7 +5,10 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Pressable, Text, View } from "react-native";
+import { strings } from "@/strings/en";
+import { Button } from "@/ui/Button";
+import { Screen } from "@/ui/Screen";
+import { Text } from "@/ui/Text";
 
 import { openDb, type Db } from "./client";
 
@@ -54,22 +57,21 @@ export function DbProvider({
   if (db) return <DbContext value={db}>{children}</DbContext>;
   if (!failed) return null;
 
-  // Plain styling and wording for now; Task 10 gives this the real design.
   return (
-    <View className="flex-1 items-center justify-center gap-4 p-6">
-      <Text className="type-body-lg text-center text-text">
-        Reshit couldn&apos;t open your saved data.
+    <Screen
+      footer={
+        <Button
+          label={strings.common.tryAgain}
+          onPress={() => {
+            setFailed(false);
+            setAttempt((n) => n + 1);
+          }}
+        />
+      }
+    >
+      <Text heading variant="heading" color="ink">
+        {strings.database.failed}
       </Text>
-      <Pressable
-        accessibilityRole="button"
-        className="min-h-touch justify-center px-6"
-        onPress={() => {
-          setFailed(false);
-          setAttempt((n) => n + 1);
-        }}
-      >
-        <Text className="type-button-secondary text-primary-text">Try again</Text>
-      </Pressable>
-    </View>
+    </Screen>
   );
 }

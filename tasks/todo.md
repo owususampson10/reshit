@@ -66,11 +66,12 @@ Details, rules and risks: `tasks/plan.md`
   - [x] Light/Dark/System switching works (NativeWind's required `darkMode` setting confirmed first)
   - Files: `src/ui/tokens.ts`, `tailwind.config.js`, `src/global.css`, `src/ui/theme.tsx`, `_layout.tsx`
 
-- [ ] **Task 10: Basic pieces** (M). Depends: 9. Text, Button, TextField, Screen layout (safe area + keyboard), TopBar.
-  - [ ] Match component READMEs; grow at 200% text without clipping; labels and disabled state announced
+- [x] **Task 10: Basic pieces** (M). Depends: 9. Text, Button, TextField, Screen layout (safe area + keyboard), TopBar.
+  - [x] Match component READMEs; grow at 200% text without clipping; labels and disabled state announced
   - Files: `src/ui/*` + tests
 
 - [ ] **Task 11: Artwork** (M). Depends: 9. Icon (`react-native-svg`), Illustration, Wordmark, Banner, Blob.
+  - [ ] Drawn Back chevron and error mark swapped for the icon set; link buttons get their trailing chevron
   - [ ] Assets copied from the zip; art ignored by screen readers; shrinks before text does
   - Files: `assets/`, `src/ui/*`
 
@@ -86,6 +87,7 @@ Details, rules and risks: `tasks/plan.md`
 - [ ] **Task 13: Capture a duty: RS02 empty + RS03** (M). Depends: 8, 12.
   - [ ] Empty Now asks "What have you been putting off?"; saving shows the duty on Now
   - [ ] Draft returns after force-quit; *Choose another* confirms before archiving
+  - [ ] Drafts have a size limit, so a huge paste can't fill the phone
   - [ ] Temporary screen removed, with any rows it saved under owners starting `probe`
   - Files: `(tabs)/index.tsx`, `responsibility.tsx`, `src/features/duty/*`
 

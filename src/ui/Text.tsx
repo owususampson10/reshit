@@ -1,0 +1,52 @@
+import { Text as NativeText, type TextProps } from "react-native";
+
+import type { TypeName } from "./tokens";
+
+// Written out in full so Tailwind can find the class names.
+const VARIANTS: Record<TypeName, string> = {
+  "display-hero": "type-display-hero",
+  "display-title": "type-display-title",
+  title: "type-title",
+  heading: "type-heading",
+  button: "type-button",
+  "button-secondary": "type-button-secondary",
+  "body-lg": "type-body-lg",
+  body: "type-body",
+  label: "type-label",
+  caption: "type-caption",
+  tab: "type-tab",
+};
+
+const COLORS = {
+  ink: "text-ink",
+  text: "text-text",
+  "text-muted": "text-text-muted",
+  /** Only on bg-screen and bg-surface. Too faint for tinted panels. */
+  "text-subtle": "text-text-subtle",
+  "primary-text": "text-primary-text",
+  "on-primary": "text-on-primary",
+  "tab-inactive": "text-tab-inactive",
+};
+
+type Props = TextProps & {
+  variant?: TypeName;
+  color?: keyof typeof COLORS;
+  /** Announced as a heading. */
+  heading?: boolean;
+};
+
+export function Text({
+  variant = "body",
+  color = "text",
+  heading,
+  className = "",
+  ...rest
+}: Props) {
+  return (
+    <NativeText
+      accessibilityRole={heading ? "header" : undefined}
+      {...rest}
+      className={`${VARIANTS[variant]} ${COLORS[color]} ${className}`}
+    />
+  );
+}

@@ -11,7 +11,14 @@ const px = (group, prefix) =>
     ]),
   );
 
-const spacing = { 0: "0px", ...px(tokens.spacing, "space-") };
+const spacing = {
+  0: "0px",
+  px: "1px",
+  0.5: "2px",
+  // TextField's helper sits 6 below the field, off the 4-point grid on purpose.
+  helper: "6px",
+  ...px(tokens.spacing, "space-"),
+};
 const sizes = px(tokens.size, "size-");
 
 /** @type {import('tailwindcss').Config} */
@@ -34,6 +41,7 @@ module.exports = {
       ),
     },
     spacing,
+    borderWidth: { 0: "0px", DEFAULT: "1px", field: "1.5px", 2: "2px" },
     borderRadius: { none: "0px", ...px(tokens.radius, "radius-") },
     minHeight: { 0: "0px", full: "100%", ...sizes },
     minWidth: { 0: "0px", full: "100%", ...sizes },
@@ -45,7 +53,7 @@ module.exports = {
   },
   plugins: [
     // type-title and so on: family, size, line height and spacing together.
-    plugin(({ addUtilities }) =>
+    plugin(({ addUtilities }) => {
       addUtilities(
         Object.fromEntries(
           Object.entries(tokens.type).map(([name, style]) => [
@@ -58,7 +66,14 @@ module.exports = {
             },
           ]),
         ),
-      ),
-    ),
+      );
+      // body-lg without its line height, which shifts text inside iOS fields.
+      addUtilities({
+        ".type-input": {
+          fontFamily: tokens.type["body-lg"].fontFamily,
+          fontSize: `${tokens.type["body-lg"].fontSize}px`,
+        },
+      });
+    }),
   ],
 };

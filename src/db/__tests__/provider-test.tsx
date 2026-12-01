@@ -40,6 +40,10 @@ test("a failure is explained without technical details, and can be retried", asy
   mockOpenDb.mockResolvedValueOnce(fakeDb);
   await renderApp();
   expect(screen.queryByText(/SQLITE_CORRUPT|secret/)).toBeNull();
+  // Scrolls, so large text can't push the button off the screen.
+  expect(screen.getByTestId("screen-scroll")).toContainElement(
+    screen.getByRole("button", { name: "Try again" }),
+  );
 
   await fireEvent.press(await screen.findByRole("button", { name: "Try again" }));
   expect(await screen.findByText("ready")).toBeOnTheScreen();

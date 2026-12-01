@@ -31,6 +31,8 @@ The brief, designs and starter project are ready. NativeWind is installed, and t
 | A DRAFT may close as blocked, deferred or rested | Approved 2026-12-01. The brief's rest, blocked and switch-duty paths need it |
 | A repeated barrier means the last episode of the same duty | Default chosen by Claude, not confirmed by the user yet |
 | Notes up to 1000 characters, category up to 60 | Chosen by Claude; the brief sets no limit |
+| Top bar buttons are 48 high, not the README's 44 | The locked rules say 48 minimum, and rules win |
+| Buttons scroll with the page instead of sticking to the bottom | At large text a fixed stack could cover the screen |
 | `web.output` is `single`, used for browser testing only | A server build would try to open the phone database on the server |
 | Two suggestions per barrier, as in `src/domain/barriers.ts` | Approved 2026-12-01. The brief often gives only one |
 
