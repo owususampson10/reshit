@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react-native";
+import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { AccessibilityInfo, Dimensions } from "react-native";
 import { renderRouter, testRouter } from "expo-router/testing-library";
 
@@ -6,6 +6,8 @@ import { openDb } from "../src/db/client";
 import { responsibility, supportPref } from "../src/db/schema";
 import { createTestDb } from "../src/db/testing/test-db";
 
+// root-layout-test covers how long the splash stays.
+jest.mock("../src/ui/splash-time", () => ({ SPLASH_MS: 0 }));
 jest.mock("../src/global.css", () => ({}));
 jest.mock("../src/db/client", () => ({ openDb: jest.fn() }));
 jest.mock("expo-font", () => ({ useFonts: () => [true, null] }));
@@ -28,7 +30,6 @@ beforeEach(async () => {
 });
 afterEach(() => created.sqlite.close());
 
-// The splash covers everything for a moment; these tests look past it.
 
 const START = "Get started as guest";
 const press = (role: "button" | "tab", name: string) =>
@@ -38,6 +39,7 @@ const tab = (name: string) => screen.getByRole("button", { name });
 
 async function open(initialUrl = "/") {
   await renderRouter("./src/app", { initialUrl });
+  await waitFor(() => expect(screen.queryByTestId("splash")).toBeNull());
 }
 async function openAsGuest() {
   await open();

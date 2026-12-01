@@ -9,10 +9,8 @@ import { DbProvider } from "@/db/provider";
 import { ProfileProvider, useProfile } from "@/features/profile/ProfileProvider";
 import { fonts } from "@/ui/fonts";
 import { Splash } from "@/ui/Splash";
+import { SPLASH_MS } from "@/ui/splash-time";
 import { ThemeProvider, useTheme } from "@/ui/theme";
-
-/** Long enough to see the splash, even when everything loads at once. */
-const SPLASH_MS = 1500;
 
 // The phone's own splash stays up until ours can take over.
 SplashScreen.preventAutoHideAsync();
