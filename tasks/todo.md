@@ -1,0 +1,162 @@
+# Reshit v1.0 tasks
+
+Details, rules and risks: `tasks/plan.md`
+
+## Phase 0: Safe starting point
+
+- [x] **Task 0: Save the plan** (S). Copy this into `tasks/plan.md` and a tick-box list into `tasks/todo.md`.
+
+- [x] **Task 1: Clean baseline commit** (S). Branch `build/v1`.
+  - [x] NativeWind setup and starter cleanup committed; broken `reset-project` script removed from `package.json`
+  - [x] `brief/`, the zip and `Reshit_Individual_Screens/` added to `.gitignore` (they stay on your Mac, not in git)
+  - Check: `git status` is clean · Files: `.gitignore`, `package.json`, existing changes
+
+- [ ] **Task 2: Lint** (S). Depends: 1. *This is what was running when the Mac froze, so it's alone.*
+  - [ ] `eslint` + `eslint-config-expo` installed directly with `npx expo install`, not auto-installed by `expo lint`
+  - [ ] `nice npx expo lint` passes
+  - Check: you've saved your work first; Mac stays responsive · Files: `eslint.config.js`, `package.json`
+
+- [ ] **Task 3: Tests** (S). Depends: 2.
+  - [ ] `jest-expo`, Jest 30, `@testing-library/react-native` 14+; NativeWind components render in a test
+  - [ ] One tiny test passes with `--maxWorkers=1`
+  - Check: `npm test` · Files: `package.json`, `tsconfig.json`, one test
+
+## Phase 1: Prove the risky parts
+
+- [ ] **Task 4: Database on the iPhone** (M). Depends: 3.
+  - [ ] `expo-sqlite`, Drizzle and its migrations work in Expo Go; a saved row is still there after a force-quit
+  - [ ] `useLiveQuery` refreshes the screen (`enableChangeListener: true`)
+  - [ ] NativeWind still works: `inline-import` is **merged** into `babel.config.js`; `sourceExts.push('sql')` goes **before** `withNativeWind`
+  - Check: on iPhone · Files: `babel.config.js`, `metro.config.js`, `drizzle.config.ts`, `src/db/client.ts`, temporary screen
+  - Watch: install SDK 58's `expo-sqlite`, not Drizzle docs' `@next`; pin a Drizzle version. Expo's exclusive transactions open a new connection without foreign keys, so use Drizzle's transaction with a **synchronous** callback and confirm rollback works.
+
+- [ ] **Task 5: Full schema** (M). Depends: 4.
+  - [ ] 6 brief tables + `outbox` + a local-only `draft` table (autosave needs one; action text can't be blank in `action_plan`)
+  - [ ] The database itself enforces: one current duty; one open episode per duty; one outcome per episode
+  - [ ] Support level defaults to Guided, reminders to off
+  - Check: migration runs on iPhone and in a Node test · Files: `src/db/schema.ts`, `sync.ts`, migrations, test
+  - Watch: first pick a Node SQLite driver that works on macOS 12 + Node 22 (`better-sqlite3` or built-in `node:sqlite`). Repositories receive the db as an argument so both work.
+
+- [ ] **Task 6: State machine** (S). Depends: 3.
+  - [ ] `DRAFT → READY → ACTIVE → STARTED → CLOSED`; every allowed move passes, every other move is rejected
+  - [ ] *Finished* needs a confirmed start; a timer can never change state
+  - Files: `src/domain/episode.ts` + test
+
+- [ ] **Task 7: Barrier and input rules** (S). Depends: 3.
+  - [ ] 8 barriers + skip, with rule version; same barrier twice in a row gives a different, dismissable suggestion
+  - [ ] Title 1–160 and action/signal 1–240 after trimming; no reminder in the past
+  - Files: `src/domain/barriers.ts`, `validation.ts` + tests
+
+- [ ] **Task 8: Repositories and core use-cases** (M). Depends: 5, 6, 7.
+  - [ ] Capture, plan, start, confirm, record outcome; each saves record + outbox row together or not at all
+  - [ ] Doing the same start/outcome twice leaves one timestamp/record
+  - [ ] Switching duty archives the old one and closes its open episode as *deferred*
+  - Files: `src/db/repositories.ts`, `src/domain/usecases.ts` + tests
+
+- [ ] **Checkpoint 1:** tests pass; data survives a force-quit on your iPhone. You say go.
+
+## Phase 2: Look and feel
+
+- [ ] **Task 9: Tokens, fonts, theme** (M). Depends: 4.
+  - [ ] Colours, type, spacing, radius from `native/tokens.ts`; no raw hex in screens
+  - [ ] 5 Nunito fonts load before the first screen. Each weight is its own font family; never use `font-bold`
+  - [ ] Light/Dark/System switching works (NativeWind's required `darkMode` setting confirmed first)
+  - Files: `src/ui/tokens.ts`, `tailwind.config.js`, `src/global.css`, `src/ui/theme.tsx`, `_layout.tsx`
+
+- [ ] **Task 10: Basic pieces** (M). Depends: 9. Text, Button, TextField, Screen layout (safe area + keyboard), TopBar.
+  - [ ] Match component READMEs; grow at 200% text without clipping; labels and disabled state announced
+  - Files: `src/ui/*` + tests
+
+- [ ] **Task 11: Artwork** (M). Depends: 9. Icon (`react-native-svg`), Illustration, Wordmark, Banner, Blob.
+  - [ ] Assets copied from the zip; art ignored by screen readers; shrinks before text does
+  - Files: `assets/`, `src/ui/*`
+
+- [ ] **Task 12: App shell** (M). Depends: 10, 11. Three tabs + pushed flow screens.
+  - [ ] Now · Reflection · Settings with pill tab bar; no tabs inside flows; Android back works
+  - [ ] Welcome shows only until the guest profile is created; no permission prompt
+  - Files: `src/app/_layout.tsx`, `src/app/(tabs)/_layout.tsx`, `welcome.tsx`, `src/ui/TabBar.tsx`
+
+- [ ] **Checkpoint 2:** Welcome and tabs on your iPhone, compared with the pictures in light and dark.
+
+## Phase 3: The rescue flow (the heart of the app)
+
+- [ ] **Task 13: Capture a duty: RS02 empty + RS03** (M). Depends: 8, 12.
+  - [ ] Empty Now asks "What have you been putting off?"; saving shows the duty on Now
+  - [ ] Draft returns after force-quit; *Choose another* confirms before archiving
+  - Files: `(tabs)/index.tsx`, `responsibility.tsx`, `src/features/duty/*`
+
+- [ ] **Task 14: Barrier: RS04** (M). Depends: 13.
+  - [ ] Pick one of 8 tiles or Skip; selected tile shows a tick; one column at very large text
+  - Files: `barrier.tsx`, `src/ui/BarrierTile.tsx`, `src/features/rescue/*`
+
+- [ ] **Task 15: Rest and blocked paths** (S). Depends: 14.
+  - [ ] Need rest → pause or shrink; Missing something → "What do you need before you can begin?" saved
+  - [ ] *Start now* stays possible; neither is worded as failure
+
+- [ ] **Task 16: First action: RS05** (M). Depends: 14.
+  - [ ] Two fields with autosave; barrier-matched hint; *Make it smaller* lets the user rewrite it
+  - [ ] *Start now* → ACTIVE. Saving takes under 300 ms on the iPhone
+
+- [ ] **Task 17: Action mode: RS07** (M). Depends: 16.
+  - [ ] Only *I've started* confirms; then *Finish for now* replaces it; *Change plan* returns to READY before a start
+  - [ ] Timer optional, records nothing; force-quit reopens in the same state
+
+- [ ] **Task 18: Outcome: RS08** (M). Depends: 17.
+  - [ ] 5 equal choices; Finished without a start offers to confirm it in the same step
+  - [ ] Double tap saves once; optional note and next action; Now shows the last action
+  - [ ] *Start now* on Now skips the barrier (RS-F11)
+
+- [ ] **Checkpoint 3 (biggest one):** in **airplane mode** on your iPhone: capture → skip → start → finish → reopen shows one outcome. Setup takes under 60 seconds. Force-quit at every step.
+
+## Phase 4: Cues and coming back
+
+- [ ] **Task 19: Cue without reminder: RS06** (M). Depends: 16.
+  - [ ] If/then text, optional date/time; works offline and with no permission; past times refused for reminders
+  - Files: `cue.tsx`, `src/ui/SelectField.tsx`, `src/features/cue/*`
+
+- [ ] **Task 20: Reminders** (M). Depends: 19.
+  - [ ] Off by default; permission asked only when switched on; if denied, cue still saves
+  - [ ] Generic text ("You have something planned"); quiet hours respected; cancelled on close/switch/delete
+  - [ ] Tap opens that duty, or Now if it's gone; Android channel created; no exact-alarm permission
+  - [ ] Records whether a start came from a reminder, a cue, or neither
+  - Files: `src/device/notifications.ts`, `src/features/cue/*` + tests
+
+- [ ] **Task 21: Resume and missed cues: RS09** (M). Depends: 18, 20.
+  - [ ] Interrupted → "Continue where you left off."; after 7 days away → one next action, no backlog
+  - [ ] Missed cue → offer new cue or remove; never more reminders
+  - [ ] At most one opted-in return message after a quiet week
+
+- [ ] **Checkpoint 4:** reminder allowed, denied and tapped on your iPhone; date moved forward 7 days.
+
+## Phase 5: Reflection, support, settings
+
+- [ ] **Task 22: Reflection: RS10** (M). Depends: 18.
+  - [ ] Real 7-day counts by local day: starts, finishes, missing outcomes, starts without a reminder
+  - [ ] Chart has labels and a text version; empty week handled kindly; no scores or praise
+
+- [ ] **Task 23: Support level: RS11** (M). Depends: 20, 22.
+  - [ ] Guided/Light/Independent change what's shown; each change records where it came from
+  - [ ] After 3 confirmed starts: one offer. Declining keeps the level. Never automatic
+
+- [ ] **Task 24: Settings display: RS12** (M). Depends: 9, 20.
+  - [ ] Theme, text size (follows phone by default), notifications + test reminder, quiet hours; all survive restart
+  - [ ] Help page with FAQ; Support level reachable from here
+
+- [ ] **Task 25: Privacy, export, delete** (M). Depends: 8, 20.
+  - [ ] Privacy page says what's stored; consent defaults off
+  - [ ] Export readable JSON + CSV through the share sheet; temporary files removed
+  - [ ] Delete confirms, cancels reminders, wipes all tables and drafts, returns to Welcome
+
+- [ ] **Checkpoint 5:** every screen reviewed on your iPhone in light, dark and largest text.
+
+## Phase 6: Ready for testers
+
+- [ ] **Task 26: Quality pass** (M). Depends: all.
+  - [ ] Design `QA-CHECKLIST.md` done; VoiceOver through the whole flow; reduced motion; small screen
+  - [ ] Cold start under 3 s measured on a release build; upgrade from the first migration tested
+
+- [ ] **Task 27: Brand and release setup** (M). Depends: 26.
+  - [ ] Splash and icon from `00_Splash.png`; starter blue `#208AEF` and Expo icon removed; dark splash
+  - [ ] App IDs and EAS profiles ready. **Building or submitting waits for your separate OK**
+
+- [ ] **Checkpoint 6:** full acceptance list below passes.
