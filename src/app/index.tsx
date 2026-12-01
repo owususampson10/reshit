@@ -52,7 +52,10 @@ function Probe() {
   const [result, setResult] = useState("not run yet");
 
   return (
-    <ScrollView contentContainerClassName="gap-4 p-6">
+    <ScrollView
+      contentContainerClassName="gap-4 p-6"
+      contentInsetAdjustmentBehavior="automatic"
+    >
       <Text className="text-3xl text-teal-800">Saved rows: {data.length}</Text>
       {error ? <Text className="text-red-700">{error.message}</Text> : null}
       <Button label="1. Add a row" onPress={addRow} />

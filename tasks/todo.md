@@ -23,10 +23,10 @@ Details, rules and risks: `tasks/plan.md`
 
 ## Phase 1: Prove the risky parts
 
-- [ ] **Task 4: Database on the iPhone** (M). Depends: 3.
-  - [ ] `expo-sqlite`, Drizzle and its migrations work in Expo Go; a saved row is still there after a force-quit
-  - [ ] `useLiveQuery` refreshes the screen (`enableChangeListener: true`)
-  - [ ] NativeWind still works: `inline-import` is **merged** into `babel.config.js`; `sourceExts.push('sql')` goes **before** `withNativeWind`
+- [x] **Task 4: Database on the iPhone** (M). Depends: 3.
+  - [x] `expo-sqlite`, Drizzle and its migrations work in Expo Go; a saved row is still there after a force-quit
+  - [x] `useLiveQuery` refreshes the screen (`enableChangeListener: true`)
+  - [x] NativeWind still works: `inline-import` is **merged** into `babel.config.js`; `sourceExts.push('sql')` goes **before** `withNativeWind`
   - Check: on iPhone · Files: `babel.config.js`, `metro.config.js`, `drizzle.config.ts`, `src/db/client.ts`, temporary screen
   - Watch: install SDK 58's `expo-sqlite`, not Drizzle docs' `@next`; pin a Drizzle version. Expo's exclusive transactions open a new connection without foreign keys, so use Drizzle's transaction with a **synchronous** callback and confirm rollback works.
 
