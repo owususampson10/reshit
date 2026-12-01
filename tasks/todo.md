@@ -34,6 +34,7 @@ Details, rules and risks: `tasks/plan.md`
   - [ ] 6 brief tables + `outbox` + a local-only `draft` table (autosave needs one; action text can't be blank in `action_plan`)
   - [ ] The database itself enforces: one current duty; one open episode per duty; one outcome per episode
   - [ ] Support level defaults to Guided, reminders to off
+  - [ ] `rescue_episode` also stores the suggestion shown (not in the brief; `suggestFor` needs it to spot repeats)
   - Check: migration runs on iPhone and in a Node test · Files: `src/db/schema.ts`, `sync.ts`, migrations, test
   - Watch: first pick a Node SQLite driver that works on macOS 12 + Node 22 (`better-sqlite3` or built-in `node:sqlite`). Repositories receive the db as an argument so both work.
 
@@ -51,6 +52,7 @@ Details, rules and risks: `tasks/plan.md`
   - [ ] Capture, plan, start, confirm, record outcome; each saves record + outbox row together or not at all
   - [ ] Doing the same start/outcome twice leaves one timestamp/record
   - [ ] Switching duty archives the old one and closes its open episode as *deferred*
+  - [ ] Decide whether a repeated barrier means the last episode of the same duty or of any duty
   - Files: `src/db/repositories.ts`, `src/domain/usecases.ts` + tests
 
 - [ ] **Checkpoint 1:** tests pass; data survives a force-quit on your iPhone. You say go.
