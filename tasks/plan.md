@@ -29,6 +29,7 @@ The brief, designs and starter project are ready. NativeWind is installed, and t
 | JS tabs with a custom tab bar | Native tabs can't match the design's pill |
 | Clock is passed into use-cases | So tests can control dates |
 | A DRAFT may close as blocked, deferred or rested | Approved 2026-12-01. The brief's rest, blocked and switch-duty paths need it |
+| A repeated barrier means the last episode of the same duty | Default chosen by Claude, not confirmed by the user yet |
 | `web.output` is `single`, used for browser testing only | A server build would try to open the phone database on the server |
 | Two suggestions per barrier, as in `src/domain/barriers.ts` | Approved 2026-12-01. The brief often gives only one |
 

@@ -62,6 +62,7 @@ Details, rules and risks: `tasks/plan.md`
 - [ ] **Task 9: Tokens, fonts, theme** (M). Depends: 4.
   - [ ] Colours, type, spacing, radius from `native/tokens.ts`; no raw hex in screens
   - [ ] 5 Nunito fonts load before the first screen. Each weight is its own font family; never use `font-bold`
+  - [ ] Splash stays up until fonts and the database are ready (`DbProvider` shows nothing while it loads)
   - [ ] Light/Dark/System switching works (NativeWind's required `darkMode` setting confirmed first)
   - Files: `src/ui/tokens.ts`, `tailwind.config.js`, `src/global.css`, `src/ui/theme.tsx`, `_layout.tsx`
 
@@ -85,6 +86,7 @@ Details, rules and risks: `tasks/plan.md`
 - [ ] **Task 13: Capture a duty: RS02 empty + RS03** (M). Depends: 8, 12.
   - [ ] Empty Now asks "What have you been putting off?"; saving shows the duty on Now
   - [ ] Draft returns after force-quit; *Choose another* confirms before archiving
+  - [ ] Temporary screen removed, with any rows it saved under owner `probe`
   - Files: `(tabs)/index.tsx`, `responsibility.tsx`, `src/features/duty/*`
 
 - [ ] **Task 14: Barrier: RS04** (M). Depends: 13.
