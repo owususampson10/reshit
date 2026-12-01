@@ -94,3 +94,8 @@ test("a closed episode stays closed for every event", () => {
     });
   }
 });
+
+test.each(EPISODE_STATES)("an unknown outcome cannot close %s", (state) => {
+  const close = { type: "CLOSE", outcome: "won" } as unknown as EpisodeEvent;
+  expect(transition(state, close).ok).toBe(false);
+});

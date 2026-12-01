@@ -29,6 +29,7 @@ The brief, designs and starter project are ready. NativeWind is installed, and t
 | JS tabs with a custom tab bar | Native tabs can't match the design's pill |
 | Clock is passed into use-cases | So tests can control dates |
 | A DRAFT may close as blocked, deferred or rested | Approved 2026-12-01. The brief's rest, blocked and switch-duty paths need it |
+| `web.output` is `single`, used for browser testing only | A server build would try to open the phone database on the server |
 | Two suggestions per barrier, as in `src/domain/barriers.ts` | Approved 2026-12-01. The brief often gives only one |
 
 **Where pictures and rules disagree, rules win** (the design system says so): only *I've started* shows first, then *Finish for now* replaces it; reminders start off; the Reflection chart uses real data.
@@ -49,7 +50,9 @@ Tooling → database proof → schema + repositories ┐
 2. Write the failing test first, then the code.
 3. `npx tsc --noEmit`, lint and tests pass. Then one commit, only that task's files.
 4. **Mac safety:** run heavy commands one at a time with `nice`; Jest with `--maxWorkers=1`; Expo with `--max-workers 1`. Stop the dev server during installs and lint.
-5. Each screen: light + dark, large text, screen reader labels, 48 pt touch targets, keyboard doesn't cover buttons, error keeps what was typed.
+5. Claude tests in the browser before handing over, and fixes what it finds: `npx expo start`, then `npm run web:test-proxy`, then http://localhost:8090. The user only looks at the result on the iPhone. Say what a browser can't prove (notifications, force-quit, safe area, keyboard, VoiceOver, native SQLite).
+6. Before each commit that finishes a task: run the `agent-skills` code-review and security skills, and break the new code on purpose to prove the tests notice.
+7. Each screen: light + dark, large text, screen reader labels, 48 pt touch targets, keyboard doesn't cover buttons, error keeps what was typed.
 
 ---
 

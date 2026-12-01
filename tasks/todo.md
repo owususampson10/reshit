@@ -148,6 +148,7 @@ Details, rules and risks: `tasks/plan.md`
   - [ ] Privacy page says what's stored; consent defaults off
   - [ ] Export readable JSON + CSV through the share sheet; temporary files removed
   - [ ] Delete confirms, cancels reminders, wipes all tables and drafts, returns to Welcome
+  - [ ] Decide whether phone backups (Google and iCloud) may hold the database; Android allows it by default
 
 - [ ] **Checkpoint 5:** every screen reviewed on your iPhone in light, dark and largest text.
 

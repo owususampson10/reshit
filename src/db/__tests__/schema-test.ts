@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 
 import {
+  actionPlan,
   outcome,
   rescueEpisode,
   responsibility,
@@ -120,8 +121,26 @@ test("an episode needs a real duty", () => {
   );
 });
 
+test("one plan per episode", () => {
+  db.insert(responsibility).values(duty("d1")).run();
+  db.insert(rescueEpisode).values(episode("e1")).run();
+  const plan = (id: string) => ({
+    ...base(id),
+    episodeId: "e1",
+    actionText: "Open it",
+    startSignal: "It's open",
+  });
+  db.insert(actionPlan).values(plan("p1")).run();
+  expect(() => db.insert(actionPlan).values(plan("p2")).run()).toThrow(
+    /UNIQUE/,
+  );
+});
+
 test("support starts as Guided with reminders off", () => {
-  db.insert(supportPref).values(base("s1")).run();
+  // Raw SQL, because Drizzle fills in defaults itself and would hide a wrong one.
+  sqlite.exec(
+    `INSERT INTO support_pref (id, owner_id, created_at, updated_at) VALUES ('s1', 'guest', '${NOW}', '${NOW}')`,
+  );
   expect(
     db.select().from(supportPref).where(eq(supportPref.id, "s1")).get(),
   ).toMatchObject({
@@ -132,6 +151,13 @@ test("support starts as Guided with reminders off", () => {
     quietHours: null,
     revision: 1,
   });
+});
+
+test("one support setting per owner", () => {
+  db.insert(supportPref).values(base("s1")).run();
+  expect(() => db.insert(supportPref).values(base("s2")).run()).toThrow(
+    /UNIQUE/,
+  );
 });
 
 test("a failed transaction saves nothing", () => {
