@@ -19,6 +19,7 @@ type Props = {
   /** How far down the panel starts, in design pixels. */
   panelTop: number;
   wordmarkWidth?: number;
+  tagline?: "tab" | "now";
   children: ReactNode;
 };
 
@@ -28,6 +29,7 @@ export function TabScreen({
   artTop = 0,
   panelTop,
   wordmarkWidth = 118,
+  tagline = "tab",
   children,
 }: Props) {
   const scale = useDesignScale();
@@ -45,7 +47,7 @@ export function TabScreen({
         className="pl-4"
         style={{ minHeight: showArt ? panelTop * scale : undefined }}
       >
-        <Wordmark width={wordmarkWidth * scale} />
+        <Wordmark width={wordmarkWidth * scale} tagline={tagline} />
       </View>
       {children}
     </Screen>

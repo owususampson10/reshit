@@ -3,17 +3,21 @@ import Svg, { Path } from "react-native-svg";
 
 import { Decorative } from "./Decorative";
 import { useDesignScale } from "./scale";
-import { colors } from "./tokens";
+import { useTheme } from "./theme";
+import { colors, type ColorName } from "./tokens";
 
 // Shapes traced from the screen designs, and where each picture sits on its
-// shape. All numbers are design pixels. Shapes stay light in dark mode, because
-// dark hair would disappear against a dark one.
-const light = colors.light;
+// shape. All numbers are design pixels.
 
 type Piece = {
   width: number;
   height: number;
-  shape?: { path: string; color: string };
+  shape?: {
+    path: string;
+    color: ColorName;
+    /** Goes dark with the app. Left out where a person has dark hair. */
+    themed?: boolean;
+  };
   image: {
     source: ImageSourcePropType;
     left: number;
@@ -32,7 +36,7 @@ const PIECES = {
     height: 160,
     shape: {
       path: "M0 160C18 118 52 116 66 72C86 14 150 -2 215 0C252 1 278 14 290 28V160Z",
-      color: light["primary-tint-strong"],
+      color: "primary-tint-strong",
     },
     image: {
       source: REST,
@@ -47,7 +51,7 @@ const PIECES = {
     height: 226,
     shape: {
       path: "M6 60C34 60 40 48 56 28C84 -8 150 -6 184 16C214 36 220 60 232 92V226H0Z",
-      color: light["primary-tint-strong"],
+      color: "primary-tint-strong",
     },
     image: {
       source: REST,
@@ -62,7 +66,8 @@ const PIECES = {
     height: 168,
     shape: {
       path: "M0 100C20 78 50 80 74 70C92 60 92 34 112 14C140 -8 190 -2 216 18C234 34 236 60 244 74V168H0Z",
-      color: light["primary-tint-strong"],
+      color: "primary-tint-strong",
+      themed: true,
     },
     image: {
       source: require("../../assets/illustrations/plant-books.webp"),
@@ -77,7 +82,8 @@ const PIECES = {
     height: 147,
     shape: {
       path: "M0 147C4 118 22 112 52 100C84 88 70 52 92 28C116 4 150 0 190 0V147Z",
-      color: light.pink,
+      color: "pink",
+      themed: true,
     },
     image: {
       source: require("../../assets/illustrations/laptop-books.webp"),
@@ -92,7 +98,7 @@ const PIECES = {
     height: 196,
     shape: {
       path: "M0 120C0 70 14 34 66 26C110 18 140 46 190 22C232 2 290 6 320 14C360 24 404 60 404 130C404 168 400 188 384 196H20C6 190 0 160 0 120Z",
-      color: light.sun,
+      color: "sun",
     },
     image: {
       source: require("../../assets/illustrations/writing.webp"),
@@ -119,7 +125,9 @@ type Props = { name: keyof typeof PIECES; shrink?: number };
 
 export function Art({ name, shrink = 1 }: Props) {
   const scale = useDesignScale() * shrink;
+  const theme = useTheme();
   const { width, height, shape, image }: Piece = PIECES[name];
+  const palette = shape?.themed ? theme.colors : colors.light;
 
   return (
     <Decorative>
@@ -135,7 +143,7 @@ export function Art({ name, shrink = 1 }: Props) {
               height="100%"
               viewBox={`0 0 ${width} ${height}`}
             >
-              <Path d={shape.path} fill={shape.color} />
+              <Path d={shape.path} fill={palette[shape.color]} />
             </Svg>
           </View>
         ) : null}

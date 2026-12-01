@@ -62,7 +62,7 @@ module.exports = {
       ...spacing,
       ...sizes,
     },
-    maxWidth: { full: "100%", title: "66%" },
+    maxWidth: { full: "100%", title: "71%" },
     extend: { inset: { half: "46%" } },
     fontSize: {},
     fontFamily: {},

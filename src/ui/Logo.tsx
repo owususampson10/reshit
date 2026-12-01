@@ -64,7 +64,11 @@ const BARS = "M592 428 L617 375 M625 447 L673 420 M631 486 L675 488";
 /** The name stops growing here, so it can't push content off the screen. */
 const MAX_GROWTH = 1.3;
 
-const TAGLINES = { welcome: "tagline", small: "caption" } as const;
+const TAGLINES = {
+  welcome: "tagline",
+  tab: "caption",
+  now: "tagline-small",
+} as const;
 
 type WordmarkProps = {
   /** Width of the lettering, measured from the design. */
@@ -73,7 +77,7 @@ type WordmarkProps = {
 };
 
 /** The green name with three bars, at the top of Welcome and the tab screens. */
-export function Wordmark({ width, tagline = "small" }: WordmarkProps) {
+export function Wordmark({ width, tagline = "tab" }: WordmarkProps) {
   const { colors } = useTheme();
   const { fontScale } = useWindowDimensions();
   const full =

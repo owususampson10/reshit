@@ -16,7 +16,12 @@ export default function Now() {
   const showArt = useWindowDimensions().fontScale < HIDE_ART_FROM;
 
   return (
-    <TabScreen art={<Art name="now" />} panelTop={146} wordmarkWidth={115}>
+    <TabScreen
+      art={<Art name="now" />}
+      panelTop={146}
+      wordmarkWidth={115}
+      tagline="now"
+    >
       <View className="gap-3 px-1">
         <Banner
           title={strings.now.welcomeBack}

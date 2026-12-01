@@ -141,6 +141,20 @@ describe("Art", () => {
     expect(await widthAt(1400)).toBe(480);
   });
 
+  test.each(["task", "settings"] as const)(
+    "%s has no person, so its shape goes dark and text on it stays readable",
+    async (name) => {
+      await show(
+        <Themed theme="dark">
+          <Art name={name} />
+        </Themed>,
+      );
+      const color = name === "task" ? "pink" : "primary-tint-strong";
+      expect(drawn()).toContain(argb(colors.dark[color]));
+      expect(drawn()).not.toContain(argb(colors.light[color]));
+    },
+  );
+
   test("shapes stay light in dark mode, so dark hair shows", async () => {
     await show(
       <Themed theme="dark">
