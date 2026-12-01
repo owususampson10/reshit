@@ -1,6 +1,9 @@
 export const TITLE_MAX = 160;
+export const CATEGORY_MAX = 60;
 export const ACTION_MAX = 240;
 export const START_SIGNAL_MAX = 240;
+export const NEXT_ACTION_MAX = 240;
+export const NOTE_MAX = 1000;
 
 export type Validated<T, E extends string> =
   | { ok: true; value: T }
@@ -23,6 +26,26 @@ export const validateAction = (input: string) =>
 
 export const validateStartSignal = (input: string) =>
   validateText(input, START_SIGNAL_MAX);
+
+/** Optional text: blank means the user left it out, so it is stored as null. */
+function validateOptional(
+  input: string | undefined,
+  max: number,
+): Validated<string | null, "too_long"> {
+  const result = validateText(input ?? "", max);
+  if (result.ok) return result;
+  if (result.error === "blank") return { ok: true, value: null };
+  return { ok: false, error: result.error };
+}
+
+export const validateCategory = (input?: string) =>
+  validateOptional(input, CATEGORY_MAX);
+
+export const validateNote = (input?: string) =>
+  validateOptional(input, NOTE_MAX);
+
+export const validateNextAction = (input?: string) =>
+  validateOptional(input, NEXT_ACTION_MAX);
 
 /** `now` is passed in so tests and use-cases control the clock. */
 export function validateReminderAt(

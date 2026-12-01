@@ -1,0 +1,374 @@
+import {
+  findCurrentDuty,
+  findEpisode,
+  findLastClosedEpisode,
+  findOpenEpisode,
+  findOutcome,
+  findPlan,
+  insertDuty,
+  insertEpisode,
+  insertOutcome,
+  insertPlan,
+  updateDuty,
+  updateEpisode,
+  updatePlan,
+  type Database,
+  type Duty,
+  type Episode,
+  type Outcome,
+  type Plan,
+  type WriteContext,
+} from "../db/repositories";
+import { BARRIER_RULE_VERSION, suggestFor, type Barrier } from "./barriers";
+import {
+  transition,
+  type EpisodeEvent,
+  type EpisodeState,
+  type OutcomeType,
+} from "./episode";
+import {
+  validateAction,
+  validateCategory,
+  validateNextAction,
+  validateNote,
+  validateStartSignal,
+  validateTitle,
+  type Validated,
+} from "./validation";
+
+// Everything a screen can do to the user's data. Each action:
+// - returns { ok: true, value } or { ok: false, error }, and only throws if the
+//   database itself fails;
+// - saves its records and their outbox rows together, or not at all;
+// - can be repeated safely, so a double tap changes nothing.
+
+export type Ctx = {
+  db: Database;
+  ownerId: string;
+  now: () => Date;
+  newId: () => string;
+};
+
+type Result<T, E extends string> = Validated<T, E>;
+
+const fail = <E extends string>(error: E) => ({ ok: false, error }) as const;
+const ok = <T>(value: T) => ({ ok: true, value }) as const;
+
+/** Actions must be synchronous: an async callback would commit too early. */
+function inTransaction<T>(ctx: Ctx, action: (w: WriteContext) => T): T {
+  return ctx.db.transaction((tx) =>
+    action({ tx, ownerId: ctx.ownerId, now: ctx.now(), newId: ctx.newId }),
+  );
+}
+
+/** Finds an episode that belongs to this owner and is still open. */
+function openEpisode(
+  w: WriteContext,
+  id: string,
+): Result<Episode, "not_found" | "already_closed"> {
+  const episode = findEpisode(w.tx, w.ownerId, id);
+  if (!episode) return fail("not_found");
+  if (episode.state === "CLOSED") return fail("already_closed");
+  return ok(episode);
+}
+
+const beforeStart = (state: EpisodeState) =>
+  state === "DRAFT" || state === "READY";
+
+// Capture
+
+export function captureDuty(
+  ctx: Ctx,
+  input: {
+    title: string;
+    category?: string;
+    /** The duty the user agreed to replace. Needed when there already is one. */
+    replacing?: string;
+  },
+): Result<
+  Duty,
+  | "title_blank"
+  | "title_too_long"
+  | "category_too_long"
+  | "current_duty_exists"
+  | "duty_changed"
+> {
+  const title = validateTitle(input.title);
+  if (!title.ok) return fail(`title_${title.error}`);
+  const category = validateCategory(input.category);
+  if (!category.ok) return fail(`category_${category.error}`);
+
+  return inTransaction(ctx, (w) => {
+    const current = findCurrentDuty(w.tx, w.ownerId);
+    // Naming the duty means a second tap can't replace the new one too.
+    if (input.replacing !== undefined && current?.id !== input.replacing) {
+      return fail("duty_changed");
+    }
+    if (current && input.replacing === undefined) {
+      return fail("current_duty_exists");
+    }
+    if (current) archive(w, current);
+
+    return ok(
+      insertDuty(w, {
+        title: title.value,
+        category: category.value,
+        status: "current",
+        archivedAt: null,
+      }),
+    );
+  });
+}
+
+function archive(w: WriteContext, duty: Duty) {
+  const episode = findOpenEpisode(w.tx, duty);
+  if (episode) {
+    close(w, episode, {
+      type: "deferred",
+      note: null,
+      nextAction: null,
+      promptSource: "none",
+    });
+  }
+  updateDuty(w, duty, {
+    status: "archived",
+    archivedAt: w.now.toISOString(),
+  });
+}
+
+// Barrier
+
+/** Opens an episode for the current duty, or changes the one not yet started. */
+export function chooseBarrier(
+  ctx: Ctx,
+  input: { dutyId: string; barrier: Barrier | null },
+): Result<Episode, "not_found" | "not_allowed"> {
+  return inTransaction(ctx, (w) => {
+    const duty = findCurrentDuty(w.tx, w.ownerId);
+    if (duty?.id !== input.dutyId) return fail("not_found");
+
+    const open = findOpenEpisode(w.tx, duty);
+    if (open && !beforeStart(open.state)) return fail("not_allowed");
+    if (open && open.barrier === input.barrier) return ok(open);
+
+    const last = findLastClosedEpisode(w.tx, w.ownerId, duty.id) ?? null;
+    const choice = {
+      barrier: input.barrier,
+      suggestion: suggestFor(input.barrier, last)?.id ?? null,
+      ruleVersion: BARRIER_RULE_VERSION,
+    };
+    if (open) return ok(updateEpisode(w, open, choice));
+
+    return ok(
+      insertEpisode(w, {
+        ...choice,
+        responsibilityId: duty.id,
+        state: "DRAFT",
+        openedAt: w.now.toISOString(),
+        startedAt: null,
+      }),
+    );
+  });
+}
+
+/** Goes back to the suggestion that a repeated barrier had replaced. */
+export function dismissSuggestion(
+  ctx: Ctx,
+  input: { episodeId: string },
+): Result<Episode, "not_found" | "already_closed" | "not_allowed"> {
+  return inTransaction(ctx, (w) => {
+    const found = openEpisode(w, input.episodeId);
+    if (!found.ok) return found;
+    const episode = found.value;
+    if (!beforeStart(episode.state)) return fail("not_allowed");
+
+    const last =
+      findLastClosedEpisode(w.tx, w.ownerId, episode.responsibilityId) ?? null;
+    const dismissTo = suggestFor(episode.barrier, last)?.dismissTo ?? null;
+    if (dismissTo === null || dismissTo === episode.suggestion) {
+      return ok(episode);
+    }
+    return ok(updateEpisode(w, episode, { suggestion: dismissTo }));
+  });
+}
+
+// Plan
+
+export function savePlan(
+  ctx: Ctx,
+  input: { episodeId: string; action: string; startSignal: string },
+): Result<
+  Plan,
+  | "action_blank"
+  | "action_too_long"
+  | "start_signal_blank"
+  | "start_signal_too_long"
+  | "not_found"
+  | "already_closed"
+  | "not_allowed"
+> {
+  const action = validateAction(input.action);
+  if (!action.ok) return fail(`action_${action.error}`);
+  const startSignal = validateStartSignal(input.startSignal);
+  if (!startSignal.ok) return fail(`start_signal_${startSignal.error}`);
+
+  return inTransaction(ctx, (w) => {
+    const found = openEpisode(w, input.episodeId);
+    if (!found.ok) return found;
+    const episode = found.value;
+    // Once active, the user goes back through "Change plan" first.
+    if (!beforeStart(episode.state)) return fail("not_allowed");
+
+    const text = { actionText: action.value, startSignal: startSignal.value };
+    const existing = findPlan(w.tx, episode);
+    if (episode.state === "DRAFT") move(w, episode, { type: "PLAN_VALID" });
+
+    if (!existing) {
+      return ok(
+        insertPlan(w, {
+          ...text,
+          episodeId: episode.id,
+          cueText: null,
+          cueAt: null,
+          estimateMin: null,
+        }),
+      );
+    }
+    const same =
+      existing.actionText === text.actionText &&
+      existing.startSignal === text.startSignal;
+    return ok(same ? existing : updatePlan(w, existing, text));
+  });
+}
+
+// Start
+
+type MoveError = "not_found" | "already_closed" | "not_allowed";
+
+/** Makes a move the caller has already checked is allowed. */
+function move(
+  w: WriteContext,
+  episode: Episode,
+  event: EpisodeEvent,
+  changes: { startedAt?: string } = {},
+): Episode {
+  const next = transition(episode.state, event);
+  if (!next.ok) throw new Error(`${episode.state} cannot ${event.type}`);
+  return updateEpisode(w, episode, { ...changes, state: next.state });
+}
+
+/** Makes one move. Being there already counts as done. */
+function moveTo(
+  ctx: Ctx,
+  episodeId: string,
+  target: EpisodeState,
+  event: EpisodeEvent,
+): Result<Episode, MoveError> {
+  return inTransaction(ctx, (w) => {
+    const found = openEpisode(w, episodeId);
+    if (!found.ok) return found;
+    const episode = found.value;
+    if (episode.state === target) return ok(episode);
+    if (!transition(episode.state, event).ok) return fail("not_allowed");
+
+    const startedAt =
+      target === "STARTED" ? { startedAt: w.now.toISOString() } : {};
+    return ok(move(w, episode, event, startedAt));
+  });
+}
+
+export const startNow = (ctx: Ctx, input: { episodeId: string }) =>
+  moveTo(ctx, input.episodeId, "ACTIVE", { type: "START_NOW" });
+
+export const changePlan = (ctx: Ctx, input: { episodeId: string }) =>
+  moveTo(ctx, input.episodeId, "READY", { type: "CHANGE_PLAN" });
+
+/** "I've started". The only thing, with recordOutcome, that sets startedAt. */
+export const confirmStart = (ctx: Ctx, input: { episodeId: string }) =>
+  moveTo(ctx, input.episodeId, "STARTED", { type: "CONFIRM_START" });
+
+// Outcome
+
+type OutcomeFields = Pick<
+  Outcome,
+  "type" | "note" | "nextAction" | "promptSource"
+>;
+
+function close(
+  w: WriteContext,
+  episode: Episode,
+  fields: OutcomeFields,
+  changes: { startedAt?: string } = {},
+): Outcome {
+  move(w, episode, { type: "CLOSE", outcome: fields.type }, changes);
+  return insertOutcome(w, {
+    ...fields,
+    episodeId: episode.id,
+    recordedAt: w.now.toISOString(),
+  });
+}
+
+export function recordOutcome(
+  ctx: Ctx,
+  input: {
+    episodeId: string;
+    type: OutcomeType;
+    note?: string;
+    nextAction?: string;
+    promptSource?: Outcome["promptSource"];
+    /** The user agreed, in this same step, that they did start. */
+    confirmStart?: boolean;
+  },
+): Result<
+  Outcome,
+  | "note_too_long"
+  | "next_action_too_long"
+  | "not_found"
+  | "already_closed"
+  | "start_not_confirmed"
+  | "not_allowed"
+> {
+  const note = validateNote(input.note);
+  if (!note.ok) return fail(`note_${note.error}`);
+  const nextAction = validateNextAction(input.nextAction);
+  if (!nextAction.ok) return fail(`next_action_${nextAction.error}`);
+
+  const fields: OutcomeFields = {
+    type: input.type,
+    note: note.value,
+    nextAction: nextAction.value,
+    promptSource: input.promptSource ?? "none",
+  };
+
+  return inTransaction(ctx, (w) => {
+    const episode = findEpisode(w.tx, w.ownerId, input.episodeId);
+    if (!episode) return fail("not_found");
+
+    const saved = findOutcome(w.tx, episode);
+    if (saved) {
+      // The same answer again is a double tap. A different one must not be
+      // dropped quietly.
+      const same =
+        saved.type === fields.type &&
+        saved.note === fields.note &&
+        saved.nextAction === fields.nextAction;
+      return same ? ok(saved) : fail("already_closed");
+    }
+
+    const closeEvent = { type: "CLOSE", outcome: fields.type } as const;
+    const direct = transition(episode.state, closeEvent);
+    if (direct.ok) return ok(close(w, episode, fields));
+    if (direct.reason !== "start_not_confirmed" || !input.confirmStart) {
+      return fail(direct.reason);
+    }
+
+    // Confirm the start and close, as one saved change.
+    const start = transition(episode.state, { type: "CONFIRM_START" });
+    if (!start.ok) return fail(start.reason);
+    return ok(
+      close(w, { ...episode, state: start.state }, fields, {
+        startedAt: w.now.toISOString(),
+      }),
+    );
+  });
+}

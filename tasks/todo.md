@@ -48,11 +48,11 @@ Details, rules and risks: `tasks/plan.md`
   - [x] Title 1–160 and action/signal 1–240 after trimming; no reminder in the past
   - Files: `src/domain/barriers.ts`, `validation.ts` + tests
 
-- [ ] **Task 8: Repositories and core use-cases** (M). Depends: 5, 6, 7.
-  - [ ] Capture, plan, start, confirm, record outcome; each saves record + outbox row together or not at all
-  - [ ] Doing the same start/outcome twice leaves one timestamp/record
-  - [ ] Switching duty archives the old one and closes its open episode as *deferred*
-  - [ ] Decide whether a repeated barrier means the last episode of the same duty or of any duty
+- [x] **Task 8: Repositories and core use-cases** (M). Depends: 5, 6, 7.
+  - [x] Capture, plan, start, confirm, record outcome; each saves record + outbox row together or not at all
+  - [x] Doing the same start/outcome twice leaves one timestamp/record
+  - [x] Switching duty archives the old one and closes its open episode as *deferred*
+  - [x] A repeated barrier means the last episode of the same duty
   - Files: `src/db/repositories.ts`, `src/domain/usecases.ts` + tests
 
 - [ ] **Checkpoint 1:** tests pass; data survives a force-quit on your iPhone. You say go.
@@ -86,7 +86,7 @@ Details, rules and risks: `tasks/plan.md`
 - [ ] **Task 13: Capture a duty: RS02 empty + RS03** (M). Depends: 8, 12.
   - [ ] Empty Now asks "What have you been putting off?"; saving shows the duty on Now
   - [ ] Draft returns after force-quit; *Choose another* confirms before archiving
-  - [ ] Temporary screen removed, with any rows it saved under owner `probe`
+  - [ ] Temporary screen removed, with any rows it saved under owners starting `probe`
   - Files: `(tabs)/index.tsx`, `responsibility.tsx`, `src/features/duty/*`
 
 - [ ] **Task 14: Barrier: RS04** (M). Depends: 13.
