@@ -16,9 +16,9 @@ Details, rules and risks: `tasks/plan.md`
   - [x] `nice npx expo lint` passes
   - Check: you've saved your work first; Mac stays responsive · Files: `eslint.config.js`, `package.json`
 
-- [ ] **Task 3: Tests** (S). Depends: 2.
-  - [ ] `jest-expo`, Jest 30, `@testing-library/react-native` 14+; NativeWind components render in a test
-  - [ ] One tiny test passes with `--maxWorkers=1`
+- [x] **Task 3: Tests** (S). Depends: 2.
+  - [x] `jest-expo`, Jest 30, `@testing-library/react-native` 14+; NativeWind components render in a test
+  - [x] One tiny test passes with `--maxWorkers=1`
   - Check: `npm test` · Files: `package.json`, `tsconfig.json`, one test
 
 ## Phase 1: Prove the risky parts
