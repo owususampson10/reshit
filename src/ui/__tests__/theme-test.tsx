@@ -44,9 +44,16 @@ const choose = async (name: string) => {
   await fireEvent.press(screen.getByRole("button", { name }));
 };
 
+test("opens in Light, even on a dark phone, as in the design", async () => {
+  mockSystem.mockReturnValue("dark");
+  await render(app);
+  shows(`light light ${colors.light["bg-screen"]}`);
+});
+
 test.each(["light", "dark"] as const)("follows a %s phone", async (system) => {
   mockSystem.mockReturnValue(system);
   await render(app);
+  await choose("system");
   shows(`system ${system} ${colors[system]["bg-screen"]}`);
 });
 
@@ -70,12 +77,14 @@ test.each([null, undefined, "unspecified"])(
   async (system) => {
     mockSystem.mockReturnValue(system);
     await render(app);
+    await choose("system");
     shows(`system light ${colors.light["bg-screen"]}`);
   },
 );
 
 test("follows the phone when it changes", async () => {
   const { rerender } = await render(app);
+  await choose("system");
   mockSystem.mockReturnValue("dark");
   await act(async () => {
     await rerender(
@@ -97,7 +106,7 @@ test("the user's choice beats the phone, and System goes back to it", async () =
 
 test("keyboards and alerts get the same choice", async () => {
   await render(app);
-  expect(setNative).toHaveBeenLastCalledWith("unspecified");
+  expect(setNative).toHaveBeenLastCalledWith("light");
   await choose("dark");
   expect(setNative).toHaveBeenLastCalledWith("dark");
   await choose("system");

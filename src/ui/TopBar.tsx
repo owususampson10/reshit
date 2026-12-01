@@ -48,13 +48,13 @@ export function TopBar({ onBack, onCancel, title }: Props) {
   const below = width < ONE_LINE_WIDTH * fontScale;
 
   const heading = title ? (
-    <Text heading variant="heading" color="ink" className="text-center">
+    <Text heading variant="label" color="ink" className="text-center">
       {title}
     </Text>
   ) : null;
 
   return (
-    <View className="px-6">
+    <View className="px-2">
       <View
         testID="top-bar-row"
         className="flex-row items-center justify-between gap-2"

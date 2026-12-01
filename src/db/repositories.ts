@@ -106,7 +106,10 @@ export function insertProfile(
 
 // Duties
 
-export function findCurrentDuty(tx: Tx, ownerId: string): Duty | undefined {
+export function findCurrentDuty(
+  tx: Tx | Database,
+  ownerId: string,
+): Duty | undefined {
   return tx
     .select()
     .from(responsibility)

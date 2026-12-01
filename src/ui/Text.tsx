@@ -14,7 +14,10 @@ const VARIANTS: Record<TypeName, string> = {
   body: "type-body",
   label: "type-label",
   caption: "type-caption",
+  lead: "type-lead",
+  tagline: "type-tagline",
   tab: "type-tab",
+  "tab-open": "type-tab-open",
 };
 
 const COLORS = {
@@ -24,6 +27,7 @@ const COLORS = {
   /** Only on bg-screen and bg-surface. Too faint for tinted panels. */
   "text-subtle": "text-text-subtle",
   "primary-text": "text-primary-text",
+  "brand-deep": "text-brand-deep",
   "on-primary": "text-on-primary",
   "tab-inactive": "text-tab-inactive",
 };

@@ -27,8 +27,8 @@ type Props = {
   background?: ColorName;
 };
 
-/** The book's fold, which filling would hide. */
-const BOOK_FOLD = "M12 6v14";
+/** The gap between the two solid pages. */
+const BOOK_FOLD = "M12 5v17";
 
 /** Always decorative: the control around it carries the label. */
 export function Icon({

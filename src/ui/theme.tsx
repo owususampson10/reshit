@@ -42,10 +42,13 @@ const toVars = (theme: ThemeName) =>
 
 const themeVars = { light: toVars("light"), dark: toVars("dark") };
 
-/** Gives every colour class its value. Task 24 makes the choice survive a restart. */
+/**
+ * Gives every colour class its value. Opens in Light, as in the Settings design.
+ * Task 24 makes the choice survive a restart.
+ */
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
-  const [preference, setPreference] = useState<ThemePreference>("system");
+  const [preference, setPreference] = useState<ThemePreference>("light");
   const followed = system === "dark" ? "dark" : "light";
   const theme = preference === "system" ? followed : preference;
 

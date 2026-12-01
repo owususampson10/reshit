@@ -1,6 +1,7 @@
 import tokens from "./design-tokens.json";
 
-// design-tokens.json is the design system's native/tokens.ts, unchanged. It is JSON so
+// design-tokens.json is the design system's native/tokens.ts, with text and control
+// sizes measured from Reshit_Individual_Screens, because pictures win. It is JSON so
 // that tailwind.config.js can read the same file.
 export const colors = tokens.colors;
 export const type = tokens.type;

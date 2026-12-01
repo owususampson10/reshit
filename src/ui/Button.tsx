@@ -5,19 +5,22 @@ import { Text } from "./Text";
 
 const KINDS = {
   primary: {
-    box: "min-h-button rounded-md bg-primary active:bg-primary-pressed",
+    box: "rounded-lg bg-primary active:bg-primary-pressed",
+    height: "min-h-button py-2",
     variant: "button",
     color: "on-primary",
     underline: "",
   },
   secondary: {
-    box: "min-h-button-secondary rounded-md bg-primary-tint-strong active:bg-primary-tint",
+    box: "rounded-md bg-primary-tint-strong active:bg-primary-tint",
+    height: "min-h-button-secondary py-2",
     variant: "button-secondary",
     color: "primary-text",
     underline: "",
   },
   link: {
-    box: "min-h-touch active:opacity-70",
+    box: "active:opacity-70",
+    height: "min-h-touch py-2",
     variant: "button-secondary",
     color: "primary-text",
     underline: "underline",
@@ -30,6 +33,8 @@ type Props = {
   kind?: keyof typeof KINDS;
   /** For links: an arrow in place of the underline. */
   chevron?: boolean;
+  /** Shorter, for inside a banner. */
+  compact?: boolean;
   /** Disables the button and says why, next to it and to screen readers. */
   disabledReason?: string;
 };
@@ -39,9 +44,10 @@ export function Button({
   onPress,
   kind = "primary",
   chevron = false,
+  compact = false,
   disabledReason,
 }: Props) {
-  const { box, variant, color, underline } = KINDS[kind];
+  const { box, height, variant, color, underline } = KINDS[kind];
   const disabled = disabledReason !== undefined;
 
   return (
@@ -51,9 +57,9 @@ export function Button({
         accessibilityHint={disabledReason}
         disabled={disabled}
         onPress={onPress}
-        className={`flex-row items-center justify-center gap-1 px-5 py-2 ${box} ${disabled ? "opacity-40" : ""}`}
+        className={`flex-row items-center justify-center gap-1 px-5 ${box} ${compact ? "min-h-touch py-1" : height} ${disabled ? "opacity-40" : ""}`}
       >
-        <Text variant={variant} color={color} className={`shrink text-center ${chevron ? "" : underline}`}>
+        <Text variant={compact ? "button-secondary" : variant} color={color} className={`shrink text-center ${chevron ? "" : underline}`}>
           {label}
         </Text>
         {chevron ? (

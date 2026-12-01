@@ -1,25 +1,23 @@
-import type { TypeName } from "@/ui/tokens";
+const DESIGN_WIDTH = 404;
+/** The headline's size in the design. */
+const DESIGN_SIZE = 64;
+/** Margins on both sides of the headline. */
+const MARGINS = 72;
+/** "matters.", the longest word, is this many times as wide as its size. */
+const LONGEST_WORD = 4.2;
+/** The design is taller than most phones, so shorter ones use less. */
+const FULL_HEIGHT = 2.2;
+const SMALLEST = 22;
 
-/** Screen margins plus the blob's padding, both sides. */
-const USED_WIDTH = 112;
-
-// How wide "matters.", the longest word, is in each style at normal text size.
-const CHOICES: [TypeName, number][] = [
-  ["display-hero", 216],
-  ["display-title", 150],
-  ["title", 116],
-];
-
-/** Shorter than this, the biggest headline would push the button off screen. */
-const SHORT_PHONE = 700;
-
-/** The biggest headline that fits without breaking a word or hiding the button. */
-export function heroVariant(screen: {
+/** The design's headline size, but never breaking a word or hiding the button. */
+export function heroSize(screen: {
   width: number;
   height: number;
   fontScale: number;
-}): TypeName {
-  const room = (screen.width - USED_WIDTH) / screen.fontScale;
-  const choices = screen.height < SHORT_PHONE ? CHOICES.slice(1) : CHOICES;
-  return choices.find(([, needed]) => needed <= room)?.[0] ?? "heading";
+}): number {
+  const width = Math.min(screen.width, 480);
+  const tall = Math.min(1, screen.height / width / FULL_HEIGHT);
+  const asDesigned = (DESIGN_SIZE * width * tall) / DESIGN_WIDTH;
+  const fits = (width - MARGINS) / LONGEST_WORD / screen.fontScale;
+  return Math.max(SMALLEST, Math.floor(Math.min(asDesigned, fits)));
 }

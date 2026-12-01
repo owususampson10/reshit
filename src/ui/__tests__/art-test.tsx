@@ -1,14 +1,13 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import type { ReactElement } from "react";
+import { useEffect, type ReactElement, type ReactNode } from "react";
+import { StyleSheet } from "react-native";
 
+import { Art } from "../Art";
 import { Banner } from "../Banner";
-import { Blob } from "../Blob";
 import { Button } from "../Button";
 import { Icon, ICON_NAMES } from "../Icon";
-import { Illustration, illustrationHeight } from "../Illustration";
 import { Logo, Wordmark } from "../Logo";
-import { Text } from "../Text";
-import { ThemeProvider } from "../theme";
+import { ThemeProvider, useTheme } from "../theme";
 import { colors } from "../tokens";
 
 const mockScheme = jest.fn();
@@ -30,6 +29,18 @@ beforeEach(() => {
 });
 
 const show = (ui: ReactElement) => render(<ThemeProvider>{ui}</ThemeProvider>);
+/** The app opens in Light, so a test picks its theme. */
+function Themed({
+  theme,
+  children,
+}: {
+  theme: "light" | "dark";
+  children: ReactNode;
+}) {
+  const { setPreference } = useTheme();
+  useEffect(() => setPreference(theme), [setPreference, theme]);
+  return children;
+}
 /** Everything drawn, so colours can be checked without knowing the structure. */
 const drawn = () => JSON.stringify(screen.toJSON());
 // react-native-svg turns "#rrggbb" into this number.
@@ -51,111 +62,92 @@ describe("Icon", () => {
   });
 
   test.each(["light", "dark"] as const)("uses %s colours", async (theme) => {
-    mockScheme.mockReturnValue(theme);
-    await show(<Icon name="back" color="primary-text" />);
+    await show(
+      <Themed theme={theme}>
+        <Icon name="back" color="primary-text" />
+      </Themed>,
+    );
     expect(drawn()).toContain(argb(colors[theme]["primary-text"]));
   });
 });
 
 describe("Logo", () => {
   test.each([
-    ["Logo", <Logo key="l" height={200} />],
-    ["Wordmark", <Wordmark key="w" />],
-  ])("%s is read out once, as Reshit", async (_name, ui) => {
+    ["Logo", "Reshit. Start the work that matters.", <Logo key="l" size={200} />],
+    ["Wordmark", "Reshit", <Wordmark key="w" width={118} />],
+  ])("%s is read out once", async (_name, name, ui) => {
     await show(ui);
-    expect(screen.getAllByRole("image", { name: "Reshit" })).toHaveLength(1);
+    expect(screen.getAllByRole("image", { name })).toHaveLength(1);
   });
 
   test.each(["light", "dark"] as const)(
-    "the letters can be seen in %s mode",
+    "the wordmark is green with three bars in %s mode",
     async (theme) => {
-      mockScheme.mockReturnValue(theme);
-      await show(<Wordmark />);
-      expect(drawn()).toContain(argb(colors[theme].ink));
+      await show(<Themed theme={theme}>{<Wordmark width={118} />}</Themed>);
+      expect(drawn()).toContain(argb(colors[theme]["brand-deep"]));
+      expect(drawn()).toContain(argb(colors[theme]["primary-text"]));
     },
   );
 
   test("the tagline is real text, so it can grow", async () => {
-    await show(<Wordmark tagline />);
+    await show(<Wordmark width={118} />);
     expect(screen.getByText("Start the work that matters.")).toBeOnTheScreen();
   });
 
   test.each([
-    [0.8, 40],
-    [1, 40],
-    [1.25, 50],
-    [2, 60],
-  ])("at text size %d the name is %d tall", async (scale, height) => {
+    [0.8, 515],
+    [1, 515],
+    [1.2, 618],
+    [2, 669.5],
+  ])("at text size %d the lettering is %d wide", async (scale, width) => {
     phone(844, scale);
-    await show(<Wordmark />);
-    expect(screen.getByRole("image", { name: "Reshit" })).toHaveStyle({
-      height,
-    });
-  });
-});
-
-describe("illustrationHeight: pictures shrink before text does", () => {
-  test.each([
-    ["normal", 844, 1, 200],
-    ["larger text", 844, 1.25, 160],
-    ["much larger text", 844, 1.6, 125],
-    ["very large text: hidden", 844, 2, 0],
-    ["short phone", 568, 1, 150],
-    ["iPhone SE", 667, 1, 150],
-    ["short phone with larger text", 568, 1.25, 120],
-    ["smaller text doesn't blow it up", 844, 0.8, 200],
-  ])("%s", (_name, height, fontScale, expected) => {
-    expect(illustrationHeight(200, { height, fontScale })).toBe(expected);
-  });
-});
-
-describe("Illustration", () => {
-  test("screen readers skip it and it isn't stretched", async () => {
-    await show(<Illustration name="rest" height={200} />);
-    expect(screen.queryByTestId("illustration-rest")).toBeNull();
-    const art = screen.getByTestId("illustration-rest", {
-      includeHiddenElements: true,
-    });
-    expect(art).toHaveProp("resizeMode", "contain");
-    expect(art.parent).toHaveStyle({ height: 200 });
-  });
-
-  test("the shape behind dark hair stays light in dark mode", async () => {
-    mockScheme.mockReturnValue("dark");
-    await show(<Illustration name="rest" height={200} />);
-    expect(drawn()).toContain(argb(colors.light["primary-tint"]));
-  });
-
-  test("a scene with its own shape doesn't get a second one", async () => {
-    await show(<Illustration name="thinking" height={200} />);
-    expect(
-      screen.queryByTestId("illustration-backdrop", {
-        includeHiddenElements: true,
-      }),
-    ).toBeNull();
-  });
-
-  test("is gone at very large text", async () => {
-    phone(844, 2);
-    await show(<Illustration name="rest" height={200} />);
-    expect(
-      screen.queryByTestId("illustration-rest", { includeHiddenElements: true }),
-    ).toBeNull();
-  });
-});
-
-describe("Blob", () => {
-  test("screen readers get the text, not the shape", async () => {
-    await show(
-      <Blob color="lilac">
-        <Text heading>Go do the work.</Text>
-      </Blob>,
+    await show(<Wordmark width={515} />);
+    const style = StyleSheet.flatten(
+      screen.getByRole("image", { name: "Reshit" }).props.style,
     );
+    expect(style.width * (515 / 598)).toBeCloseTo(width, 1);
+  });
+});
+
+describe("Art", () => {
+  test.each([
+    "now",
+    "reflection",
+    "settings",
+    "task",
+    "writing",
+    "thinking",
+  ] as const)("%s is skipped by screen readers and isn't stretched", async (name) => {
+    await show(<Art name={name} />);
+    expect(screen.queryByTestId(`picture-${name}`)).toBeNull();
     expect(
-      screen.getByRole("header", { name: "Go do the work." }),
-    ).toBeOnTheScreen();
-    expect(screen.queryByTestId("blob-shape")).toBeNull();
-    expect(drawn()).toContain(argb(colors.light.lilac));
+      screen.getByTestId(`picture-${name}`, { includeHiddenElements: true }),
+    ).toHaveProp("resizeMode", "contain");
+  });
+
+  test("grows with the phone's width, but not on a wide window", async () => {
+    const widthAt = async (width: number) => {
+      mockWindow.mockReturnValue({ width, height: 900, scale: 3, fontScale: 1 });
+      const { unmount } = await show(<Art name="writing" />);
+      const style = StyleSheet.flatten(
+        screen.getByTestId("art-writing", { includeHiddenElements: true }).props
+          .style,
+      );
+      await unmount();
+      return style.width;
+    };
+    expect(await widthAt(404)).toBe(404);
+    expect(await widthAt(320)).toBe(320);
+    expect(await widthAt(1400)).toBe(480);
+  });
+
+  test("shapes stay light in dark mode, so dark hair shows", async () => {
+    await show(
+      <Themed theme="dark">
+        <Art name="now" />
+      </Themed>,
+    );
+    expect(drawn()).toContain(argb(colors.light["primary-tint-strong"]));
   });
 });
 

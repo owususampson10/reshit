@@ -31,7 +31,7 @@ export function TextField({
   return (
     <View>
       {/* Hidden from screen readers: the field itself says its label. */}
-      <View className="mb-2" aria-hidden>
+      <View className="mb-2 px-1" aria-hidden>
         <Text variant="label" color="ink">
           {label}
         </Text>
@@ -47,7 +47,7 @@ export function TextField({
         multiline={multiline}
         scrollEnabled={!multiline}
         textAlignVertical={multiline ? "top" : "center"}
-        className="type-input min-h-field rounded-sm border-field border-border-control bg-bg-surface px-4 py-3 text-text"
+        className="type-input min-h-field rounded-md border border-border-control bg-bg-surface px-5 py-3 text-text"
       />
       {error ? (
         <View className="mt-helper flex-row items-start gap-2">
@@ -58,7 +58,7 @@ export function TextField({
         </View>
       ) : null}
       {helper ? (
-        <Text variant="caption" color="text-subtle" className="mt-helper">
+        <Text variant="caption" color="text-subtle" className="mt-2 px-1">
           {helper}
         </Text>
       ) : null}

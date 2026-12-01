@@ -23,7 +23,7 @@ export function TabBar({
   return (
     <View
       accessibilityRole="tablist"
-      className="flex-row gap-2 border-t border-border-subtle bg-bg-screen px-4 pt-2"
+      className="flex-row gap-2 border-t border-border-subtle bg-bg-screen px-3 pt-1"
       style={{ paddingBottom: Math.max(insets.bottom, 8) }}
     >
       {state.routes.map((route, i) => {
@@ -51,11 +51,11 @@ export function TabBar({
             accessibilityLabel={label}
             aria-selected={open}
             onPress={press}
-            className={`min-h-button flex-1 items-center justify-center gap-1 rounded-md py-2 ${open ? "bg-primary-tint-strong" : ""}`}
+            className={`min-h-button flex-1 items-center justify-center gap-0.5 rounded-lg py-1 ${open ? "bg-primary-tint-strong" : ""}`}
           >
-            <Icon name={icon} color={color} filled={open} />
+            <Icon name={icon} color={color} filled={open} size={28} />
             <Text
-              variant="tab"
+              variant={open ? "tab-open" : "tab"}
               color={color}
               className="text-center"
               maxFontSizeMultiplier={MAX_LABEL_GROWTH}

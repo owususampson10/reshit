@@ -1,33 +1,109 @@
+import type { ReactNode } from "react";
 import { View } from "react-native";
 
 import { strings } from "@/strings/en";
-import { Button } from "@/ui/Button";
+import { Art } from "@/ui/Art";
+import { Icon, type IconName } from "@/ui/Icon";
+import { Panel } from "@/ui/Panel";
+import { SegmentedControl } from "@/ui/SegmentedControl";
 import { TabScreen } from "@/ui/TabScreen";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
 
-const THEMES = ["light", "dark", "system"] as const;
+const t = strings.settings;
+const THEMES = [
+  { value: "light", label: t.light },
+  { value: "dark", label: t.dark },
+  { value: "system", label: t.system },
+] as const;
 
-// Task 24 builds the real settings. The theme is here to check both looks.
-export default function Settings() {
-  const { setPreference } = useTheme();
+function Row({
+  icon,
+  title,
+  value,
+  last = false,
+  children,
+}: {
+  icon: IconName;
+  title: string;
+  value?: string;
+  last?: boolean;
+  children?: ReactNode;
+}) {
   return (
-    <TabScreen>
-      <Text heading variant="display-title" color="ink">
-        {strings.tabs.settings}
-      </Text>
-      <Text variant="label" color="ink">
-        {strings.settings.theme}
-      </Text>
-      <View className="gap-2">
-        {THEMES.map((theme) => (
-          <Button
-            key={theme}
-            kind="secondary"
-            label={strings.settings[theme]}
-            onPress={() => setPreference(theme)}
-          />
-        ))}
+    <View className="flex-row items-center pl-6">
+      <Icon name={icon} size={32} />
+      <View
+        className={`ml-5 min-h-row flex-1 flex-row flex-wrap content-center items-center justify-between gap-2 py-1 pr-2 ${last ? "" : "border-b border-border-subtle"}`}
+      >
+        <View>
+          <Text variant="label" color="ink">
+            {title}
+          </Text>
+          {value ? (
+            <Text variant="caption" color="text-subtle">
+              {value}
+            </Text>
+          ) : null}
+        </View>
+        {children ?? <Icon name="chevron-right" />}
+      </View>
+    </View>
+  );
+}
+
+// Tasks 20, 24 and 25 make the other rows work.
+export default function Settings() {
+  const { preference, setPreference } = useTheme();
+  return (
+    <TabScreen art={<Art name="settings" />} artTop={24} panelTop={117}>
+      <View className="-ml-2 self-start rounded-xl bg-lilac py-4 pl-8 pr-8">
+        <Text heading variant="display-title" color="ink">
+          {strings.tabs.settings}
+        </Text>
+      </View>
+      <View className="gap-3 px-1 pt-4">
+        <Panel>
+          <Row icon="bell" title={t.notifications} />
+          <Row icon="moon" title={t.quietHours} value={t.off} last />
+        </Panel>
+        <Panel>
+          <Row icon="sun" title={t.theme}>
+            <SegmentedControl
+              label={t.theme}
+              options={THEMES}
+              value={preference}
+              onChange={setPreference}
+            />
+          </Row>
+          <View className="flex-row items-center pl-5">
+            <Text variant="lead" color="ink" aria-hidden>
+              Aa
+            </Text>
+            <View className="ml-5 min-h-row flex-1 gap-1 py-2 pr-4">
+              <Text variant="label" color="ink">
+                {t.textSize}
+              </Text>
+              {/* Task 24 makes this slide. */}
+              <View className="flex-row items-center gap-3" aria-hidden>
+                <Text color="text-muted">A</Text>
+                <View className="h-1 flex-1 justify-center rounded-pill bg-track">
+                  <View className="h-1 w-half rounded-pill bg-primary" />
+                  <View className="absolute left-half h-8 w-8 rounded-pill border border-border-subtle bg-on-primary" />
+                </View>
+                <Text variant="heading" color="text-muted">
+                  A
+                </Text>
+              </View>
+            </View>
+          </View>
+        </Panel>
+        <Panel>
+          <Row icon="shield" title={t.privacy} />
+          <Row icon="export" title={t.export} />
+          <Row icon="trash" title={t.delete} />
+          <Row icon="cart" title={t.purchases} last />
+        </Panel>
       </View>
     </TabScreen>
   );

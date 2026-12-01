@@ -66,68 +66,86 @@
   "type": {
     "display-hero": {
       "fontFamily": "Nunito_900Black",
-      "fontSize": 52,
-      "lineHeight": 56,
+      "fontSize": 62,
+      "lineHeight": 62,
       "letterSpacing": -1
     },
     "display-title": {
       "fontFamily": "Nunito_900Black",
-      "fontSize": 36,
-      "lineHeight": 40,
+      "fontSize": 40,
+      "lineHeight": 43,
       "letterSpacing": -0.5
     },
     "title": {
       "fontFamily": "Nunito_900Black",
-      "fontSize": 28,
-      "lineHeight": 32,
+      "fontSize": 33,
+      "lineHeight": 37,
       "letterSpacing": 0
     },
     "heading": {
       "fontFamily": "Nunito_800ExtraBold",
-      "fontSize": 22,
-      "lineHeight": 28,
+      "fontSize": 26,
+      "lineHeight": 31,
       "letterSpacing": 0
     },
     "button": {
+      "fontFamily": "Nunito_800ExtraBold",
+      "fontSize": 26,
+      "lineHeight": 30,
+      "letterSpacing": 0
+    },
+    "button-secondary": {
       "fontFamily": "Nunito_800ExtraBold",
       "fontSize": 20,
       "lineHeight": 24,
       "letterSpacing": 0
     },
-    "button-secondary": {
-      "fontFamily": "Nunito_800ExtraBold",
-      "fontSize": 17,
-      "lineHeight": 22,
-      "letterSpacing": 0
-    },
     "body-lg": {
       "fontFamily": "Nunito_500Medium",
-      "fontSize": 18,
-      "lineHeight": 26,
+      "fontSize": 22,
+      "lineHeight": 28,
       "letterSpacing": 0
     },
     "body": {
       "fontFamily": "Nunito_500Medium",
-      "fontSize": 16,
+      "fontSize": 17,
       "lineHeight": 22,
       "letterSpacing": 0
     },
     "label": {
       "fontFamily": "Nunito_800ExtraBold",
-      "fontSize": 16,
-      "lineHeight": 20,
+      "fontSize": 19,
+      "lineHeight": 23,
       "letterSpacing": 0
     },
     "caption": {
       "fontFamily": "Nunito_600SemiBold",
-      "fontSize": 14,
-      "lineHeight": 18,
+      "fontSize": 16,
+      "lineHeight": 20,
       "letterSpacing": 0
     },
     "tab": {
-      "fontFamily": "Nunito_700Bold",
-      "fontSize": 13,
-      "lineHeight": 16,
+      "fontFamily": "Nunito_600SemiBold",
+      "fontSize": 15,
+      "lineHeight": 18,
+      "letterSpacing": 0
+    },
+    "tab-open": {
+      "fontFamily": "Nunito_800ExtraBold",
+      "fontSize": 15,
+      "lineHeight": 18,
+      "letterSpacing": 0
+    },
+    "lead": {
+      "fontFamily": "Nunito_500Medium",
+      "fontSize": 24,
+      "lineHeight": 30,
+      "letterSpacing": 0
+    },
+    "tagline": {
+      "fontFamily": "Nunito_500Medium",
+      "fontSize": 19,
+      "lineHeight": 24,
       "letterSpacing": 0
     }
   },
@@ -148,9 +166,9 @@
     "radius-pill": 999
   },
   "size": {
-    "size-button": 56,
-    "size-button-secondary": 48,
-    "size-field": 56,
+    "size-button": 63,
+    "size-button-secondary": 54,
+    "size-field": 62,
     "size-touch": 48,
     "size-icon-chip": 40
   }

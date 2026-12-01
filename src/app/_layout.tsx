@@ -8,9 +8,13 @@ import { useCallback, useEffect, useState } from "react";
 import { DbProvider } from "@/db/provider";
 import { ProfileProvider, useProfile } from "@/features/profile/ProfileProvider";
 import { fonts } from "@/ui/fonts";
+import { Splash } from "@/ui/Splash";
 import { ThemeProvider, useTheme } from "@/ui/theme";
 
-// The splash stays up until fonts and the database are ready.
+/** Long enough to see the splash, even when everything loads at once. */
+const SPLASH_MS = 1500;
+
+// The phone's own splash stays up until ours can take over.
 SplashScreen.preventAutoHideAsync();
 
 function Screens() {
@@ -42,11 +46,14 @@ export default function RootLayout() {
 
   // If a font is missing, the phone's own font is better than no app.
   const fontsSettled = fontsLoaded || fontError !== null;
-  const ready = fontsSettled && dbSettled;
+  const [seen, setSeen] = useState(false);
+  const ready = fontsSettled && dbSettled && seen;
 
   useEffect(() => {
-    if (ready) SplashScreen.hide();
-  }, [ready]);
+    SplashScreen.hide();
+    const timer = setTimeout(() => setSeen(true), SPLASH_MS);
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <ThemeProvider>
@@ -57,6 +64,7 @@ export default function RootLayout() {
           </ProfileProvider>
         ) : null}
       </DbProvider>
+      {ready ? null : <Splash />}
     </ThemeProvider>
   );
 }

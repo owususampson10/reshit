@@ -1,32 +1,87 @@
 import { useRouter } from "expo-router";
-import { View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 
+import { useCurrentDuty } from "@/features/duty/useCurrentDuty";
 import { strings } from "@/strings/en";
+import { Art } from "@/ui/Art";
+import { Banner } from "@/ui/Banner";
 import { Button } from "@/ui/Button";
-import { Illustration } from "@/ui/Illustration";
-import { TabScreen } from "@/ui/TabScreen";
+import { Panel } from "@/ui/Panel";
+import { HIDE_ART_FROM, TabScreen } from "@/ui/TabScreen";
 import { Text } from "@/ui/Text";
 
-// Task 13 shows the current responsibility here.
 export default function Now() {
   const router = useRouter();
+  const duty = useCurrentDuty();
+  const showArt = useWindowDimensions().fontScale < HIDE_ART_FROM;
+
   return (
-    <TabScreen
-      footer={
-        <Button
-          label={strings.now.add}
-          onPress={() => router.push("/responsibility")}
+    <TabScreen art={<Art name="now" />} panelTop={146} wordmarkWidth={115}>
+      <View className="gap-3 px-1">
+        <Banner
+          title={strings.now.welcomeBack}
+          body={strings.now.continue}
+          spark
         />
-      }
-    >
-      <Illustration name="rest" height={200} />
-      <View className="gap-2">
-        <Text heading variant="display-title" color="ink">
-          {strings.now.emptyTitle}
-        </Text>
-        <Text variant="body-lg" color="text-muted">
-          {strings.now.emptyBody}
-        </Text>
+        <Panel>
+          <View className="min-h-art justify-start">
+            {showArt ? (
+              <View className="absolute right-0 top-0">
+                <Art name="task" />
+              </View>
+            ) : null}
+            <View className="gap-1 px-6 pb-5 pt-6">
+              {duty ? (
+                <Text variant="caption" color="text-subtle">
+                  {strings.now.yourTask}
+                </Text>
+              ) : null}
+              <Text
+                heading
+                variant="title"
+                color="ink"
+                className={showArt ? "max-w-title" : ""}
+              >
+                {duty ? duty.title : strings.now.emptyTitle}
+              </Text>
+            </View>
+          </View>
+          <View className="mx-6 border-t border-border-subtle" />
+          <View className="gap-1 px-6 pt-4">
+            {duty ? (
+              <Text variant="caption" color="text-subtle">
+                {strings.now.lastAction}
+              </Text>
+            ) : null}
+            <Text variant="body-lg" color="ink">
+              {duty ? strings.now.nothingYet : strings.now.emptyBody}
+            </Text>
+          </View>
+          <View className="gap-2 px-4 pb-4 pt-8">
+            {duty ? (
+              <>
+                {/* Task 14 starts the rescue; Task 13 changes the task. */}
+                <Button label={strings.now.start} onPress={() => {}} />
+                <Button
+                  kind="secondary"
+                  label={strings.now.chooseAnother}
+                  onPress={() => {}}
+                />
+              </>
+            ) : (
+              <Button
+                label={strings.now.add}
+                onPress={() => router.push("/responsibility")}
+              />
+            )}
+            <Button
+              kind="link"
+              chevron
+              label={strings.now.reflection}
+              onPress={() => router.navigate("/reflection")}
+            />
+          </View>
+        </Panel>
       </View>
     </TabScreen>
   );

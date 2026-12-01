@@ -1,9 +1,9 @@
 import { fireEvent, screen } from "@testing-library/react-native";
-import { AccessibilityInfo } from "react-native";
+import { AccessibilityInfo, Dimensions } from "react-native";
 import { renderRouter, testRouter } from "expo-router/testing-library";
 
 import { openDb } from "../src/db/client";
-import { supportPref } from "../src/db/schema";
+import { responsibility, supportPref } from "../src/db/schema";
 import { createTestDb } from "../src/db/testing/test-db";
 
 jest.mock("../src/global.css", () => ({}));
@@ -27,6 +27,8 @@ beforeEach(async () => {
   jest.mocked(openDb).mockResolvedValue(created.db as never);
 });
 afterEach(() => created.sqlite.close());
+
+// The splash covers everything for a moment; these tests look past it.
 
 const START = "Get started as guest";
 const press = (role: "button" | "tab", name: string) =>
@@ -153,4 +155,100 @@ test("a broken link opens Now for a guest", async () => {
 test("a broken link opens Welcome for a new user", async () => {
   await open("/no/such/screen");
   expect(screen).toHavePathname("/welcome");
+});
+
+async function addTask(title: string) {
+  await openAsGuest();
+  await press("button", "Add a responsibility");
+  await fireEvent.changeText(screen.getByLabelText("Task title"), title);
+}
+
+test("saving a task shows it on Now, with its category kept", async () => {
+  await addTask("Prepare client report");
+  await press("button", "Category, Choose one");
+  await fireEvent.press(screen.getByRole("radio", { name: "Work" }));
+  await press("button", "Save");
+
+  expect(screen).toHavePathname("/");
+  expect(
+    await screen.findByRole("header", { name: "Prepare client report" }),
+  ).toBeOnTheScreen();
+  expect(screen.getByRole("button", { name: "Start now" })).toBeOnTheScreen();
+  expect(created.db.select().from(responsibility).all()).toMatchObject([
+    { title: "Prepare client report", category: "Work", status: "current" },
+  ]);
+});
+
+test("at very large text the task's title gets the picture's space", async () => {
+  jest
+    .spyOn(Dimensions, "get")
+    .mockReturnValue({ width: 390, height: 844, scale: 3, fontScale: 2 });
+  await openAsGuest();
+  expect(
+    screen.queryByTestId("art-task", { includeHiddenElements: true }),
+  ).toBeNull();
+  jest.mocked(Dimensions.get).mockRestore();
+});
+
+test("a blank title is explained, stays on the screen and saves nothing", async () => {
+  await addTask("   ");
+  await press("button", "Save");
+  expect(screen).toHavePathname("/responsibility");
+  expect(screen.getByText("Type a title first.")).toBeOnTheScreen();
+  expect(created.db.select().from(responsibility).all()).toEqual([]);
+});
+
+test("if saving a task fails, the words are kept and the reason isn't technical", async () => {
+  await addTask("Report");
+  created.sqlite.exec(
+    "CREATE TRIGGER refuse BEFORE INSERT ON outbox BEGIN SELECT RAISE(ABORT, 'disk'); END",
+  );
+  await press("button", "Save");
+  expect(
+    screen.getByText("That didn't save. Please try again."),
+  ).toBeOnTheScreen();
+  expect(screen.queryByText(/disk/)).toBeNull();
+  expect(screen.getByLabelText("Task title")).toHaveDisplayValue("Report");
+});
+
+test("Cancel leaves without saving", async () => {
+  await addTask("Report");
+  await press("button", "Cancel");
+  expect(screen).toHavePathname("/");
+  expect(created.db.select().from(responsibility).all()).toEqual([]);
+});
+
+test("choosing the same category again clears it", async () => {
+  await addTask("Report");
+  await press("button", "Category, Choose one");
+  await fireEvent.press(screen.getByRole("radio", { name: "Work" }));
+  await press("button", "Category, Work");
+  expect(screen.getByRole("radio", { name: "Work" })).toBeChecked();
+  await fireEvent.press(screen.getByRole("radio", { name: "Work" }));
+  expect(
+    screen.getByRole("button", { name: "Category, Choose one" }),
+  ).toBeOnTheScreen();
+});
+
+test("the theme switch starts on Light and changes", async () => {
+  await openAsGuest();
+  await press("button", "Settings");
+  const radio = (name: string) => screen.getByRole("radio", { name });
+  expect(radio("Light")).toBeChecked();
+  await fireEvent.press(radio("Dark"));
+  expect(radio("Dark")).toBeChecked();
+  expect(radio("Light")).not.toBeChecked();
+});
+
+test("Reflection speaks real counts, not made-up ones", async () => {
+  await openAsGuest();
+  await press("button", "Reflection");
+  for (const name of [
+    "0 confirmed starts",
+    "0 finished steps",
+    "0 starts without a reminder",
+  ]) {
+    expect(screen.getByLabelText(name)).toBeOnTheScreen();
+  }
+  expect(screen.getByLabelText(/^Confirmed starts each day\./)).toBeOnTheScreen();
 });

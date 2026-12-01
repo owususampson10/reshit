@@ -23,15 +23,17 @@ type Props = {
 
 export function Banner({ title, body, tone = "calm", spark, action }: Props) {
   return (
-    <View className={`gap-3 rounded-lg p-5 ${TONES[tone]}`}>
+    <View className={`gap-3 rounded-lg px-6 py-5 ${TONES[tone]}`}>
       <View className="flex-row items-start gap-2">
         <View className="flex-1 gap-1">
           <Text heading variant="heading" color="ink">
             {title}
           </Text>
-          {body ? <Text variant="body-lg">{body}</Text> : null}
+          {body ? <Text variant="tagline" color="ink">
+              {body}
+            </Text> : null}
         </View>
-        {spark ? <Spark /> : null}
+        {spark ? <Spark size={40} /> : null}
       </View>
       {action}
     </View>

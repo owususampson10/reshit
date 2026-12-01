@@ -1,0 +1,158 @@
+import { Image, View, type ImageSourcePropType } from "react-native";
+import Svg, { Path } from "react-native-svg";
+
+import { Decorative } from "./Decorative";
+import { useDesignScale } from "./scale";
+import { colors } from "./tokens";
+
+// Shapes traced from the screen designs, and where each picture sits on its
+// shape. All numbers are design pixels. Shapes stay light in dark mode, because
+// dark hair would disappear against a dark one.
+const light = colors.light;
+
+type Piece = {
+  width: number;
+  height: number;
+  shape?: { path: string; color: string };
+  image: {
+    source: ImageSourcePropType;
+    left: number;
+    top: number;
+    width: number;
+    aspectRatio: number;
+  };
+};
+
+const REST = require("../../assets/illustrations/rest.webp");
+const REST_RATIO = 1203 / 925;
+
+const PIECES = {
+  now: {
+    width: 290,
+    height: 160,
+    shape: {
+      path: "M0 160C18 118 52 116 66 72C86 14 150 -2 215 0C252 1 278 14 290 28V160Z",
+      color: light["primary-tint-strong"],
+    },
+    image: {
+      source: REST,
+      left: 34,
+      top: 4,
+      width: 276,
+      aspectRatio: REST_RATIO,
+    },
+  },
+  reflection: {
+    width: 232,
+    height: 226,
+    shape: {
+      path: "M6 60C34 60 40 48 56 28C84 -8 150 -6 184 16C214 36 220 60 232 92V226H0Z",
+      color: light["primary-tint-strong"],
+    },
+    image: {
+      source: REST,
+      left: -36,
+      top: 30,
+      width: 300,
+      aspectRatio: REST_RATIO,
+    },
+  },
+  settings: {
+    width: 244,
+    height: 168,
+    shape: {
+      path: "M0 100C20 78 50 80 74 70C92 60 92 34 112 14C140 -8 190 -2 216 18C234 34 236 60 244 74V168H0Z",
+      color: light["primary-tint-strong"],
+    },
+    image: {
+      source: require("../../assets/illustrations/plant-books.webp"),
+      left: 74,
+      top: 10,
+      width: 140,
+      aspectRatio: 888 / 1003,
+    },
+  },
+  task: {
+    width: 190,
+    height: 147,
+    shape: {
+      path: "M0 147C4 118 22 112 52 100C84 88 70 52 92 28C116 4 150 0 190 0V147Z",
+      color: light.pink,
+    },
+    image: {
+      source: require("../../assets/illustrations/laptop-books.webp"),
+      left: 36,
+      top: 26,
+      width: 153,
+      aspectRatio: 1160 / 917,
+    },
+  },
+  writing: {
+    width: 404,
+    height: 196,
+    shape: {
+      path: "M0 120C0 70 14 34 66 26C110 18 140 46 190 22C232 2 290 6 320 14C360 24 404 60 404 130C404 168 400 188 384 196H20C6 190 0 160 0 120Z",
+      color: light.sun,
+    },
+    image: {
+      source: require("../../assets/illustrations/writing.webp"),
+      left: 41,
+      top: 0,
+      width: 322,
+      aspectRatio: 1217 / 740,
+    },
+  },
+  thinking: {
+    width: 404,
+    height: 273,
+    image: {
+      source: require("../../assets/illustrations/thinking.webp"),
+      left: 0,
+      top: 0,
+      width: 404,
+      aspectRatio: 1220 / 824,
+    },
+  },
+} satisfies Record<string, Piece>;
+
+type Props = { name: keyof typeof PIECES; shrink?: number };
+
+export function Art({ name, shrink = 1 }: Props) {
+  const scale = useDesignScale() * shrink;
+  const { width, height, shape, image }: Piece = PIECES[name];
+
+  return (
+    <Decorative>
+      <View
+        testID={`art-${name}`}
+        className="overflow-hidden"
+        style={{ width: width * scale, height: height * scale }}
+      >
+        {shape ? (
+          <View className="absolute inset-0">
+            <Svg
+              width="100%"
+              height="100%"
+              viewBox={`0 0 ${width} ${height}`}
+            >
+              <Path d={shape.path} fill={shape.color} />
+            </Svg>
+          </View>
+        ) : null}
+        <Image
+          testID={`picture-${name}`}
+          source={image.source}
+          accessible={false}
+          resizeMode="contain"
+          style={{
+            position: "absolute",
+            left: image.left * scale,
+            top: image.top * scale,
+            width: image.width * scale,
+            height: (image.width / image.aspectRatio) * scale,
+          }}
+        />
+      </View>
+    </Decorative>
+  );
+}

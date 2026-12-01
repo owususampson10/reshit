@@ -57,3 +57,14 @@ After each task is built, and before it is ticked off, invoke every agent skill 
 - Use the matching Expo skill too if one is available.
 - End every task report with a `Skills:` line: which ran, what they found, what was fixed.
 - Claude tests in the browser itself (see `tasks/plan.md`, rule 5). Never ask the user for screenshots; they cost the user tokens. Ask for a one-word reply only when a phone is the only way to know.
+
+## Screens must match the designs (user's rule)
+
+`Reshit_Individual_Screens/*.png` is the truth for how every screen looks: layout, positions, colours, pictures, text sizes, icons. Don't invent layouts or swap pictures.
+
+1. Before building a screen, open its picture at full size and measure positions, text widths and colours from it.
+2. After building, render it at 404 px wide, put it next to the picture, and fix every difference before ticking the task off.
+3. Where a picture and `tokens` numbers disagree, the picture wins. Where a picture and a behaviour rule disagree (for example reminders start off), the rule wins; tell the user.
+4. Screen wordmark: green (`brand-deep`) with three bars at the T. The R logo is for the splash only.
+5. The app opens in Light.
+

@@ -11,11 +11,19 @@ type Props = {
   top?: ReactNode;
   /** The button stack. Scrolls with the content, so large text can't trap it. */
   footer?: ReactNode;
+  /** Pictures and panels that reach the edges set their own margins. */
+  bleed?: boolean;
   /** Tab screens leave out "bottom", because the tab bar covers it. */
   edges?: Edge[];
 };
 
-export function Screen({ children, top, footer, edges = ALL_EDGES }: Props) {
+export function Screen({
+  children,
+  top,
+  footer,
+  bleed = false,
+  edges = ALL_EDGES,
+}: Props) {
   return (
     // NativeWind classes don't reach these two, so they use a style.
     <SafeAreaView style={FILL} edges={edges}>
@@ -25,12 +33,14 @@ export function Screen({ children, top, footer, edges = ALL_EDGES }: Props) {
         <ScrollView
           testID="screen-scroll"
           className="flex-1"
-          contentContainerClassName="grow gap-6 px-6 pb-6 pt-4"
+          contentContainerClassName={
+            bleed ? "grow pb-2" : "grow gap-6 px-2 pb-4 pt-4"
+          }
           keyboardShouldPersistTaps="handled"
         >
           {children}
           {footer ? (
-            <View className="mt-auto gap-2 pt-8">{footer}</View>
+            <View className={`mt-auto gap-2 pt-4 ${bleed ? "px-2" : ""}`}>{footer}</View>
           ) : null}
         </ScrollView>
       </KeyboardAvoidingView>

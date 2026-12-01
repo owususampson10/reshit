@@ -82,19 +82,19 @@ describe("classes", () => {
     );
   });
 
-  test("spacing, radius and sizes are the design's exact pixels", async () => {
+  test("spacing, radius and sizes are the design's measured pixels", async () => {
     const out = await css("p-6 rounded-lg min-h-touch min-h-button");
     expect(out).toContain("padding: 24px");
     expect(out).toContain("border-radius: 22px");
     expect(out).toContain("min-height: 48px");
-    expect(out).toContain("min-height: 56px");
+    expect(out).toContain("min-height: 63px");
   });
 
   test("a type style sets family, size, line height and spacing", async () => {
     const out = await css("type-display-title");
     expect(out).toContain("font-family: Nunito_900Black");
-    expect(out).toContain("font-size: 36px");
-    expect(out).toContain("line-height: 40px");
+    expect(out).toContain("font-size: 40px");
+    expect(out).toContain("line-height: 43px");
     expect(out).toContain("letter-spacing: -0.5px");
   });
 

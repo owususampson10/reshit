@@ -1,20 +1,25 @@
-import { heroVariant } from "../hero";
+import { heroSize } from "../hero";
 
-test.each([
-  [375, 667, "display-title"],
-  [375, 700, "display-hero"],
-])("a short phone (%d x %d) uses %s, so the button fits", (width, height, variant) => {
-  expect(heroVariant({ width, height, fontScale: 1 })).toBe(variant);
+test("is the design's size at the design's shape", () => {
+  expect(heroSize({ width: 404, height: 920, fontScale: 1 })).toBe(64);
 });
 
 test.each([
-  [430, 1, "display-hero"],
-  [360, 1, "display-hero"],
-  [320, 1, "display-title"],
-  [390, 1.5, "display-title"],
-  [320, 1.5, "title"],
-  [390, 2, "title"],
-  [320, 2, "heading"],
-])("%d wide at text size %d uses %s", (width, fontScale, variant) => {
-  expect(heroVariant({ width, height: 844, fontScale })).toBe(variant);
+  [393, 852, 1],
+  [375, 667, 1],
+  [320, 568, 1],
+  [393, 852, 1.5],
+  [320, 568, 2],
+])("%d x %d at text size %d: the longest word fits", (width, height, fontScale) => {
+  const size = heroSize({ width, height, fontScale });
+  expect(size * 4.2 * fontScale).toBeLessThanOrEqual(width - 72 + 1);
+});
+
+test("a short phone gets a smaller headline, so the button fits", () => {
+  const tall = heroSize({ width: 375, height: 830, fontScale: 1 });
+  expect(heroSize({ width: 375, height: 667, fontScale: 1 })).toBeLessThan(tall);
+});
+
+test("a wide window doesn't blow it up", () => {
+  expect(heroSize({ width: 1400, height: 900, fontScale: 1 })).toBeLessThan(80);
 });

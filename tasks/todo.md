@@ -85,6 +85,7 @@ Details, rules and risks: `tasks/plan.md`
 ## Phase 3: The rescue flow (the heart of the app)
 
 - [ ] **Task 13: Capture a duty: RS02 empty + RS03** (M). Depends: 8, 12.
+  - [x] Screens match pictures 02 and 03; saving a task shows it on Now
   - [ ] Empty Now asks "What have you been putting off?"; saving shows the duty on Now
   - [ ] Draft returns after force-quit; *Choose another* confirms before archiving
   - [ ] Drafts have a size limit, so a huge paste can't fill the phone
@@ -165,7 +166,8 @@ Details, rules and risks: `tasks/plan.md`
   - [ ] Cold start under 3 s measured on a release build; upgrade from the first migration tested
 
 - [ ] **Task 27: Brand and release setup** (M). Depends: 26.
-  - [ ] Splash and icon from the vector logo in `assets/brand`; starter blue `#208AEF` and Expo icon removed; dark splash
+  - [x] Splash matches `00_Splash.png`
+  - [ ] App icon from the vector logo in `assets/brand`; Expo icon removed
   - [ ] App IDs and EAS profiles ready. **Building or submitting waits for your separate OK**
   - [ ] Nunito's licence notice (OFL-1.1) is included in the app
 

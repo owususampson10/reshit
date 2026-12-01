@@ -34,13 +34,16 @@ The brief, designs and starter project are ready. NativeWind is installed, and t
 | Top bar buttons are 48 high, not the README's 44 | The locked rules say 48 minimum, and rules win |
 | Buttons scroll with the page instead of sticking to the bottom | At large text a fixed stack could cover the screen |
 | The logo is the vector pack in `assets/brand` | Added by the user 2026-12-01. Letters use `ink`, so they show in dark mode |
-| Pictures are the user's six high-res ones, as WebP in `assets/illustrations` | Added 2026-12-01. Scenes with no shape of their own get a light one, so dark hair shows in dark mode |
-| Welcome shows the full logo | User chose option A, 2026-12-01 |
+| Pictures are the user's high-res ones (the cosy one is in no design, so it isn't used), as WebP in `assets/illustrations` | Added 2026-12-01. Scenes with no shape of their own get a light one, so dark hair shows in dark mode |
+| The R logo is splash-only; screens use the green wordmark with three bars | User, 2026-12-01. Replaces "option A" |
+| App opens in Light | User, 2026-12-01, as in the Settings picture |
+| Text and control sizes come from the pictures, about 20% above the token numbers | User: screens must match the pictures |
+| Purchases row is shown | It's in the picture. Must be hidden or built before release |
 | Tab labels stop growing at 1.5x | Three long words side by side would break |
 | `web.output` is `single`, used for browser testing only | A server build would try to open the phone database on the server |
 | Two suggestions per barrier, as in `src/domain/barriers.ts` | Approved 2026-12-01. The brief often gives only one |
 
-**Where pictures and rules disagree, rules win** (the design system says so): only *I've started* shows first, then *Finish for now* replaces it; reminders start off; the Reflection chart uses real data.
+**For looks, pictures win (see AGENTS.md). For behaviour, rules win** (the design system says so): only *I've started* shows first, then *Finish for now* replaces it; reminders start off; the Reflection chart uses real data.
 
 **Not in v1.0:** accounts, sync, payments, AI, analytics, programmes, probe mode, calendar. The *Purchases* row is hidden because there's nothing to buy.
 
