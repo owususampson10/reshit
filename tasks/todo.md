@@ -30,11 +30,11 @@ Details, rules and risks: `tasks/plan.md`
   - Check: on iPhone · Files: `babel.config.js`, `metro.config.js`, `drizzle.config.ts`, `src/db/client.ts`, temporary screen
   - Watch: install SDK 58's `expo-sqlite`, not Drizzle docs' `@next`; pin a Drizzle version. Expo's exclusive transactions open a new connection without foreign keys, so use Drizzle's transaction with a **synchronous** callback and confirm rollback works.
 
-- [ ] **Task 5: Full schema** (M). Depends: 4.
-  - [ ] 6 brief tables + `outbox` + a local-only `draft` table (autosave needs one; action text can't be blank in `action_plan`)
-  - [ ] The database itself enforces: one current duty; one open episode per duty; one outcome per episode
-  - [ ] Support level defaults to Guided, reminders to off
-  - [ ] `rescue_episode` also stores the suggestion shown (not in the brief; `suggestFor` needs it to spot repeats)
+- [x] **Task 5: Full schema** (M). Depends: 4.
+  - [x] 6 brief tables + `outbox` + a local-only `draft` table (autosave needs one; action text can't be blank in `action_plan`)
+  - [x] The database itself enforces: one current duty; one open episode per duty; one outcome per episode
+  - [x] Support level defaults to Guided, reminders to off
+  - [x] `rescue_episode` also stores the suggestion shown (not in the brief; `suggestFor` needs it to spot repeats)
   - Check: migration runs on iPhone and in a Node test · Files: `src/db/schema.ts`, `sync.ts`, migrations, test
   - Watch: first pick a Node SQLite driver that works on macOS 12 + Node 22 (`better-sqlite3` or built-in `node:sqlite`). Repositories receive the db as an argument so both work.
 

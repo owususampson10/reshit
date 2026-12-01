@@ -52,7 +52,7 @@ Tooling → database proof → schema + repositories ┐
 3. `npx tsc --noEmit`, lint and tests pass. Then one commit, only that task's files.
 4. **Mac safety:** run heavy commands one at a time with `nice`; Jest with `--maxWorkers=1`; Expo with `--max-workers 1`. Stop the dev server during installs and lint.
 5. Claude tests in the browser before handing over, and fixes what it finds: `npx expo start`, then `npm run web:test-proxy`, then http://localhost:8090. The user only looks at the result on the iPhone. Say what a browser can't prove (notifications, force-quit, safe area, keyboard, VoiceOver, native SQLite).
-6. Before each commit that finishes a task: run the `agent-skills` code-review and security skills, and break the new code on purpose to prove the tests notice.
+6. Before a task is ticked off: run every fitting skill from the table in `AGENTS.md`, and break the new code on purpose to prove the tests notice.
 7. Each screen: light + dark, large text, screen reader labels, 48 pt touch targets, keyboard doesn't cover buttons, error keeps what was typed.
 
 ---

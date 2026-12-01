@@ -39,3 +39,22 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Skills on every task (user's rule)
+
+After each task is built, and before it is ticked off, invoke every agent skill that fits it and fix what they find. Don't skip this.
+
+| Task touches | Skills to invoke |
+|---|---|
+| Every task | `agent-skills:code-review-and-quality`, `agent-skills:security-and-hardening` |
+| Logic, rules, data or a bug fix | `agent-skills:test-driven-development` (before the code) |
+| Screens or components | `agent-skills:frontend-ui-engineering`, `agent-skills:accessibility-engineering` |
+| Use-cases or module boundaries | `agent-skills:api-and-interface-design` |
+| Slow paths, lists, startup | `agent-skills:performance-optimization` |
+| A bug or failing check | `agent-skills:debugging-and-error-recovery` |
+| Release work | `agent-skills:shipping-and-launch` |
+
+- Use the matching Expo skill too if one is available.
+- A skill already loaded in this session can be followed without loading it again, but its review must still be run on the new code.
+- End every task report with a `Skills:` line: which ran, what they found, what was fixed.
+- Claude tests in the browser itself (see `tasks/plan.md`, rule 5). Never ask the user for screenshots; they cost the user tokens. Ask for a one-word reply only when a phone is the only way to know.
