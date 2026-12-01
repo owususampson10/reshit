@@ -37,9 +37,9 @@ Details, rules and risks: `tasks/plan.md`
   - Check: migration runs on iPhone and in a Node test · Files: `src/db/schema.ts`, `sync.ts`, migrations, test
   - Watch: first pick a Node SQLite driver that works on macOS 12 + Node 22 (`better-sqlite3` or built-in `node:sqlite`). Repositories receive the db as an argument so both work.
 
-- [ ] **Task 6: State machine** (S). Depends: 3.
-  - [ ] `DRAFT → READY → ACTIVE → STARTED → CLOSED`; every allowed move passes, every other move is rejected
-  - [ ] *Finished* needs a confirmed start; a timer can never change state
+- [x] **Task 6: State machine** (S). Depends: 3.
+  - [x] `DRAFT → READY → ACTIVE → STARTED → CLOSED`; every allowed move passes, every other move is rejected
+  - [x] *Finished* needs a confirmed start; a timer can never change state
   - Files: `src/domain/episode.ts` + test
 
 - [ ] **Task 7: Barrier and input rules** (S). Depends: 3.
