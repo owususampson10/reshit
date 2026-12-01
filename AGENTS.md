@@ -55,6 +55,5 @@ After each task is built, and before it is ticked off, invoke every agent skill 
 | Release work | `agent-skills:shipping-and-launch` |
 
 - Use the matching Expo skill too if one is available.
-- A skill already loaded in this session can be followed without loading it again, but its review must still be run on the new code.
 - End every task report with a `Skills:` line: which ran, what they found, what was fixed.
 - Claude tests in the browser itself (see `tasks/plan.md`, rule 5). Never ask the user for screenshots; they cost the user tokens. Ask for a one-word reply only when a phone is the only way to know.

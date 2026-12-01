@@ -14,8 +14,12 @@ describe.each([
     expect(validate("  \n Write it \t")).toEqual({ ok: true, value: "Write it" });
   });
 
-  test.each(["", "   ", "\n\t"])("blank %j is rejected", (text) => {
+  test.each(["", "   ", "\n\t", "\u200B", " \u2060\u200D "])("blank %j is rejected", (text) => {
     expect(validate(text)).toEqual({ ok: false, error: "blank" });
+  });
+
+  test("invisible characters inside visible text are kept", () => {
+    expect(validate("👩\u200D💻")).toEqual({ ok: true, value: "👩\u200D💻" });
   });
 
   test("one character is fine", () => {
