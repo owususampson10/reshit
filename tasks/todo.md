@@ -75,9 +75,9 @@ Details, rules and risks: `tasks/plan.md`
   - [x] Assets copied from the zip; art ignored by screen readers; shrinks before text does
   - Files: `assets/`, `src/ui/*`
 
-- [ ] **Task 12: App shell** (M). Depends: 10, 11. Three tabs + pushed flow screens.
-  - [ ] Now · Reflection · Settings with pill tab bar; no tabs inside flows; Android back works
-  - [ ] Welcome shows only until the guest profile is created; no permission prompt
+- [x] **Task 12: App shell** (M). Depends: 10, 11. Three tabs + pushed flow screens.
+  - [x] Now · Reflection · Settings with pill tab bar; no tabs inside flows; Android back works
+  - [x] Welcome shows only until the guest profile is created; no permission prompt
   - Files: `src/app/_layout.tsx`, `src/app/(tabs)/_layout.tsx`, `welcome.tsx`, `src/ui/TabBar.tsx`
 
 - [ ] **Checkpoint 2:** Welcome and tabs on your iPhone, compared with the pictures in light and dark.
@@ -88,7 +88,7 @@ Details, rules and risks: `tasks/plan.md`
   - [ ] Empty Now asks "What have you been putting off?"; saving shows the duty on Now
   - [ ] Draft returns after force-quit; *Choose another* confirms before archiving
   - [ ] Drafts have a size limit, so a huge paste can't fill the phone
-  - [ ] Temporary screen removed, with any rows it saved under owners starting `probe`
+  - [ ] Export (Task 25) must only include the guest's own rows: the removed test screen may have left rows under owners starting `probe`
   - Files: `(tabs)/index.tsx`, `responsibility.tsx`, `src/features/duty/*`
 
 - [ ] **Task 14: Barrier: RS04** (M). Depends: 13.
@@ -166,7 +166,6 @@ Details, rules and risks: `tasks/plan.md`
 
 - [ ] **Task 27: Brand and release setup** (M). Depends: 26.
   - [ ] Splash and icon from the vector logo in `assets/brand`; starter blue `#208AEF` and Expo icon removed; dark splash
-  - [ ] Clean 3x pictures replace the three placeholders; `task-laptop`, `resume-laptop` and `plant-and-books` need redoing
   - [ ] App IDs and EAS profiles ready. **Building or submitting waits for your separate OK**
   - [ ] Nunito's licence notice (OFL-1.1) is included in the app
 

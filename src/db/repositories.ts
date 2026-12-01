@@ -2,7 +2,14 @@ import { and, desc, eq, isNull, ne, sql } from "drizzle-orm";
 import type { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite/driver";
 
 import * as schema from "./schema";
-import { actionPlan, outbox, outcome, rescueEpisode, responsibility } from "./schema";
+import {
+  actionPlan,
+  outbox,
+  outcome,
+  rescueEpisode,
+  responsibility,
+  supportPref,
+} from "./schema";
 
 export type Database = ExpoSQLiteDatabase<typeof schema>;
 export type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
@@ -19,6 +26,7 @@ export type Duty = typeof responsibility.$inferSelect;
 export type Episode = typeof rescueEpisode.$inferSelect;
 export type Plan = typeof actionPlan.$inferSelect;
 export type Outcome = typeof outcome.$inferSelect;
+export type SupportPref = typeof supportPref.$inferSelect;
 
 /** Filled in here, so callers can't set them. */
 type Managed =
@@ -52,7 +60,12 @@ type Saved = { id: string; revision: number };
 /** Queues a saved record for later sync. Runs in the same transaction as the save. */
 function queue<T extends Saved>(
   w: WriteContext,
-  entity: "responsibility" | "rescue_episode" | "action_plan" | "outcome",
+  entity:
+    | "responsibility"
+    | "rescue_episode"
+    | "action_plan"
+    | "outcome"
+    | "support_pref",
   record: T,
 ): T {
   w.tx
@@ -68,6 +81,27 @@ function queue<T extends Saved>(
     })
     .run();
   return record;
+}
+
+// Profile. One guest per phone: the support settings record is the profile.
+
+export function findProfile(tx: Tx | Database): SupportPref | undefined {
+  return tx
+    .select()
+    .from(supportPref)
+    .where(isNull(supportPref.deletedAt))
+    .orderBy(supportPref.createdAt)
+    .limit(1)
+    .get();
+}
+
+export function insertProfile(
+  w: WriteContext,
+  fields: Fields<SupportPref>,
+): SupportPref {
+  const record: SupportPref = { ...newRecord(w), ...fields };
+  w.tx.insert(supportPref).values(record).run();
+  return queue(w, "support_pref", record);
 }
 
 // Duties

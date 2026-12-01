@@ -34,7 +34,9 @@ The brief, designs and starter project are ready. NativeWind is installed, and t
 | Top bar buttons are 48 high, not the README's 44 | The locked rules say 48 minimum, and rules win |
 | Buttons scroll with the page instead of sticking to the bottom | At large text a fixed stack could cover the screen |
 | The logo is the vector pack in `assets/brand` | Added by the user 2026-12-01. Letters use `ink`, so they show in dark mode |
-| Only 3 pictures are used: thinking, writing, rest | The others have stray lettering, cream corners or holes, or repeat a scene |
+| Pictures are the user's six high-res ones, as WebP in `assets/illustrations` | Added 2026-12-01. Scenes with no shape of their own get a light one, so dark hair shows in dark mode |
+| Welcome shows the full logo | User chose option A, 2026-12-01 |
+| Tab labels stop growing at 1.5x | Three long words side by side would break |
 | `web.output` is `single`, used for browser testing only | A server build would try to open the phone database on the server |
 | Two suggestions per barrier, as in `src/domain/barriers.ts` | Approved 2026-12-01. The brief often gives only one |
 

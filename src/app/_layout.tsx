@@ -6,6 +6,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { useCallback, useEffect, useState } from "react";
 
 import { DbProvider } from "@/db/provider";
+import { ProfileProvider, useProfile } from "@/features/profile/ProfileProvider";
 import { fonts } from "@/ui/fonts";
 import { ThemeProvider, useTheme } from "@/ui/theme";
 
@@ -14,6 +15,7 @@ SplashScreen.preventAutoHideAsync();
 
 function Screens() {
   const { colors } = useTheme();
+  const started = useProfile().ownerId !== null;
   return (
     <Stack
       screenOptions={{
@@ -21,7 +23,15 @@ function Screens() {
         headerShown: false,
         contentStyle: { backgroundColor: colors["bg-screen"] },
       }}
-    />
+    >
+      <Stack.Protected guard={started} redirectTo="/welcome">
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="responsibility" />
+      </Stack.Protected>
+      <Stack.Protected guard={!started} redirectTo="/">
+        <Stack.Screen name="welcome" />
+      </Stack.Protected>
+    </Stack>
   );
 }
 
@@ -41,7 +51,11 @@ export default function RootLayout() {
   return (
     <ThemeProvider>
       <DbProvider onSettled={onDbSettled}>
-        {fontsSettled ? <Screens /> : null}
+        {fontsSettled ? (
+          <ProfileProvider>
+            <Screens />
+          </ProfileProvider>
+        ) : null}
       </DbProvider>
     </ThemeProvider>
   );

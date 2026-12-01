@@ -14,8 +14,12 @@ jest.mock("expo-splash-screen", () => ({
 }));
 jest.mock("expo-router", () => {
   const { Text } = jest.requireActual("react-native");
-  return { Stack: () => <Text>screens</Text> };
+  const Stack = () => <Text>screens</Text>;
+  Stack.Protected = () => null;
+  Stack.Screen = () => null;
+  return { Stack };
 });
+jest.mock("../src/domain/guest", () => ({ findGuest: () => null }));
 
 const mockFonts = jest.mocked(useFonts);
 const mockOpenDb = jest.mocked(openDb);

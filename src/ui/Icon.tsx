@@ -17,11 +17,30 @@ type Shape =
     ];
 const SHAPES = icons as unknown as Record<IconName, Shape[]>;
 
-type Props = { name: IconName; color?: ColorName; size?: number };
+type Props = {
+  name: IconName;
+  color?: ColorName;
+  size?: number;
+  /** Solid, for the open tab. */
+  filled?: boolean;
+  /** Behind a filled icon, so its inner detail still shows. */
+  background?: ColorName;
+};
+
+/** The book's fold, which filling would hide. */
+const BOOK_FOLD = "M12 6v14";
 
 /** Always decorative: the control around it carries the label. */
-export function Icon({ name, color = "ink", size = 24 }: Props) {
+export function Icon({
+  name,
+  color = "ink",
+  size = 24,
+  filled = false,
+  background = "primary-tint-strong",
+}: Props) {
   const { colors } = useTheme();
+  const pathFill = filled ? colors[color] : "none";
+  const holeFill = filled ? colors[background] : "none";
   return (
     <Decorative>
       <Svg
@@ -36,10 +55,17 @@ export function Icon({ name, color = "ink", size = 24 }: Props) {
         strokeLinejoin="round"
       >
         {SHAPES[name].map((shape, i) => {
-          if (shape[0] === "path") return <Path key={i} d={shape[1]} />;
-          if (shape[0] === "circle") return <Circle key={i} {...shape[1]} />;
+          if (shape[0] === "path") {
+            return <Path key={i} d={shape[1]} fill={pathFill} />;
+          }
+          if (shape[0] === "circle") {
+            return <Circle key={i} {...shape[1]} fill={holeFill} />;
+          }
           return <Rect key={i} {...shape[1]} />;
         })}
+        {filled && name === "reflection" ? (
+          <Path d={BOOK_FOLD} stroke={colors[background]} />
+        ) : null}
       </Svg>
     </Decorative>
   );

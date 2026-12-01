@@ -101,6 +101,7 @@ describe("illustrationHeight: pictures shrink before text does", () => {
     ["much larger text", 844, 1.6, 125],
     ["very large text: hidden", 844, 2, 0],
     ["short phone", 568, 1, 150],
+    ["iPhone SE", 667, 1, 150],
     ["short phone with larger text", 568, 1.25, 120],
     ["smaller text doesn't blow it up", 844, 0.8, 200],
   ])("%s", (_name, height, fontScale, expected) => {
@@ -116,7 +117,22 @@ describe("Illustration", () => {
       includeHiddenElements: true,
     });
     expect(art).toHaveProp("resizeMode", "contain");
-    expect(art).toHaveStyle({ height: 200 });
+    expect(art.parent).toHaveStyle({ height: 200 });
+  });
+
+  test("the shape behind dark hair stays light in dark mode", async () => {
+    mockScheme.mockReturnValue("dark");
+    await show(<Illustration name="rest" height={200} />);
+    expect(drawn()).toContain(argb(colors.light["primary-tint"]));
+  });
+
+  test("a scene with its own shape doesn't get a second one", async () => {
+    await show(<Illustration name="thinking" height={200} />);
+    expect(
+      screen.queryByTestId("illustration-backdrop", {
+        includeHiddenElements: true,
+      }),
+    ).toBeNull();
   });
 
   test("is gone at very large text", async () => {
