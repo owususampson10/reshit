@@ -28,6 +28,8 @@ The brief, designs and starter project are ready. NativeWind is installed, and t
 | All wording in `src/strings/en.ts` | From the brief: ready for translation |
 | JS tabs with a custom tab bar | Native tabs can't match the design's pill |
 | Clock is passed into use-cases | So tests can control dates |
+| A DRAFT may close as blocked, deferred or rested | Approved 2026-12-01. The brief's rest, blocked and switch-duty paths need it |
+| Two suggestions per barrier, as in `src/domain/barriers.ts` | Approved 2026-12-01. The brief often gives only one |
 
 **Where pictures and rules disagree, rules win** (the design system says so): only *I've started* shows first, then *Finish for now* replaces it; reminders start off; the Reflection chart uses real data.
 
