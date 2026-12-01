@@ -1,0 +1,157 @@
+{
+  "colors": {
+    "light": {
+      "bg-canvas": "#f8f0ef",
+      "bg-screen": "#fcf5f2",
+      "bg-surface": "#fefcfb",
+      "border-subtle": "#e8e0df",
+      "border-control": "#8c8894",
+      "ink": "#2a0e36",
+      "text": "#1a0a26",
+      "text-muted": "#4e506c",
+      "text-subtle": "#6e6c78",
+      "primary": "#0F766E",
+      "primary-pressed": "#005e55",
+      "on-primary": "#ffffff",
+      "brand-deep": "#003c35",
+      "primary-text": "#00625a",
+      "primary-tint": "#e3f0ec",
+      "primary-tint-strong": "#d3eae5",
+      "chart-line": "#008f72",
+      "lilac": "#f5e1fa",
+      "lilac-soft": "#f3e8f8",
+      "lilac-strong": "#e2d2f4",
+      "purple": "#8a52f5",
+      "purple-illustration": "#a892d8",
+      "sun": "#fcdc9a",
+      "sun-soft": "#fce6b8",
+      "peach": "#fcd3c6",
+      "pink": "#f9daec",
+      "mint": "#cfeddc",
+      "tab-inactive": "#50535c",
+      "track": "#c0c7d2"
+    },
+    "dark": {
+      "bg-canvas": "#0f0b13",
+      "bg-screen": "#15101a",
+      "bg-surface": "#1f1824",
+      "border-subtle": "#3a3140",
+      "border-control": "#8e879a",
+      "ink": "#f6eef8",
+      "text": "#ede6f0",
+      "text-muted": "#bdb8cc",
+      "text-subtle": "#9c98a8",
+      "primary": "#0F766E",
+      "primary-pressed": "#0B625B",
+      "on-primary": "#ffffff",
+      "brand-deep": "#7fe0cf",
+      "primary-text": "#8fe3d3",
+      "primary-tint": "#173330",
+      "primary-tint-strong": "#1e4440",
+      "chart-line": "#4fd1b4",
+      "lilac": "#3a2546",
+      "lilac-soft": "#2d2136",
+      "lilac-strong": "#3d2e55",
+      "purple": "#b48cff",
+      "purple-illustration": "#a892d8",
+      "sun": "#4a3a18",
+      "sun-soft": "#3e3218",
+      "peach": "#4a2a22",
+      "pink": "#44263a",
+      "mint": "#1d3a2c",
+      "tab-inactive": "#a6a2b0",
+      "track": "#4a4552"
+    }
+  },
+  "type": {
+    "display-hero": {
+      "fontFamily": "Nunito_900Black",
+      "fontSize": 52,
+      "lineHeight": 56,
+      "letterSpacing": -1
+    },
+    "display-title": {
+      "fontFamily": "Nunito_900Black",
+      "fontSize": 36,
+      "lineHeight": 40,
+      "letterSpacing": -0.5
+    },
+    "title": {
+      "fontFamily": "Nunito_900Black",
+      "fontSize": 28,
+      "lineHeight": 32,
+      "letterSpacing": 0
+    },
+    "heading": {
+      "fontFamily": "Nunito_800ExtraBold",
+      "fontSize": 22,
+      "lineHeight": 28,
+      "letterSpacing": 0
+    },
+    "button": {
+      "fontFamily": "Nunito_800ExtraBold",
+      "fontSize": 20,
+      "lineHeight": 24,
+      "letterSpacing": 0
+    },
+    "button-secondary": {
+      "fontFamily": "Nunito_800ExtraBold",
+      "fontSize": 17,
+      "lineHeight": 22,
+      "letterSpacing": 0
+    },
+    "body-lg": {
+      "fontFamily": "Nunito_500Medium",
+      "fontSize": 18,
+      "lineHeight": 26,
+      "letterSpacing": 0
+    },
+    "body": {
+      "fontFamily": "Nunito_500Medium",
+      "fontSize": 16,
+      "lineHeight": 22,
+      "letterSpacing": 0
+    },
+    "label": {
+      "fontFamily": "Nunito_800ExtraBold",
+      "fontSize": 16,
+      "lineHeight": 20,
+      "letterSpacing": 0
+    },
+    "caption": {
+      "fontFamily": "Nunito_600SemiBold",
+      "fontSize": 14,
+      "lineHeight": 18,
+      "letterSpacing": 0
+    },
+    "tab": {
+      "fontFamily": "Nunito_700Bold",
+      "fontSize": 13,
+      "lineHeight": 16,
+      "letterSpacing": 0
+    }
+  },
+  "spacing": {
+    "space-1": 4,
+    "space-2": 8,
+    "space-3": 12,
+    "space-4": 16,
+    "space-5": 20,
+    "space-6": 24,
+    "space-8": 32
+  },
+  "radius": {
+    "radius-sm": 12,
+    "radius-md": 16,
+    "radius-lg": 22,
+    "radius-xl": 32,
+    "radius-pill": 999
+  },
+  "size": {
+    "size-button": 56,
+    "size-button-secondary": 48,
+    "size-field": 56,
+    "size-touch": 48,
+    "size-icon-chip": 40
+  }
+}

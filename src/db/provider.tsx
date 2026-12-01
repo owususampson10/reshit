@@ -18,7 +18,14 @@ export function useDb(): Db {
 }
 
 /** Shows the app only once the database is open and up to date. */
-export function DbProvider({ children }: { children: ReactNode }) {
+export function DbProvider({
+  children,
+  onSettled,
+}: {
+  children: ReactNode;
+  /** Called once there is something to show: the app, or the error. */
+  onSettled?: () => void;
+}) {
   const [db, setDb] = useState<Db | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -39,24 +46,29 @@ export function DbProvider({ children }: { children: ReactNode }) {
     };
   }, [attempt]);
 
+  const settled = db !== null || failed;
+  useEffect(() => {
+    if (settled) onSettled?.();
+  }, [settled, onSettled]);
+
   if (db) return <DbContext value={db}>{children}</DbContext>;
   if (!failed) return null;
 
   // Plain styling and wording for now; Task 10 gives this the real design.
   return (
     <View className="flex-1 items-center justify-center gap-4 p-6">
-      <Text className="text-center text-lg">
+      <Text className="type-body-lg text-center text-text">
         Reshit couldn&apos;t open your saved data.
       </Text>
       <Pressable
         accessibilityRole="button"
-        className="min-h-12 justify-center px-6"
+        className="min-h-touch justify-center px-6"
         onPress={() => {
           setFailed(false);
           setAttempt((n) => n + 1);
         }}
       >
-        <Text className="text-lg text-teal-800">Try again</Text>
+        <Text className="type-button-secondary text-primary-text">Try again</Text>
       </Pressable>
     </View>
   );

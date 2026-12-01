@@ -2,10 +2,12 @@ import { sql } from "drizzle-orm";
 import { randomUUID } from "expo-crypto";
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
 import { useState } from "react";
-import { Pressable, ScrollView, Text } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { useDb } from "@/db/provider";
 import { draft, outbox, outcome, rescueEpisode } from "@/db/schema";
+import { useTheme } from "@/ui/theme";
+import { type as typeStyles } from "@/ui/tokens";
 import {
   captureDuty,
   chooseBarrier,
@@ -15,23 +17,24 @@ import {
   startNow,
 } from "@/domain/usecases";
 
-// TEMPORARY (Task 5): checks the real database in the browser and on a phone.
+// TEMPORARY (Tasks 5 and 9): checks the database and the theme.
 // Replaced by the Now screen in Task 13.
 
 function Button({ label, onPress }: { label: string; onPress: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"
-      className="rounded-2xl bg-teal-700 p-4"
+      className="min-h-button justify-center rounded-md bg-primary p-4 active:bg-primary-pressed"
       onPress={onPress}
     >
-      <Text className="text-center text-lg text-white">{label}</Text>
+      <Text className="type-button text-center text-on-primary">{label}</Text>
     </Pressable>
   );
 }
 
 export default function Index() {
   const db = useDb();
+  const { theme, preference, setPreference } = useTheme();
   const { data: drafts } = useLiveQuery(db.select().from(draft));
   const [checks, setChecks] = useState("not run yet");
   const tables = db.all<{ name: string }>(
@@ -115,16 +118,33 @@ export default function Index() {
       contentContainerClassName="gap-4 p-6"
       contentInsetAdjustmentBehavior="automatic"
     >
-      <Text className="text-3xl text-teal-800">Tables: {tables.length}</Text>
-      <Text className="text-lg">{tables.map((t) => t.name).join(", ")}</Text>
-      <Text className="text-lg">Saved drafts: {drafts.length}</Text>
+      <Text className="type-body text-text-muted">
+        Theme: {preference}, showing {theme}
+      </Text>
+      <Button label="Light" onPress={() => setPreference("light")} />
+      <Button label="Dark" onPress={() => setPreference("dark")} />
+      <Button label="System" onPress={() => setPreference("system")} />
+      <View className="gap-2 rounded-lg border border-border-subtle bg-bg-surface p-5">
+        <Text className="type-display-hero text-ink">display-hero</Text>
+        <Text className="type-title text-ink">title</Text>
+        <Text className="type-heading text-ink">heading</Text>
+        <Text className="type-label text-text">label</Text>
+        <Text className="type-caption text-text-subtle">caption</Text>
+        <Text className="type-tab text-tab-inactive">tab</Text>
+        <Text className="type-caption text-text-subtle">
+          {Object.keys(typeStyles).length} type styles
+        </Text>
+      </View>
+      <Text className="type-display-title text-ink">Tables: {tables.length}</Text>
+      <Text className="type-body text-text">{tables.map((t) => t.name).join(", ")}</Text>
+      <Text className="type-body text-text">Saved drafts: {drafts.length}</Text>
       <Button
         label="Add a draft"
         onPress={() => db.insert(draft).values(row(`${Date.now()}`)).run()}
       />
       <Button label="Run rescue flow" onPress={runFlow} />
       <Button label="Run safety checks" onPress={runChecks} />
-      <Text className="text-lg">{checks}</Text>
+      <Text className="type-body text-text">{checks}</Text>
     </ScrollView>
   );
 }

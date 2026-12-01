@@ -59,11 +59,11 @@ Details, rules and risks: `tasks/plan.md`
 
 ## Phase 2: Look and feel
 
-- [ ] **Task 9: Tokens, fonts, theme** (M). Depends: 4.
-  - [ ] Colours, type, spacing, radius from `native/tokens.ts`; no raw hex in screens
-  - [ ] 5 Nunito fonts load before the first screen. Each weight is its own font family; never use `font-bold`
-  - [ ] Splash stays up until fonts and the database are ready (`DbProvider` shows nothing while it loads)
-  - [ ] Light/Dark/System switching works (NativeWind's required `darkMode` setting confirmed first)
+- [x] **Task 9: Tokens, fonts, theme** (M). Depends: 4.
+  - [x] Colours, type, spacing, radius from `native/tokens.ts`; no raw hex in screens
+  - [x] 5 Nunito fonts load before the first screen. Each weight is its own font family; never use `font-bold`
+  - [x] Splash stays up until fonts and the database are ready (`DbProvider` shows nothing while it loads)
+  - [x] Light/Dark/System switching works (NativeWind's required `darkMode` setting confirmed first)
   - Files: `src/ui/tokens.ts`, `tailwind.config.js`, `src/global.css`, `src/ui/theme.tsx`, `_layout.tsx`
 
 - [ ] **Task 10: Basic pieces** (M). Depends: 9. Text, Button, TextField, Screen layout (safe area + keyboard), TopBar.
@@ -144,6 +144,7 @@ Details, rules and risks: `tasks/plan.md`
 
 - [ ] **Task 24: Settings display: RS12** (M). Depends: 9, 20.
   - [ ] Theme, text size (follows phone by default), notifications + test reminder, quiet hours; all survive restart
+  - [ ] Toggle's off colour `track` is only 1.58:1 on the screen (needs 3:1): give it an outline in `border-control`
   - [ ] Help page with FAQ; Support level reachable from here
 
 - [ ] **Task 25: Privacy, export, delete** (M). Depends: 8, 20.
@@ -164,5 +165,6 @@ Details, rules and risks: `tasks/plan.md`
 - [ ] **Task 27: Brand and release setup** (M). Depends: 26.
   - [ ] Splash and icon from `00_Splash.png`; starter blue `#208AEF` and Expo icon removed; dark splash
   - [ ] App IDs and EAS profiles ready. **Building or submitting waits for your separate OK**
+  - [ ] Nunito's licence notice (OFL-1.1) is included in the app
 
 - [ ] **Checkpoint 6:** full acceptance list below passes.

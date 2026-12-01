@@ -1,14 +1,48 @@
 import "../global.css";
 
+import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { useCallback, useEffect, useState } from "react";
 
 import { DbProvider } from "@/db/provider";
+import { fonts } from "@/ui/fonts";
+import { ThemeProvider, useTheme } from "@/ui/theme";
+
+// The splash stays up until fonts and the database are ready.
+SplashScreen.preventAutoHideAsync();
+
+function Screens() {
+  const { colors } = useTheme();
+  return (
+    <Stack
+      screenOptions={{
+        // Screens draw their own top bar, so the built-in header is off.
+        headerShown: false,
+        contentStyle: { backgroundColor: colors["bg-screen"] },
+      }}
+    />
+  );
+}
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts(fonts);
+  const [dbSettled, setDbSettled] = useState(false);
+  const onDbSettled = useCallback(() => setDbSettled(true), []);
+
+  // If a font is missing, the phone's own font is better than no app.
+  const fontsSettled = fontsLoaded || fontError !== null;
+  const ready = fontsSettled && dbSettled;
+
+  useEffect(() => {
+    if (ready) SplashScreen.hide();
+  }, [ready]);
+
   return (
-    <DbProvider>
-      {/* Screens draw their own top bar, so the built-in header is off. */}
-      <Stack screenOptions={{ headerShown: false }} />
-    </DbProvider>
+    <ThemeProvider>
+      <DbProvider onSettled={onDbSettled}>
+        {fontsSettled ? <Screens /> : null}
+      </DbProvider>
+    </ThemeProvider>
   );
 }

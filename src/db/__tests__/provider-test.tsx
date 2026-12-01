@@ -20,7 +20,10 @@ const renderApp = () =>
     </DbProvider>,
   );
 
-beforeEach(() => mockOpenDb.mockReset());
+beforeEach(() => {
+  mockOpenDb.mockReset();
+  jest.spyOn(console, "error").mockImplementation(() => {});
+});
 
 test("waits for the database before showing the app", async () => {
   let finish: (db: Db) => void = () => {};
@@ -41,4 +44,18 @@ test("a failure is explained without technical details, and can be retried", asy
   await fireEvent.press(await screen.findByRole("button", { name: "Try again" }));
   expect(await screen.findByText("ready")).toBeOnTheScreen();
   expect(mockOpenDb).toHaveBeenCalledTimes(2);
+});
+
+test("says when it has settled, whether it opened or failed", async () => {
+  const onSettled = jest.fn();
+  let fail: (error: Error) => void = () => {};
+  mockOpenDb.mockReturnValue(new Promise((_, reject) => (fail = reject)));
+  await render(
+    <DbProvider onSettled={onSettled}>
+      <Child />
+    </DbProvider>,
+  );
+  expect(onSettled).not.toHaveBeenCalled();
+  await act(async () => fail(new Error("no")));
+  expect(onSettled).toHaveBeenCalledTimes(1);
 });
