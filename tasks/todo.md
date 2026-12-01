@@ -42,9 +42,9 @@ Details, rules and risks: `tasks/plan.md`
   - [x] *Finished* needs a confirmed start; a timer can never change state
   - Files: `src/domain/episode.ts` + test
 
-- [ ] **Task 7: Barrier and input rules** (S). Depends: 3.
-  - [ ] 8 barriers + skip, with rule version; same barrier twice in a row gives a different, dismissable suggestion
-  - [ ] Title 1–160 and action/signal 1–240 after trimming; no reminder in the past
+- [x] **Task 7: Barrier and input rules** (S). Depends: 3.
+  - [x] 8 barriers + skip, with rule version; same barrier twice in a row gives a different, dismissable suggestion
+  - [x] Title 1–160 and action/signal 1–240 after trimming; no reminder in the past
   - Files: `src/domain/barriers.ts`, `validation.ts` + tests
 
 - [ ] **Task 8: Repositories and core use-cases** (M). Depends: 5, 6, 7.
