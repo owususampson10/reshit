@@ -28,6 +28,11 @@ const RULES = {
 
 export type SuggestionId = (typeof RULES)[Barrier][number];
 
+export const SUGGESTION_IDS = Object.values(RULES).flat() as [
+  SuggestionId,
+  ...SuggestionId[],
+];
+
 export type Suggestion = {
   id: SuggestionId;
   ruleVersion: number;
