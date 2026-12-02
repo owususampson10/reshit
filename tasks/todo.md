@@ -106,6 +106,7 @@ Details, rules and risks: `tasks/plan.md`
 - [ ] **Task 16: First action: RS05** (M). Depends: 14.
   - [ ] Two fields with autosave; barrier-matched hint; *Make it smaller* lets the user rewrite it
   - [ ] *Start now* → ACTIVE. Saving takes under 300 ms on the iPhone
+  - [ ] From Task 15: what's typed in "What you need" (Blocked screen) survives a force-quit, like other drafts
   - [ ] From Task 15: the Rest and Blocked screens get *Do a smaller part* / *Start now anyway*, leading here. Direct start stays possible
 
 - [ ] **Task 17: Action mode: RS07** (M). Depends: 16.
