@@ -89,7 +89,6 @@ Details, rules and risks: `tasks/plan.md`
   - [x] Empty Now asks "What have you been putting off?"; saving shows the duty on Now
   - [x] Draft returns after force-quit; *Choose another* confirms before archiving
   - [x] Drafts have a size limit, so a huge paste can't fill the phone
-  - [x] Export (Task 25) must only include the guest's own rows: the removed test screen may have left rows under owners starting `probe`
   - Files: `(tabs)/index.tsx`, `responsibility.tsx`, `src/features/duty/*`
 
 - [ ] **Task 14: Barrier: RS04** (M). Depends: 13.
@@ -153,6 +152,7 @@ Details, rules and risks: `tasks/plan.md`
 - [ ] **Task 25: Privacy, export, delete** (M). Depends: 8, 20.
   - [ ] Privacy page says what's stored; consent defaults off
   - [ ] Export readable JSON + CSV through the share sheet; temporary files removed
+  - [ ] Export only includes the guest's own rows: the removed test screen may have left rows under owners starting `probe`
   - [ ] Delete confirms, cancels reminders, wipes all tables and drafts, returns to Welcome
   - [ ] The outbox keeps every old version of private text and nothing empties it in v1.0: decide whether to keep only the newest unsent copy
   - [ ] Decide whether phone backups (Google and iCloud) may hold the database; Android allows it by default
