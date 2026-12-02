@@ -244,3 +244,21 @@ describe("Screen", () => {
     expect(screen.getByTestId("safe-area")).toHaveProp("edges", ["top"]);
   });
 });
+
+describe("SegmentedControl", () => {
+  test("each choice is easy to hit, though drawn shorter", async () => {
+    const { SegmentedControl } = jest.requireActual("../SegmentedControl");
+    await render(
+      <SegmentedControl
+        label="Theme"
+        options={[{ value: "light", label: "Light" }]}
+        value="light"
+        onChange={jest.fn()}
+      />,
+    );
+    expect(screen.getByRole("radio", { name: "Light" })).toHaveProp("hitSlop", {
+      top: 3,
+      bottom: 3,
+    });
+  });
+});

@@ -8,6 +8,8 @@ import { createTestDb } from "../src/db/testing/test-db";
 
 // root-layout-test covers how long the splash stays.
 jest.mock("../src/ui/splash-time", () => ({ SPLASH_MS: 0 }));
+// transition-test covers the blur.
+jest.mock("../src/ui/motion", () => ({ FADE_MS: 0 }));
 jest.mock("../src/global.css", () => ({}));
 jest.mock("../src/db/client", () => ({ openDb: jest.fn() }));
 jest.mock("expo-font", () => ({ useFonts: () => [true, null] }));

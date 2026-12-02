@@ -11,6 +11,7 @@ import { fonts } from "@/ui/fonts";
 import { Splash } from "@/ui/Splash";
 import { SPLASH_MS } from "@/ui/splash-time";
 import { ThemeProvider, useTheme } from "@/ui/theme";
+import { TransitionProvider } from "@/ui/Transition";
 
 // The phone's own splash stays up until ours can take over.
 SplashScreen.preventAutoHideAsync();
@@ -55,14 +56,16 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider>
-      <DbProvider onSettled={onDbSettled}>
-        {fontsSettled ? (
-          <ProfileProvider>
-            <Screens />
-          </ProfileProvider>
-        ) : null}
-      </DbProvider>
-      {ready ? null : <Splash />}
+      <TransitionProvider>
+        <DbProvider onSettled={onDbSettled}>
+          {fontsSettled ? (
+            <ProfileProvider>
+              <Screens />
+            </ProfileProvider>
+          ) : null}
+        </DbProvider>
+        {ready ? null : <Splash />}
+      </TransitionProvider>
     </ThemeProvider>
   );
 }

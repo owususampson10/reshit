@@ -53,7 +53,14 @@ module.exports = {
       stat: "54px",
     },
     minWidth: { 0: "0px", full: "100%", ...sizes },
-    height: { auto: "auto", full: "100%", ...spacing, ...sizes },
+    height: {
+      auto: "auto",
+      full: "100%",
+      // Measured from 12_Settings.png.
+      segment: "42px",
+      ...spacing,
+      ...sizes,
+    },
     width: {
       auto: "auto",
       full: "100%",

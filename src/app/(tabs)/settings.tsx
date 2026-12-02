@@ -9,6 +9,7 @@ import { SegmentedControl } from "@/ui/SegmentedControl";
 import { TabScreen } from "@/ui/TabScreen";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
+import { useTransition } from "@/ui/Transition";
 
 const t = strings.settings;
 const THEMES = [
@@ -55,6 +56,7 @@ function Row({
 // Tasks 20, 24 and 25 make the other rows work.
 export default function Settings() {
   const { preference, setPreference } = useTheme();
+  const transition = useTransition();
   return (
     <TabScreen art={<Art name="settings" />} artTop={24} panelTop={117}>
       <View className="-ml-2 self-start rounded-xl bg-lilac py-4 pl-8 pr-8">
@@ -73,7 +75,7 @@ export default function Settings() {
               label={t.theme}
               options={THEMES}
               value={preference}
-              onChange={setPreference}
+              onChange={(theme) => transition(() => setPreference(theme))}
             />
           </Row>
           <View className="flex-row items-center pl-5">
