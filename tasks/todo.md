@@ -84,12 +84,12 @@ Details, rules and risks: `tasks/plan.md`
 
 ## Phase 3: The rescue flow (the heart of the app)
 
-- [ ] **Task 13: Capture a duty: RS02 empty + RS03** (M). Depends: 8, 12.
+- [x] **Task 13: Capture a duty: RS02 empty + RS03** (M). Depends: 8, 12.
   - [x] Screens match pictures 02 and 03; saving a task shows it on Now
-  - [ ] Empty Now asks "What have you been putting off?"; saving shows the duty on Now
-  - [ ] Draft returns after force-quit; *Choose another* confirms before archiving
-  - [ ] Drafts have a size limit, so a huge paste can't fill the phone
-  - [ ] Export (Task 25) must only include the guest's own rows: the removed test screen may have left rows under owners starting `probe`
+  - [x] Empty Now asks "What have you been putting off?"; saving shows the duty on Now
+  - [x] Draft returns after force-quit; *Choose another* confirms before archiving
+  - [x] Drafts have a size limit, so a huge paste can't fill the phone
+  - [x] Export (Task 25) must only include the guest's own rows: the removed test screen may have left rows under owners starting `probe`
   - Files: `(tabs)/index.tsx`, `responsibility.tsx`, `src/features/duty/*`
 
 - [ ] **Task 14: Barrier: RS04** (M). Depends: 13.

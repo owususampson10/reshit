@@ -3,7 +3,7 @@ import { AccessibilityInfo, Dimensions } from "react-native";
 import { renderRouter, testRouter } from "expo-router/testing-library";
 
 import { openDb } from "../src/db/client";
-import { responsibility, supportPref } from "../src/db/schema";
+import { draft, responsibility, supportPref } from "../src/db/schema";
 import { createTestDb } from "../src/db/testing/test-db";
 
 // root-layout-test covers how long the splash stays.
@@ -215,6 +215,14 @@ test("if saving a task fails, the words are kept and the reason isn't technical"
   expect(screen.getByLabelText("Task title")).toHaveDisplayValue("Report");
 });
 
+test("the title message goes away once you type", async () => {
+  await addTask("  ");
+  await press("button", "Save");
+  expect(screen.getByText("Type a title first.")).toBeOnTheScreen();
+  await fireEvent.changeText(screen.getByLabelText("Task title"), "R");
+  expect(screen.queryByText("Type a title first.")).toBeNull();
+});
+
 test("Cancel leaves without saving", async () => {
   await addTask("Report");
   await press("button", "Cancel");
@@ -255,4 +263,122 @@ test("Reflection speaks real counts, not made-up ones", async () => {
     expect(screen.getByLabelText(name)).toBeOnTheScreen();
   }
   expect(screen.getByLabelText(/^Confirmed starts each day\./)).toBeOnTheScreen();
+});
+
+describe("drafts", () => {
+  async function reopen() {
+    // Like a force-quit: everything is rebuilt from the database.
+    await renderRouter("./src/app", { initialUrl: "/responsibility" });
+    await waitFor(() => expect(screen.queryByTestId("splash")).toBeNull());
+  }
+
+  test("half-typed text comes back after the app closes", async () => {
+    await addTask("Prepare client");
+    await press("button", "Category, Choose one");
+    await fireEvent.press(screen.getByRole("radio", { name: "Work" }));
+    await reopen();
+    expect(screen.getByLabelText("Task title")).toHaveDisplayValue(
+      "Prepare client",
+    );
+    expect(
+      screen.getByRole("button", { name: "Category, Work" }),
+    ).toBeOnTheScreen();
+  });
+
+  test("Back keeps the draft", async () => {
+    await addTask("Prepare client");
+    await press("button", "Back");
+    await press("button", "Add a responsibility");
+    expect(screen.getByLabelText("Task title")).toHaveDisplayValue(
+      "Prepare client",
+    );
+  });
+
+  test("Cancel throws the draft away", async () => {
+    await addTask("Prepare client");
+    await press("button", "Cancel");
+    await press("button", "Add a responsibility");
+    expect(screen.getByLabelText("Task title")).toHaveDisplayValue("");
+  });
+
+  test("saving clears the draft", async () => {
+    await addTask("Report");
+    await press("button", "Save");
+    expect(created.db.select().from(draft).all()).toEqual([]);
+  });
+});
+
+describe("Choose another", () => {
+  async function withTask() {
+    await addTask("Prepare client report");
+    await press("button", "Save");
+    await screen.findByRole("header", { name: "Prepare client report" });
+    await press("button", "Choose another");
+    expect(screen).toHavePathname("/responsibility");
+    await fireEvent.changeText(screen.getByLabelText("Task title"), "Taxes");
+  }
+
+  test("asks first, and saves nothing until you agree", async () => {
+    await withTask();
+    await press("button", "Save");
+    expect(
+      screen.getByText(/This puts away .Prepare client report./),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Choose another task?" })).toBeOnTheScreen();
+    expect(
+      created.db.select().from(responsibility).all().map((d) => d.status),
+    ).toEqual(["current"]);
+  });
+
+  test("the question is spoken, so screen reader users know it's there", async () => {
+    await withTask();
+    announce.mockClear();
+    await press("button", "Save");
+    expect(announce).toHaveBeenCalledWith(
+      expect.stringContaining("Choose another task?"),
+    );
+  });
+
+  test("Keep it changes nothing and keeps your words", async () => {
+    await withTask();
+    await press("button", "Save");
+    await press("button", "Keep it");
+    expect(screen.queryByText(/This puts away/)).toBeNull();
+    expect(screen.getByLabelText("Task title")).toHaveDisplayValue("Taxes");
+    expect(
+      created.db.select().from(responsibility).all().map((d) => d.status),
+    ).toEqual(["current"]);
+  });
+
+  test("agreeing puts the old task away and shows the new one", async () => {
+    await withTask();
+    await press("button", "Save");
+    await press("button", "Put it away and save");
+    expect(screen).toHavePathname("/");
+    expect(
+      await screen.findByRole("header", { name: "Taxes" }),
+    ).toBeOnTheScreen();
+    expect(
+      created.db
+        .select()
+        .from(responsibility)
+        .all()
+        .map((d) => `${d.title}:${d.status}`),
+    ).toEqual(["Prepare client report:archived", "Taxes:current"]);
+  });
+
+  test("a blank title is pointed out before anything is asked", async () => {
+    await withTask();
+    await fireEvent.changeText(screen.getByLabelText("Task title"), "  ");
+    await press("button", "Save");
+    expect(screen.getByText("Type a title first.")).toBeOnTheScreen();
+    expect(screen.queryByText(/This puts away/)).toBeNull();
+  });
+
+  test("a new task when there's none needs no question", async () => {
+    await addTask("Report");
+    await press("button", "Save");
+    expect(screen).toHavePathname("/");
+    expect(screen.queryByText(/This puts away/)).toBeNull();
+  });
 });

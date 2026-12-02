@@ -45,6 +45,11 @@ export const strings = {
     optional: "(optional)",
     none: "Choose one",
     save: "Save",
+    replaceTitle: "Choose another task?",
+    replaceBody: (title: string) =>
+      `This puts away "${title}". Any step you started on it is kept as put off for now.`,
+    replaceConfirm: "Put it away and save",
+    replaceCancel: "Keep it",
     errors: {
       title_blank: "Type a title first.",
       title_too_long: "Shorten the title to 160 characters.",

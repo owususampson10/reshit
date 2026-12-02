@@ -65,12 +65,12 @@ export default function Now() {
           <View className="gap-2 px-4 pb-4 pt-8">
             {duty ? (
               <>
-                {/* Task 14 starts the rescue; Task 13 changes the task. */}
+                {/* Task 14 starts the rescue. */}
                 <Button label={strings.now.start} onPress={() => {}} />
                 <Button
                   kind="secondary"
                   label={strings.now.chooseAnother}
-                  onPress={() => {}}
+                  onPress={() => router.push("/responsibility")}
                 />
               </>
             ) : (
