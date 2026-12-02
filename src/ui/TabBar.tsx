@@ -3,7 +3,6 @@ import { Platform, Pressable, View } from "react-native";
 
 import { Icon, type IconName } from "./Icon";
 import { Text } from "./Text";
-import { useTransition } from "./Transition";
 
 const ICONS: Record<string, IconName> = {
   index: "home",
@@ -21,7 +20,6 @@ export function TabBar({
   navigateToTab,
   insets,
 }: BottomTabBarProps) {
-  const transition = useTransition();
   return (
     <View
       accessibilityRole="tablist"
@@ -43,7 +41,8 @@ export function TabBar({
             canPreventDefault: true,
           });
           if (open || event.defaultPrevented) return;
-          transition(() => navigateToTab(route.key));
+          // The tabs cross-fade by themselves; see (tabs)/_layout.tsx.
+          navigateToTab(route.key);
         }
 
         return (

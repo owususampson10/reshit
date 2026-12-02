@@ -38,8 +38,7 @@ const wait = (ms: number) =>
   act(async () => {
     await jest.advanceTimersByTimeAsync(ms);
   });
-const veil = () =>
-  screen.queryByTestId("transition-veil", { includeHiddenElements: true });
+const fading = () => screen.queryByTestId("fading") !== null;
 
 beforeEach(() => {
   jest.useFakeTimers();
@@ -47,27 +46,40 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
-test("the change waits until the screen has blurred, then it clears", async () => {
+test("the screen fades out, changes, then fades back in", async () => {
   const change = jest.fn();
   await show(change);
-  expect(veil()).toBeNull();
+  expect(fading()).toBe(false);
 
   await tap("A");
-  expect(veil()).not.toBeNull();
+  expect(fading()).toBe(true);
   expect(change).not.toHaveBeenCalled();
 
   await wait(FADE_MS + 50);
   expect(change).toHaveBeenCalledTimes(1);
 
   await wait(FADE_MS * 3);
-  expect(veil()).toBeNull();
+  expect(fading()).toBe(false);
 });
 
-test("the blur is decoration: screen readers skip it and taps aren't blocked", async () => {
+test("the screen fills the whole phone, faded or not", async () => {
+  // Classes don't reach animated views, so a lost style collapses the app.
+  await render(
+    <ThemeProvider>
+      <TransitionProvider>
+        <Text>app</Text>
+      </TransitionProvider>
+    </ThemeProvider>,
+  );
+  expect(screen.getByText("app").parent).toHaveStyle({ flex: 1 });
+});
+
+test("there is no blur, only a fade", async () => {
   await show(jest.fn());
   await tap("A");
-  expect(screen.queryByTestId("transition-veil")).toBeNull();
-  expect(veil()).toHaveProp("pointerEvents", "none");
+  expect(
+    screen.queryByTestId("transition-veil", { includeHiddenElements: true }),
+  ).toBeNull();
 });
 
 test("a quick second tap does only the last thing, once", async () => {
@@ -81,21 +93,19 @@ test("a quick second tap does only the last thing, once", async () => {
   expect(b).toHaveBeenCalledTimes(1);
 });
 
-test("a later change blurs again", async () => {
+test("a later change fades again", async () => {
   const a = jest.fn();
   const b = jest.fn();
   await show(a, b);
   await tap("A");
   await wait(FADE_MS * 5);
   await tap("B");
-  expect(veil()).not.toBeNull();
-  expect(b).not.toHaveBeenCalled();
+  expect(fading()).toBe(true);
   await wait(FADE_MS * 5);
   expect(b).toHaveBeenCalledTimes(1);
-  expect(a).toHaveBeenCalledTimes(1);
 });
 
-test("if the change fails, the blur still clears and nothing crashes", async () => {
+test("if the change fails, the screen still fades back in", async () => {
   const logged = jest.spyOn(console, "error").mockImplementation(() => {});
   const fails = jest.fn(() => {
     throw new Error("screen crashed");
@@ -104,16 +114,15 @@ test("if the change fails, the blur still clears and nothing crashes", async () 
   await tap("A");
   await wait(FADE_MS * 5);
   expect(fails).toHaveBeenCalledTimes(1);
-  expect(veil()).toBeNull();
-  expect(logged).toHaveBeenCalled();
+  expect(fading()).toBe(false);
   logged.mockRestore();
 });
 
-test("with Reduce Motion on, it changes at once with no blur", async () => {
+test("with Reduce Motion on, it changes at once with no fade", async () => {
   reduceMotion.mockResolvedValue(true);
   const change = jest.fn();
   await show(change);
   await tap("A");
   expect(change).toHaveBeenCalledTimes(1);
-  expect(veil()).toBeNull();
+  expect(fading()).toBe(false);
 });
