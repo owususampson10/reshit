@@ -95,89 +95,89 @@ Tooling → database proof → schema + repositories ┐
 
 ## Phase 0: Safe starting point
 
-**0. Save the plan** (S). Copy this into `tasks/plan.md` and a tick-box list into `tasks/todo.md`.
+**0. Save the plan** ✅ Done (S). Copy this into `tasks/plan.md` and a tick-box list into `tasks/todo.md`.
 
-**1. Clean baseline commit** (S). Branch `build/v1`.
-- [ ] NativeWind setup and starter cleanup committed; broken `reset-project` script removed from `package.json`
-- [ ] `brief/`, the zip and `Reshit_Individual_Screens/` added to `.gitignore` (they stay on your Mac, not in git)
+**1. Clean baseline commit** ✅ Done (S). Branch `build/v1`.
+- [x] NativeWind setup and starter cleanup committed; broken `reset-project` script removed from `package.json`
+- [x] `brief/`, the zip and `Reshit_Individual_Screens/` added to `.gitignore` (they stay on your Mac, not in git)
 - Check: `git status` is clean · Files: `.gitignore`, `package.json`, existing changes
 
-**2. Lint** (S). Depends: 1. *This is what was running when the Mac froze, so it's alone.*
-- [ ] `eslint` + `eslint-config-expo` installed directly with `npx expo install`, not auto-installed by `expo lint`
-- [ ] `nice npx expo lint` passes
+**2. Lint** ✅ Done (S). Depends: 1. *This is what was running when the Mac froze, so it's alone.*
+- [x] `eslint` + `eslint-config-expo` installed directly with `npx expo install`, not auto-installed by `expo lint`
+- [x] `nice npx expo lint` passes
 - Check: you've saved your work first; Mac stays responsive · Files: `eslint.config.js`, `package.json`
 
-**3. Tests** (S). Depends: 2.
-- [ ] `jest-expo`, Jest 30, `@testing-library/react-native` 14+; NativeWind components render in a test
-- [ ] One tiny test passes with `--maxWorkers=1`
+**3. Tests** ✅ Done (S). Depends: 2.
+- [x] `jest-expo`, Jest 30, `@testing-library/react-native` 14+; NativeWind components render in a test
+- [x] One tiny test passes with `--maxWorkers=1`
 - Check: `npm test` · Files: `package.json`, `tsconfig.json`, one test
 
 ## Phase 1: Prove the risky parts
 
-**4. Database on the iPhone** (M). Depends: 3.
-- [ ] `expo-sqlite`, Drizzle and its migrations work in Expo Go; a saved row is still there after a force-quit
-- [ ] `useLiveQuery` refreshes the screen (`enableChangeListener: true`)
-- [ ] NativeWind still works: `inline-import` is **merged** into `babel.config.js`; `sourceExts.push('sql')` goes **before** `withNativeWind`
+**4. Database on the iPhone** ✅ Done (M). Depends: 3.
+- [x] `expo-sqlite`, Drizzle and its migrations work in Expo Go; a saved row is still there after a force-quit
+- [x] `useLiveQuery` refreshes the screen (`enableChangeListener: true`)
+- [x] NativeWind still works: `inline-import` is **merged** into `babel.config.js`; `sourceExts.push('sql')` goes **before** `withNativeWind`
 - Check: on iPhone · Files: `babel.config.js`, `metro.config.js`, `drizzle.config.ts`, `src/db/client.ts`, temporary screen
 - Watch: install SDK 58's `expo-sqlite`, not Drizzle docs' `@next`; pin a Drizzle version. Expo's exclusive transactions open a new connection without foreign keys, so use Drizzle's transaction with a **synchronous** callback and confirm rollback works.
 
-**5. Full schema** (M). Depends: 4.
-- [ ] 6 brief tables + `outbox` + a local-only `draft` table (autosave needs one; action text can't be blank in `action_plan`)
-- [ ] The database itself enforces: one current duty; one open episode per duty; one outcome per episode
-- [ ] Support level defaults to Guided, reminders to off
+**5. Full schema** ✅ Done (M). Depends: 4.
+- [x] 6 brief tables + `outbox` + a local-only `draft` table (autosave needs one; action text can't be blank in `action_plan`)
+- [x] The database itself enforces: one current duty; one open episode per duty; one outcome per episode
+- [x] Support level defaults to Guided, reminders to off
 - Check: migration runs on iPhone and in a Node test · Files: `src/db/schema.ts`, `sync.ts`, migrations, test
 - Watch: first pick a Node SQLite driver that works on macOS 12 + Node 22 (`better-sqlite3` or built-in `node:sqlite`). Repositories receive the db as an argument so both work.
 
-**6. State machine** (S). Depends: 3.
-- [ ] `DRAFT → READY → ACTIVE → STARTED → CLOSED`; every allowed move passes, every other move is rejected
-- [ ] *Finished* needs a confirmed start; a timer can never change state
+**6. State machine** ✅ Done (S). Depends: 3.
+- [x] `DRAFT → READY → ACTIVE → STARTED → CLOSED`; every allowed move passes, every other move is rejected
+- [x] *Finished* needs a confirmed start; a timer can never change state
 - Files: `src/domain/episode.ts` + test
 
-**7. Barrier and input rules** (S). Depends: 3.
-- [ ] 8 barriers + skip, with rule version; same barrier twice in a row gives a different, dismissable suggestion
-- [ ] Title 1–160 and action/signal 1–240 after trimming; no reminder in the past
+**7. Barrier and input rules** ✅ Done (S). Depends: 3.
+- [x] 8 barriers + skip, with rule version; same barrier twice in a row gives a different, dismissable suggestion
+- [x] Title 1–160 and action/signal 1–240 after trimming; no reminder in the past
 - Files: `src/domain/barriers.ts`, `validation.ts` + tests
 
-**8. Repositories and core use-cases** (M). Depends: 5, 6, 7.
-- [ ] Capture, plan, start, confirm, record outcome; each saves record + outbox row together or not at all
-- [ ] Doing the same start/outcome twice leaves one timestamp/record
-- [ ] Switching duty archives the old one and closes its open episode as *deferred*
+**8. Repositories and core use-cases** ✅ Done (M). Depends: 5, 6, 7.
+- [x] Capture, plan, start, confirm, record outcome; each saves record + outbox row together or not at all
+- [x] Doing the same start/outcome twice leaves one timestamp/record
+- [x] Switching duty archives the old one and closes its open episode as *deferred*
 - Files: `src/db/repositories.ts`, `src/domain/usecases.ts` + tests
 
-> **Checkpoint 1:** tests pass; data survives a force-quit on your iPhone. You say go.
+> ✅ **Checkpoint 1 (passed):** tests pass; data survives a force-quit on your iPhone. You say go.
 
 ## Phase 2: Look and feel
 
-**9. Tokens, fonts, theme** (M). Depends: 4.
-- [ ] Colours, type, spacing, radius from `native/tokens.ts`; no raw hex in screens
-- [ ] 5 Nunito fonts load before the first screen. Each weight is its own font family; never use `font-bold`
-- [ ] Light/Dark/System switching works (NativeWind's required `darkMode` setting confirmed first)
+**9. Tokens, fonts, theme** ✅ Done (M). Depends: 4.
+- [x] Colours, type, spacing, radius from `native/tokens.ts`; no raw hex in screens
+- [x] 5 Nunito fonts load before the first screen. Each weight is its own font family; never use `font-bold`
+- [x] Light/Dark/System switching works (NativeWind's required `darkMode` setting confirmed first)
 - Files: `src/ui/tokens.ts`, `tailwind.config.js`, `src/global.css`, `src/ui/theme.tsx`, `_layout.tsx`
 
-**10. Basic pieces** (M). Depends: 9. Text, Button, TextField, Screen layout (safe area + keyboard), TopBar.
-- [ ] Match component READMEs; grow at 200% text without clipping; labels and disabled state announced
+**10. Basic pieces** ✅ Done (M). Depends: 9. Text, Button, TextField, Screen layout (safe area + keyboard), TopBar.
+- [x] Match component READMEs; grow at 200% text without clipping; labels and disabled state announced
 - Files: `src/ui/*` + tests
 
-**11. Artwork** (M). Depends: 9. Icon (`react-native-svg`), Illustration, Wordmark, Banner, Blob.
-- [ ] Assets copied from the zip; art ignored by screen readers; shrinks before text does
+**11. Artwork** ✅ Done (M). Depends: 9. Icon (`react-native-svg`), Illustration, Wordmark, Banner, Blob.
+- [x] Assets copied from the zip; art ignored by screen readers; shrinks before text does
 - Files: `assets/`, `src/ui/*`
 
-**12. App shell** (M). Depends: 10, 11. Three tabs + pushed flow screens.
-- [ ] Now · Reflection · Settings with pill tab bar; no tabs inside flows; Android back works
-- [ ] Welcome shows only until the guest profile is created; no permission prompt
+**12. App shell** ✅ Done (M). Depends: 10, 11. Three tabs + pushed flow screens.
+- [x] Now · Reflection · Settings with pill tab bar; no tabs inside flows; Android back works
+- [x] Welcome shows only until the guest profile is created; no permission prompt
 - Files: `src/app/_layout.tsx`, `src/app/(tabs)/_layout.tsx`, `welcome.tsx`, `src/ui/TabBar.tsx`
 
 > **Checkpoint 2:** Welcome and tabs on your iPhone, compared with the pictures in light and dark.
 
 ## Phase 3: The rescue flow (the heart of the app)
 
-**13. Capture a duty: RS02 empty + RS03** (M). Depends: 8, 12.
-- [ ] Empty Now asks "What have you been putting off?"; saving shows the duty on Now
-- [ ] Draft returns after force-quit; *Choose another* confirms before archiving
+**13. Capture a duty: RS02 empty + RS03** ✅ Done (M). Depends: 8, 12.
+- [x] Empty Now asks "What have you been putting off?"; saving shows the duty on Now
+- [x] Draft returns after force-quit; *Choose another* confirms before archiving
 - Files: `(tabs)/index.tsx`, `responsibility.tsx`, `src/features/duty/*`
 
-**14. Barrier: RS04** (M). Depends: 13.
-- [ ] Pick one of 8 tiles or Skip; selected tile shows a tick; one column at very large text
+**14. Barrier: RS04** ✅ Done (M). Depends: 13.
+- [x] Pick one of 8 tiles or Skip; selected tile shows a tick; one column at very large text
 - Files: `barrier.tsx`, `src/ui/BarrierTile.tsx`, `src/features/rescue/*`
 
 **15. Rest and blocked paths** (S). Depends: 14.
