@@ -4,6 +4,7 @@ export const ACTION_MAX = 240;
 export const START_SIGNAL_MAX = 240;
 export const NEXT_ACTION_MAX = 240;
 export const NOTE_MAX = 1000;
+export const NEED_MAX = 240;
 
 export type Validated<T, E extends string> =
   | { ok: true; value: T }
@@ -30,6 +31,9 @@ export const validateAction = (input: string) =>
 
 export const validateStartSignal = (input: string) =>
   validateText(input, START_SIGNAL_MAX);
+
+/** What a blocked user needs before they can begin. */
+export const validateNeed = (input: string) => validateText(input, NEED_MAX);
 
 /** Optional text: blank means the user left it out, so it is stored as null. */
 function validateOptional(

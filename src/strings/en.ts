@@ -77,6 +77,34 @@ export const strings = {
       missing_resource: "Missing\nsomething",
     } as Partial<Record<string, string>>,
   },
+  rest: {
+    title: "Rest is part of it.",
+    subtitle: "Pausing on purpose is a real choice.",
+    suggestions: {
+      pause: "Take a proper break. Your task will be here when you come back.",
+      reduce_to_essential:
+        "If you'd rather keep going, keep only the most essential part.",
+    },
+    rest: "Rest for now",
+  },
+  blocked: {
+    title: "What do you need before you can begin?",
+    subtitle: "Naming it is a useful step.",
+    need: "What you need",
+    limit: "Up to 240 characters.",
+    suggestions: {
+      request_resource: "If you can, ask for it now. A short message is enough.",
+      mark_blocked: "It's fine to park this until you have it.",
+    },
+    save: "Save as blocked",
+    errors: {
+      need_blank: "Type what you need first.",
+      need_too_long: "Shorten this to 240 characters.",
+    },
+  },
+  suggestion: {
+    usual: "Show the usual idea",
+  },
   categories: ["Work", "Study", "Home", "Health", "Money", "Other"],
   reflection: {
     title: "Your last\n7 days",

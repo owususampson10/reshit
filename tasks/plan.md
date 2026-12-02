@@ -12,19 +12,19 @@ Skill used: `agent-skills:planning-and-task-breakdown`
 
 ## Where we are (updated 2026-12-02)
 
-**Tasks 0 to 14 are done.** The tick list is in [`todo.md`](todo.md). The code is on GitHub (private): `owususampson10/reshit`, branches `main` and `build/v1`.
+**Tasks 0 to 15 are done.** The tick list is in [`todo.md`](todo.md). The code is on GitHub (private): `owususampson10/reshit`, branches `main` and `build/v1`.
 
 | Phase | Status |
 |---|---|
 | 0. Safe starting point | Done |
 | 1. Prove the risky parts | Done. Checkpoint 1 passed on the iPhone: data survived a force-quit |
 | 2. Look and feel | Built. All screens were rebuilt on 2026-12-01 to match the pictures. Checkpoint 2 waits for your "good" on the iPhone |
-| 3. The rescue flow | **In progress.** Tasks 13 and 14 done; 15 to 18 to go |
+| 3. The rescue flow | **In progress.** Tasks 13 to 15 done; 16 to 18 to go |
 | 4 to 6 | Not started |
 
-**What works now:** splash, Welcome, guest start, the three tabs, adding a task (with drafts kept), *Choose another* with a confirm step, and the Barrier screen. Light/Dark/System with a soft fade. About 420 tests.
+**What works now:** splash, Welcome, guest start, the three tabs, adding a task (with drafts kept), *Choose another* with a confirm step, the Barrier screen, and the Need rest and Missing something paths. Light/Dark/System with a soft fade. About 420 tests.
 
-**Next:** Task 15 (Need rest and Missing something paths), then Task 16 (First action), which is also where choosing a barrier moves on to the next screen.
+**Next:** Task 16 (First action). It is also where the other barriers move on, and where the Rest and Blocked screens get their *Start now* way out.
 
 ## Context
 
@@ -65,6 +65,9 @@ This plan turns the brief's **P0 (must-have)** features into small steps that ca
 | "Missing something" always shows on two lines | User, 2026-12-02: it jumped to two lines when chosen |
 | Drafts are kept on the phone, capped at 1000 characters, never synced | Task 13. Back keeps a draft, Cancel discards it |
 | Choosing another task asks first, after the title is checked | Task 13 |
+| What a blocked user needs is saved in the outcome's `note` | Chosen by Claude, not confirmed. The brief has no column for it; `next_action` stays free for Task 18 |
+| Rest and Blocked screens have no picture; they follow `05_First_Action.png`'s layout with existing pictures | Chosen by Claude, not confirmed. The design set has no screen for these paths |
+| Resting or saving as blocked goes back to Now, with no way Back into the closed attempt | So a closed attempt can't be reopened by mistake |
 | Every task runs the fitting review skills and is tested in the browser | User's rule, in `AGENTS.md` |
 | Code lives in a private GitHub repo; `build/v1` is merged into `main` when the user asks | User, 2026-12-02 |
 
@@ -180,13 +183,14 @@ Tooling → database proof → schema + repositories ┐
 - [x] Pick one of 8 tiles or Skip; selected tile shows a tick; one column at very large text
 - Files: `barrier.tsx`, `src/ui/BarrierTile.tsx`, `src/features/rescue/*`
 
-**15. Rest and blocked paths** (S). Depends: 14.
-- [ ] Need rest → pause or shrink; Missing something → "What do you need before you can begin?" saved
-- [ ] *Start now* stays possible; neither is worded as failure
+**15. Rest and blocked paths** ✅ Done (S). Depends: 14.
+- [x] Need rest → rest closes as *rested*; Missing something → "What do you need before you can begin?" saved, closes as *blocked*
+- [x] Neither is worded as failure. *Shrink* and *Start now* from here moved to Task 16, since they need First action
 
 **16. First action: RS05** (M). Depends: 14.
 - [ ] Two fields with autosave; barrier-matched hint; *Make it smaller* lets the user rewrite it
 - [ ] *Start now* → ACTIVE. Saving takes under 300 ms on the iPhone
+- [ ] From 15: Rest and Blocked screens offer *Do a smaller part* / *Start now anyway*, leading here
 
 **17. Action mode: RS07** (M). Depends: 16.
 - [ ] Only *I've started* confirms; then *Finish for now* replaces it; *Change plan* returns to READY before a start

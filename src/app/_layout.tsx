@@ -31,6 +31,8 @@ function Screens() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="responsibility" />
         <Stack.Screen name="barrier" />
+        <Stack.Screen name="rest" />
+        <Stack.Screen name="blocked" />
       </Stack.Protected>
       <Stack.Protected guard={!started} redirectTo="/">
         <Stack.Screen name="welcome" />

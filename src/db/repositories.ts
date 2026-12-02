@@ -146,7 +146,7 @@ export function updateDuty(
 // Episodes
 
 export function findEpisode(
-  tx: Tx,
+  tx: Tx | Database,
   ownerId: string,
   id: string,
 ): Episode | undefined {
@@ -179,7 +179,7 @@ export function findOpenEpisode(tx: Tx | Database, duty: Duty): Episode | undefi
 }
 
 export function findLastClosedEpisode(
-  tx: Tx,
+  tx: Tx | Database,
   ownerId: string,
   dutyId: string,
 ): Episode | undefined {

@@ -97,13 +97,16 @@ Details, rules and risks: `tasks/plan.md`
   - [ ] Choosing moves on to First action (Task 16)
   - Files: `barrier.tsx`, `src/ui/BarrierTile.tsx`, `src/features/rescue/*`
 
-- [ ] **Task 15: Rest and blocked paths** (S). Depends: 14.
-  - [ ] Need rest → pause or shrink; Missing something → "What do you need before you can begin?" saved
-  - [ ] *Start now* stays possible; neither is worded as failure
+- [x] **Task 15: Rest and blocked paths** (S). Depends: 14.
+  - [x] Need rest → *Rest for now* closes as rested; Missing something → "What do you need before you can begin?" saved, closes as blocked
+  - [x] Neither is worded as failure (a test checks the wording); a repeated barrier shows the other idea, with *Show the usual idea*
+  - Moved to Task 16: *shrink to the essential* and *Start now* from these screens. Both need First action, which doesn't exist yet
+  - Files: `rest.tsx`, `blocked.tsx`, `src/features/rescue/*`, `markBlocked` + `suggestionShown` in `usecases.ts`
 
 - [ ] **Task 16: First action: RS05** (M). Depends: 14.
   - [ ] Two fields with autosave; barrier-matched hint; *Make it smaller* lets the user rewrite it
   - [ ] *Start now* → ACTIVE. Saving takes under 300 ms on the iPhone
+  - [ ] From Task 15: the Rest and Blocked screens get *Do a smaller part* / *Start now anyway*, leading here. Direct start stays possible
 
 - [ ] **Task 17: Action mode: RS07** (M). Depends: 16.
   - [ ] Only *I've started* confirms; then *Finish for now* replaces it; *Change plan* returns to READY before a start

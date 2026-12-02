@@ -19,7 +19,12 @@ import {
   type Plan,
   type WriteContext,
 } from "../db/repositories";
-import { BARRIER_RULE_VERSION, suggestFor, type Barrier } from "./barriers";
+import {
+  BARRIER_RULE_VERSION,
+  suggestFor,
+  type Barrier,
+  type SuggestionId,
+} from "./barriers";
 import {
   transition,
   type EpisodeEvent,
@@ -29,6 +34,7 @@ import {
 import {
   validateAction,
   validateCategory,
+  validateNeed,
   validateNextAction,
   validateNote,
   validateStartSignal,
@@ -190,6 +196,23 @@ export function dismissSuggestion(
     }
     return ok(updateEpisode(w, episode, { suggestion: dismissTo }));
   });
+}
+
+/** The suggestion this episode shows, and whether it replaced the usual one. */
+export function suggestionShown(
+  ctx: Pick<Ctx, "db" | "ownerId">,
+  input: { episodeId: string },
+): { id: SuggestionId; canDismiss: boolean } | null {
+  const episode = findEpisode(ctx.db, ctx.ownerId, input.episodeId);
+  if (!episode?.suggestion) return null;
+  const last =
+    findLastClosedEpisode(ctx.db, ctx.ownerId, episode.responsibilityId) ??
+    null;
+  const dismissTo = suggestFor(episode.barrier, last)?.dismissTo ?? null;
+  return {
+    id: episode.suggestion,
+    canDismiss: dismissTo !== null && dismissTo !== episode.suggestion,
+  };
 }
 
 // Plan
@@ -370,5 +393,19 @@ export function recordOutcome(
         startedAt: w.now.toISOString(),
       }),
     );
+  });
+}
+
+/** "Missing something": closes as blocked, keeping what the user needs. */
+export function markBlocked(
+  ctx: Ctx,
+  input: { episodeId: string; need: string },
+): ReturnType<typeof recordOutcome> | Result<never, "need_blank" | "need_too_long"> {
+  const need = validateNeed(input.need);
+  if (!need.ok) return fail(`need_${need.error}`);
+  return recordOutcome(ctx, {
+    episodeId: input.episodeId,
+    type: "blocked",
+    note: need.value,
   });
 }
