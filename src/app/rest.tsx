@@ -1,4 +1,4 @@
-import { Redirect } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { AccessibilityInfo, useWindowDimensions, View } from "react-native";
 
@@ -6,6 +6,7 @@ import { recordOutcome } from "@/domain/usecases";
 import { useCurrentDuty } from "@/features/duty/useCurrentDuty";
 import { useCtx } from "@/features/profile/useCtx";
 import { SuggestionNote } from "@/features/rescue/SuggestionNote";
+import { OnwardButtons } from "@/features/rescue/OnwardButtons";
 import { useCloseFlow } from "@/features/rescue/useCloseFlow";
 import { useOpenEpisode } from "@/features/rescue/useOpenEpisode";
 import { strings } from "@/strings/en";
@@ -21,6 +22,7 @@ const t = strings.rest;
 // "Need rest": closes the episode as rested. Rest is neutral, never a failure.
 // No design picture exists; this follows 05_First_Action's layout.
 export default function Rest() {
+  const router = useRouter();
   const ctx = useCtx();
   const duty = useCurrentDuty();
   const [episode] = useOpenEpisode(duty);
@@ -57,6 +59,7 @@ export default function Rest() {
             <Text className="text-center">{strings.common.notSaved}</Text>
           ) : null}
           <Button label={t.rest} onPress={rest} />
+          <OnwardButtons onPress={(href) => router.push(href)} />
         </>
       }
     >

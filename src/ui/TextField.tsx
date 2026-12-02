@@ -1,5 +1,10 @@
-import { useEffect } from "react";
-import { AccessibilityInfo, TextInput, View } from "react-native";
+import { useEffect, type Ref } from "react";
+import {
+  AccessibilityInfo,
+  TextInput,
+  View,
+  type TextInputInstance,
+} from "react-native";
 
 import { Icon } from "./Icon";
 import { Text } from "./Text";
@@ -12,6 +17,8 @@ type Props = {
   /** A plain sentence. The user's text is always kept. */
   error?: string;
   multiline?: boolean;
+  /** So a screen can put the cursor here. */
+  inputRef?: Ref<TextInputInstance>;
 };
 
 export function TextField({
@@ -21,6 +28,7 @@ export function TextField({
   helper,
   error,
   multiline = false,
+  inputRef,
 }: Props) {
   useEffect(() => {
     if (error) AccessibilityInfo.announceForAccessibility(error);
@@ -37,6 +45,7 @@ export function TextField({
         </Text>
       </View>
       <TextInput
+        ref={inputRef}
         accessibilityLabel={label}
         accessibilityHint={hint || undefined}
         value={value}

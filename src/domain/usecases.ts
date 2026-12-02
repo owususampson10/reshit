@@ -217,51 +217,100 @@ export function suggestionShown(
 
 // Plan
 
-export function savePlan(
-  ctx: Ctx,
-  input: { episodeId: string; action: string; startSignal: string },
-): Result<
-  Plan,
+type PlanInput = { episodeId: string; action: string; startSignal: string };
+type PlanError =
   | "action_blank"
   | "action_too_long"
   | "start_signal_blank"
   | "start_signal_too_long"
   | "not_found"
   | "already_closed"
-  | "not_allowed"
-> {
+  | "not_allowed";
+
+function checkPlan(input: PlanInput) {
   const action = validateAction(input.action);
-  if (!action.ok) return fail(`action_${action.error}`);
+  if (!action.ok) return fail(`action_${action.error}` as const);
   const startSignal = validateStartSignal(input.startSignal);
-  if (!startSignal.ok) return fail(`start_signal_${startSignal.error}`);
+  if (!startSignal.ok) return fail(`start_signal_${startSignal.error}` as const);
+  return ok({ actionText: action.value, startSignal: startSignal.value });
+}
+
+/** Saves the plan of an episode not yet started, and makes it READY. */
+function writePlan(
+  w: WriteContext,
+  episode: Episode,
+  text: { actionText: string; startSignal: string },
+): { episode: Episode; plan: Plan } {
+  const existing = findPlan(w.tx, episode);
+  const moved =
+    episode.state === "DRAFT" ? move(w, episode, { type: "PLAN_VALID" }) : episode;
+
+  if (!existing) {
+    const plan = insertPlan(w, {
+      ...text,
+      episodeId: episode.id,
+      cueText: null,
+      cueAt: null,
+      estimateMin: null,
+    });
+    return { episode: moved, plan };
+  }
+  const same =
+    existing.actionText === text.actionText &&
+    existing.startSignal === text.startSignal;
+  return { episode: moved, plan: same ? existing : updatePlan(w, existing, text) };
+}
+
+export function savePlan(ctx: Ctx, input: PlanInput): Result<Plan, PlanError> {
+  const text = checkPlan(input);
+  if (!text.ok) return text;
 
   return inTransaction(ctx, (w) => {
     const found = openEpisode(w, input.episodeId);
     if (!found.ok) return found;
-    const episode = found.value;
     // Once active, the user goes back through "Change plan" first.
-    if (!beforeStart(episode.state)) return fail("not_allowed");
-
-    const text = { actionText: action.value, startSignal: startSignal.value };
-    const existing = findPlan(w.tx, episode);
-    if (episode.state === "DRAFT") move(w, episode, { type: "PLAN_VALID" });
-
-    if (!existing) {
-      return ok(
-        insertPlan(w, {
-          ...text,
-          episodeId: episode.id,
-          cueText: null,
-          cueAt: null,
-          estimateMin: null,
-        }),
-      );
-    }
-    const same =
-      existing.actionText === text.actionText &&
-      existing.startSignal === text.startSignal;
-    return ok(same ? existing : updatePlan(w, existing, text));
+    if (!beforeStart(found.value.state)) return fail("not_allowed");
+    return ok(writePlan(w, found.value, text.value).plan);
   });
+}
+
+/**
+ * First action's Start now: saves the plan and makes the episode ACTIVE, as one
+ * saved change. Coming back before a confirmed start may change the words.
+ */
+export function startPlan(
+  ctx: Ctx,
+  input: PlanInput,
+): Result<Episode, PlanError> {
+  const text = checkPlan(input);
+  if (!text.ok) return text;
+
+  return inTransaction(ctx, (w) => {
+    const found = openEpisode(w, input.episodeId);
+    if (!found.ok) return found;
+    let episode = found.value;
+    if (episode.state === "STARTED") return fail("not_allowed");
+
+    if (episode.state === "ACTIVE") {
+      const plan = findPlan(w.tx, episode);
+      const same =
+        plan?.actionText === text.value.actionText &&
+        plan?.startSignal === text.value.startSignal;
+      if (same) return ok(episode);
+      episode = move(w, episode, { type: "CHANGE_PLAN" });
+    }
+    episode = writePlan(w, episode, text.value).episode;
+    return ok(move(w, episode, { type: "START_NOW" }));
+  });
+}
+
+/** The saved plan of one of this owner's episodes, if it has one. */
+export function planFor(
+  ctx: Pick<Ctx, "db" | "ownerId">,
+  input: { episodeId: string },
+): Plan | null {
+  const episode = findEpisode(ctx.db, ctx.ownerId, input.episodeId);
+  return episode ? (findPlan(ctx.db, episode) ?? null) : null;
 }
 
 // Start

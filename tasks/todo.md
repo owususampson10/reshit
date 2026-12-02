@@ -94,7 +94,7 @@ Details, rules and risks: `tasks/plan.md`
 - [x] **Task 14: Barrier: RS04** (M). Depends: 13.
   - [x] Pick one of 8 tiles or Skip; selected tile shows a tick; one column at very large text
   - [x] Matches `04_Barrier.png`; icons redrawn as vectors from the design
-  - [ ] Choosing moves on to First action (Task 16)
+  - [x] Choosing moves on to First action (Task 16)
   - Files: `barrier.tsx`, `src/ui/BarrierTile.tsx`, `src/features/rescue/*`
 
 - [x] **Task 15: Rest and blocked paths** (S). Depends: 14.
@@ -103,11 +103,14 @@ Details, rules and risks: `tasks/plan.md`
   - Moved to Task 16: *shrink to the essential* and *Start now* from these screens. Both need First action, which doesn't exist yet
   - Files: `rest.tsx`, `blocked.tsx`, `src/features/rescue/*`, `markBlocked` + `suggestionShown` in `usecases.ts`
 
-- [ ] **Task 16: First action: RS05** (M). Depends: 14.
-  - [ ] Two fields with autosave; barrier-matched hint; *Make it smaller* lets the user rewrite it
-  - [ ] *Start now* → ACTIVE. Saving takes under 300 ms on the iPhone
-  - [ ] From Task 15: what's typed in "What you need" (Blocked screen) survives a force-quit, like other drafts
-  - [ ] From Task 15: the Rest and Blocked screens get *Do a smaller part* / *Start now anyway*, leading here. Direct start stays possible
+- [x] **Task 16: First action: RS05** (M). Depends: 14.
+  - [x] Two fields with autosave; barrier-matched hint; *Make it smaller* lets the user rewrite it
+  - [x] *Start now* → ACTIVE, saved with its step in one go (69 ms in the browser)
+  - [ ] Saving takes under 300 ms on the iPhone (check on the phone)
+  - [x] From Task 15: what's typed in "What you need" (Blocked screen) survives a force-quit, like other drafts
+  - [x] From Task 15: the Rest and Blocked screens get *Do a smaller part* / *Start now anyway*, leading here. Direct start stays possible
+  - Not built yet: *Choose a cue* (Task 19). Now's *Start now* on a started attempt reopens First action until Task 17
+  - Files: `first-action.tsx`, `src/features/rescue/*`, `startPlan` + `planFor` in `usecases.ts`, plan/need drafts in `drafts.ts`
 
 - [ ] **Task 17: Action mode: RS07** (M). Depends: 16.
   - [ ] Only *I've started* confirms; then *Finish for now* replaces it; *Change plan* returns to READY before a start

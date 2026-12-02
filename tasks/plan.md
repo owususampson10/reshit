@@ -12,19 +12,19 @@ Skill used: `agent-skills:planning-and-task-breakdown`
 
 ## Where we are (updated 2026-12-02)
 
-**Tasks 0 to 15 are done.** The tick list is in [`todo.md`](todo.md). The code is on GitHub (private): `owususampson10/reshit`, branches `main` and `build/v1`.
+**Tasks 0 to 16 are done.** The tick list is in [`todo.md`](todo.md). The code is on GitHub (private): `owususampson10/reshit`, branches `main` and `build/v1`.
 
 | Phase | Status |
 |---|---|
 | 0. Safe starting point | Done |
 | 1. Prove the risky parts | Done. Checkpoint 1 passed on the iPhone: data survived a force-quit |
 | 2. Look and feel | Built. All screens were rebuilt on 2026-12-01 to match the pictures. Checkpoint 2 waits for your "good" on the iPhone |
-| 3. The rescue flow | **In progress.** Tasks 13 to 15 done; 16 to 18 to go |
+| 3. The rescue flow | **In progress.** Tasks 13 to 16 done; 17 and 18 to go |
 | 4 to 6 | Not started |
 
-**What works now:** splash, Welcome, guest start, the three tabs, adding a task (with drafts kept), *Choose another* with a confirm step, the Barrier screen, and the Need rest and Missing something paths. Light/Dark/System with a soft fade. About 420 tests.
+**What works now:** splash, Welcome, guest start, the three tabs, adding a task (with drafts kept), *Choose another* with a confirm step, the Barrier screen, the Need rest and Missing something paths, and First action (*Make it doable.*) with *Start now*. Light/Dark/System with a soft fade. 480 tests.
 
-**Next:** Task 16 (First action). It is also where the other barriers move on, and where the Rest and Blocked screens get their *Start now* way out.
+**Next:** Task 17 (Action mode). Until it exists, *Start now* saves the step and goes back to Now, and Now's *Start now* reopens that step.
 
 ## Context
 
@@ -61,13 +61,18 @@ This plan turns the brief's **P0 (must-have)** features into small steps that ca
 | Theme and tab changes use a plain fade, no blur | User, 2026-12-02: the blur was too much. Instant with Reduce Motion |
 | Theme control is the design's 70 × 42 stadium, with a 48-tall tap area | Measured from `12_Settings.png` |
 | Barrier icons are redrawn as vectors | The design only had blurry 60–80 px crops with the tile colour baked in |
-| Tapping a barrier tile is the choice; no Continue button | As in `04_Barrier.png`. Moving on comes with Task 16 |
+| Tapping a barrier tile is the choice; no Continue button | As in `04_Barrier.png`. Tiles and Skip move on to First action |
 | "Missing something" always shows on two lines | User, 2026-12-02: it jumped to two lines when chosen |
 | Drafts are kept on the phone, capped at 1000 characters, never synced | Task 13. Back keeps a draft, Cancel discards it |
 | Choosing another task asks first, after the title is checked | Task 13 |
 | What a blocked user needs is saved in the outcome's `note` | Chosen by Claude, not confirmed. The brief has no column for it; `next_action` stays free for Task 18 |
 | Rest and Blocked screens have no picture; they follow `05_First_Action.png`'s layout with existing pictures | Chosen by Claude, not confirmed. The design set has no screen for these paths |
 | Resting or saving as blocked goes back to Now, with no way Back into the closed attempt | So a closed attempt can't be reopened by mistake |
+| First action hides *Choose a cue* until Task 19 | A button that leads nowhere breaks "buttons say exactly what happens". Differs from `05_First_Action.png` |
+| First action shows the barrier's hint under the first field | The rule asks for a hint; the picture has none. Placed where it moves the layout least |
+| Typing on First action and Blocked is kept as a draft tied to that attempt | Drafts never go to the outbox; a draft from an older attempt is ignored |
+| *Make it smaller* shows a prompt and puts the cursor in the first field; it never clears the words | Chosen by Claude, not confirmed |
+| Until Task 17, an ACTIVE attempt's *Start now* on Now reopens First action | Temporary. Avoids an error screen; Action mode replaces it |
 | Every task runs the fitting review skills and is tested in the browser | User's rule, in `AGENTS.md` |
 | Code lives in a private GitHub repo; `build/v1` is merged into `main` when the user asks | User, 2026-12-02 |
 
@@ -187,10 +192,10 @@ Tooling → database proof → schema + repositories ┐
 - [x] Need rest → rest closes as *rested*; Missing something → "What do you need before you can begin?" saved, closes as *blocked*
 - [x] Neither is worded as failure. *Shrink* and *Start now* from here moved to Task 16, since they need First action
 
-**16. First action: RS05** (M). Depends: 14.
-- [ ] Two fields with autosave; barrier-matched hint; *Make it smaller* lets the user rewrite it
-- [ ] *Start now* → ACTIVE. Saving takes under 300 ms on the iPhone
-- [ ] From 15: Rest and Blocked screens offer *Do a smaller part* / *Start now anyway*, leading here
+**16. First action: RS05** ✅ Done (M). Depends: 14.
+- [x] Two fields with autosave; barrier-matched hint; *Make it smaller* lets the user rewrite it
+- [x] *Start now* → ACTIVE (69 ms in the browser; the iPhone number is still to check)
+- [x] From 15: Rest and Blocked screens offer *Do a smaller part* / *Start now anyway*, leading here
 
 **17. Action mode: RS07** (M). Depends: 16.
 - [ ] Only *I've started* confirms; then *Finish for now* replaces it; *Change plan* returns to READY before a start

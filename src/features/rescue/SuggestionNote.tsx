@@ -12,10 +12,12 @@ type Props = {
   episodeId: string;
   /** Wording for the suggestions this screen can show. */
   wording: Partial<Record<SuggestionId, string>>;
+  /** "hint" is the smaller, quieter text under a field. */
+  look?: "note" | "hint";
 };
 
 /** The barrier rule's idea for this episode. A repeat can be swapped back. */
-export function SuggestionNote({ ctx, episodeId, wording }: Props) {
+export function SuggestionNote({ ctx, episodeId, wording, look = "note" }: Props) {
   const [shown, setShown] = useState(() => suggestionShown(ctx, { episodeId }));
   const text = shown ? wording[shown.id] : undefined;
   const textRef = useRef<HostInstance>(null);
@@ -46,7 +48,10 @@ export function SuggestionNote({ ctx, episodeId, wording }: Props) {
   return (
     <View className="gap-1">
       <View ref={textRef} accessible>
-        <Text variant="body-lg" color="ink">
+        <Text
+          variant={look === "hint" ? "caption" : "body-lg"}
+          color={look === "hint" ? "text-subtle" : "ink"}
+        >
           {text}
         </Text>
       </View>

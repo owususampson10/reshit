@@ -1,7 +1,9 @@
 import { useRouter } from "expo-router";
 import { useWindowDimensions, View } from "react-native";
 
+import { useDb } from "@/db/provider";
 import { useCurrentDuty } from "@/features/duty/useCurrentDuty";
+import { startRoute } from "@/features/rescue/startRoute";
 import { strings } from "@/strings/en";
 import { Art } from "@/ui/Art";
 import { Banner } from "@/ui/Banner";
@@ -12,6 +14,7 @@ import { Text } from "@/ui/Text";
 
 export default function Now() {
   const router = useRouter();
+  const db = useDb();
   const duty = useCurrentDuty();
   const showArt = useWindowDimensions().fontScale < HIDE_ART_FROM;
 
@@ -67,7 +70,7 @@ export default function Now() {
               <>
                 <Button
                   label={strings.now.start}
-                  onPress={() => router.push("/barrier")}
+                  onPress={() => router.push(startRoute(db, duty))}
                 />
                 <Button
                   kind="secondary"

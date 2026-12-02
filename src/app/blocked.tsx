@@ -1,11 +1,13 @@
-import { Redirect } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { useWindowDimensions, View } from "react-native";
 
+import { clearNeedDraft, loadNeedDraft, saveNeedDraft } from "@/domain/drafts";
 import { markBlocked } from "@/domain/usecases";
 import { useCurrentDuty } from "@/features/duty/useCurrentDuty";
 import { useCtx } from "@/features/profile/useCtx";
 import { SuggestionNote } from "@/features/rescue/SuggestionNote";
+import { OnwardButtons } from "@/features/rescue/OnwardButtons";
 import { useCloseFlow } from "@/features/rescue/useCloseFlow";
 import { useOpenEpisode } from "@/features/rescue/useOpenEpisode";
 import { strings } from "@/strings/en";
@@ -22,24 +24,41 @@ const t = strings.blocked;
 // "Missing something": saves what the user needs and closes as blocked.
 // No design picture exists; this follows 05_First_Action's layout.
 export default function Blocked() {
+  const router = useRouter();
   const ctx = useCtx();
   const duty = useCurrentDuty();
   const [episode] = useOpenEpisode(duty);
   const { goBack, goHome } = useCloseFlow();
   const { fontScale } = useWindowDimensions();
-  const [need, setNeed] = useState("");
+  // Half-typed words from before the app closed, for this attempt only.
+  const [need, setNeed] = useState(() =>
+    ctx && episode ? (loadNeedDraft(ctx.db, ctx.ownerId, episode.id) ?? "") : "",
+  );
   const [error, setError] = useState<string>();
   const saving = useRef(false);
 
   if (!ctx || !duty || !episode) return <Redirect href="/" />;
   if (episode.barrier !== "missing_resource") return <Redirect href="/barrier" />;
 
+  function keep(text: string) {
+    if (!ctx || !episode) return;
+    try {
+      saveNeedDraft(ctx.db, ctx.ownerId, ctx.now, { episodeId: episode.id, need: text });
+    } catch (cause) {
+      // Typing carries on; only the safety copy is missed.
+      if (__DEV__) console.error("Draft didn't save", cause);
+    }
+  }
+
   function save() {
     if (!ctx || !episode || saving.current) return;
     saving.current = true;
     try {
       const result = markBlocked(ctx, { episodeId: episode.id, need });
-      if (result.ok) return goHome();
+      if (result.ok) {
+        clearNeedDraft(ctx.db, ctx.ownerId);
+        return goHome();
+      }
       saving.current = false;
       setError(
         result.error === "need_blank" || result.error === "need_too_long"
@@ -57,7 +76,12 @@ export default function Blocked() {
     <Screen
       bleed
       top={<TopBar onBack={goBack} onCancel={goBack} />}
-      footer={<Button label={t.save} onPress={save} />}
+      footer={
+        <>
+          <Button label={t.save} onPress={save} />
+          <OnwardButtons onPress={(href) => router.push(href)} />
+        </>
+      }
     >
       {fontScale < HIDE_ART_FROM ? (
         <View className="items-center">
@@ -83,6 +107,7 @@ export default function Blocked() {
           onChangeText={(text) => {
             setNeed(text);
             setError(undefined);
+            keep(text);
           }}
           helper={t.limit}
           error={error}

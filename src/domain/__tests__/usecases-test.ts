@@ -17,6 +17,7 @@ import {
   suggestionShown,
   savePlan,
   startNow,
+  startPlan,
   type Ctx,
 } from "../usecases";
 
@@ -344,6 +345,65 @@ describe("savePlan", () => {
     expect(
       savePlan(ctx, { episodeId: reach(), ...PLAN, action: "New" }),
     ).toEqual({ ok: false, error: "not_allowed" });
+  });
+});
+
+describe("startPlan (First action's Start now)", () => {
+  test("saves the trimmed plan and makes it ACTIVE in one step", () => {
+    const e = drafted();
+    must(
+      startPlan(ctx, {
+        episodeId: e.id,
+        action: " Open report ",
+        startSignal: " It is open ",
+      }),
+    );
+    expect(plans()).toMatchObject([
+      { actionText: "Open report", startSignal: "It is open" },
+    ]);
+    expect(episodes()).toMatchObject([{ state: "ACTIVE", startedAt: null }]);
+  });
+
+  test("a double tap saves nothing new", () => {
+    const episodeId = drafted().id;
+    must(startPlan(ctx, { episodeId, ...PLAN }));
+    const before = everything();
+    tick();
+    must(startPlan(ctx, { episodeId, ...PLAN }));
+    expect(everything()).toEqual(before);
+  });
+
+  test("coming back while ACTIVE with new words changes the plan", () => {
+    const episodeId = active();
+    must(startPlan(ctx, { episodeId, ...PLAN, action: "Write one line" }));
+    expect(plans()).toMatchObject([{ actionText: "Write one line" }]);
+    expect(episodes()).toMatchObject([{ state: "ACTIVE" }]);
+  });
+
+  test.each([
+    [{ ...PLAN, action: " " }, "action_blank"],
+    [{ ...PLAN, startSignal: "a".repeat(241) }, "start_signal_too_long"],
+  ])("a bad plan saves nothing (%#)", (plan, error) => {
+    const e = drafted();
+    const before = everything();
+    expect(startPlan(ctx, { episodeId: e.id, ...plan })).toEqual({
+      ok: false,
+      error,
+    });
+    expect(everything()).toEqual(before);
+  });
+
+  test("is refused after a confirmed start, and once closed", () => {
+    const episodeId = started();
+    expect(startPlan(ctx, { episodeId, ...PLAN })).toEqual({
+      ok: false,
+      error: "not_allowed",
+    });
+    must(finish(episodeId));
+    expect(startPlan(ctx, { episodeId, ...PLAN })).toEqual({
+      ok: false,
+      error: "already_closed",
+    });
   });
 });
 
@@ -707,6 +767,13 @@ describe("all or nothing: if queuing fails, nothing is saved", () => {
       },
     ],
     [
+      "plan and start", 3,
+      () => {
+        const episodeId = drafted().id;
+        return () => startPlan(ctx, { episodeId, ...PLAN });
+      },
+    ],
+    [
       "confirm", 1,
       () => {
         const episodeId = active();
@@ -751,6 +818,7 @@ describe("someone else's records", () => {
     ["dismissSuggestion", (c: Ctx) => dismissSuggestion(c, { episodeId: episodes()[0].id })],
     ["savePlan", (c: Ctx) => savePlan(c, { episodeId: episodes()[0].id, ...PLAN })],
     ["startNow", (c: Ctx) => startNow(c, { episodeId: episodes()[0].id })],
+    ["startPlan", (c: Ctx) => startPlan(c, { episodeId: episodes()[0].id, ...PLAN, action: "New" })],
     ["changePlan", (c: Ctx) => changePlan(c, { episodeId: episodes()[0].id })],
     ["confirmStart", (c: Ctx) => confirmStart(c, { episodeId: episodes()[0].id })],
     ["recordOutcome", (c: Ctx) => recordOutcome(c, { episodeId: episodes()[0].id, type: "rested" })],

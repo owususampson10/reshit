@@ -102,6 +102,46 @@ export const strings = {
       need_too_long: "Shorten this to 240 characters.",
     },
   },
+  firstAction: {
+    title: "Make it doable.",
+    subtitle: "Turn the goal into a simple next step.",
+    action: "What will you actually do?",
+    startSignal: "How will you know you started?",
+    start: "Start now",
+    smaller: "Make it smaller",
+    smallerPrompt:
+      "Make it smaller: what could you do in the first few minutes?",
+    /** The barrier rule's idea, shown under the first field. */
+    hints: {
+      visible_output: "Pick something you can see when it's done.",
+      one_question: "Write the one question that would clear this up.",
+      small_reversible_step: "Pick a step you could finish in a few minutes.",
+      shrink_again: "Make it even smaller than last time. Tiny is fine.",
+      low_stakes_draft: "Aim for a rough first try. Nobody has to see it.",
+      ask_for_help: "Ask one person one question about it.",
+      short_timed_start: "Do it for five minutes. You can stop after that.",
+      choose_cue: "Pick when and where you'll begin.",
+      remove_one_distraction: "Put one distraction away, then begin.",
+      short_focus_start: "Give it five focused minutes.",
+      request_resource: "Start with the part you can do without it.",
+      mark_blocked: "Pick a part that doesn't need what's missing.",
+      pause: "Keep it gentle: one small, easy part.",
+      reduce_to_essential: "Keep only the most essential part.",
+      own_action: "Write the step in your own words.",
+      smaller_own_action: "Try a smaller version of your own step.",
+    },
+    errors: {
+      action_blank: "Type one small thing you'll do.",
+      action_too_long: "Shorten this to 240 characters.",
+      start_signal_blank: "Type how you'll know you've begun.",
+      start_signal_too_long: "Shorten this to 240 characters.",
+    },
+  },
+  /** Ways on from the Rest and Blocked screens. Both lead to First action. */
+  paths: {
+    smaller: "Do a smaller part",
+    startAnyway: "Start now anyway",
+  },
   suggestion: {
     usual: "Show the usual idea",
   },

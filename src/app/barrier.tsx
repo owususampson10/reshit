@@ -19,7 +19,8 @@ import { TopBar } from "@/ui/TopBar";
 
 const t = strings.barrier;
 
-// These two have their own path now. Task 16 moves the rest on to First action.
+// These two have their own path. Every other answer, and Skip, goes on to
+// First action.
 const NEXT: Partial<Record<Barrier, "/rest" | "/blocked">> = {
   need_rest: "/rest",
   missing_resource: "/blocked",
@@ -55,11 +56,8 @@ export default function BarrierScreen() {
       if (!result.ok) throw new Error(result.error);
       setEpisode(result.value);
       setFailed(false);
-      const next = barrier ? NEXT[barrier] : undefined;
-      if (next) {
-        leaving.current = true;
-        router.push(next);
-      }
+      leaving.current = true;
+      router.push((barrier && NEXT[barrier]) || "/first-action");
     } catch (cause) {
       if (__DEV__) console.error("Barrier didn't save", cause);
       setFailed(true);

@@ -232,7 +232,7 @@ export function updateEpisode(
 // Plans and outcomes are always reached through an episode that was already
 // checked against its owner.
 
-export function findPlan(tx: Tx, episode: Episode): Plan | undefined {
+export function findPlan(tx: Tx | Database, episode: Episode): Plan | undefined {
   return tx
     .select()
     .from(actionPlan)

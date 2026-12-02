@@ -108,6 +108,22 @@ const PIECES = {
       aspectRatio: 1217 / 740,
     },
   },
+  // 05_First_Action.png: the same scene as "writing", smaller, on a rounder blob.
+  doable: {
+    width: 404,
+    height: 186,
+    shape: {
+      path: "M7 120C7 82 34 54 96 48C150 43 190 60 236 56C290 51 330 42 364 66C392 86 398 122 396 152C394 176 384 186 364 186H44C20 186 7 158 7 120Z",
+      color: "sun",
+    },
+    image: {
+      source: require("../../assets/illustrations/writing.webp"),
+      left: 22,
+      top: 0,
+      width: 312,
+      aspectRatio: 1217 / 740,
+    },
+  },
   barrier: {
     width: 404,
     height: 168,

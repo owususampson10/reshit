@@ -432,6 +432,8 @@ describe("Barrier", () => {
   test("choosing one ticks it and saves it", async () => {
     await toBarrier();
     await fireEvent.press(tile("Unclear"));
+    expect(screen).toHavePathname("/first-action");
+    await press("button", "Back");
     expect(tile("Unclear")).toBeChecked();
     expect(episodes()).toMatchObject([
       { barrier: "unclear", suggestion: "visible_output", state: "DRAFT" },
@@ -441,7 +443,9 @@ describe("Barrier", () => {
   test("only one at a time, and changing it keeps one attempt", async () => {
     await toBarrier();
     await fireEvent.press(tile("Unclear"));
+    await press("button", "Back");
     await fireEvent.press(tile("Fear"));
+    await press("button", "Back");
     expect(tile("Fear")).toBeChecked();
     expect(tile("Unclear")).not.toBeChecked();
     expect(episodes()).toMatchObject([{ barrier: "fear" }]);
@@ -450,7 +454,9 @@ describe("Barrier", () => {
   test("tapping the same one twice saves it once", async () => {
     await toBarrier();
     await fireEvent.press(tile("Unclear"));
+    await press("button", "Back");
     await fireEvent.press(tile("Unclear"));
+    expect(screen).toHavePathname("/first-action");
     expect(
       created.db.select().from(outbox).all().filter((r) => r.entity === "rescue_episode"),
     ).toHaveLength(1);
@@ -462,6 +468,7 @@ describe("Barrier", () => {
       screen.queryAllByTestId("barrier-tick", { includeHiddenElements: true });
     expect(ticks()).toHaveLength(0);
     await fireEvent.press(tile("Fear"));
+    await press("button", "Back");
     expect(ticks()).toHaveLength(1);
   });
 
@@ -506,12 +513,14 @@ describe("Barrier", () => {
   test("Skip saves that nothing was chosen", async () => {
     await toBarrier();
     await press("button", "Skip");
+    expect(screen).toHavePathname("/first-action");
     expect(episodes()).toMatchObject([{ barrier: null, suggestion: null }]);
   });
 
   test("the choice is still ticked when you come back", async () => {
     await toBarrier();
     await fireEvent.press(tile("Fear"));
+    await press("button", "Back");
     await press("button", "Back");
     await press("button", "Start now");
     expect(tile("Fear")).toBeChecked();
@@ -553,7 +562,7 @@ describe("Barrier", () => {
     expect(screen).toHavePathname("/barrier");
     expect(tile("Need rest")).toBeChecked();
     await fireEvent.press(tile("Unclear"));
-    expect(screen).toHavePathname("/barrier");
+    expect(screen).toHavePathname("/first-action");
     expect(episodes()).toMatchObject([{ barrier: "unclear", state: "DRAFT" }]);
   });
 

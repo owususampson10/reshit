@@ -10,7 +10,7 @@ import Blocked from "@/app/blocked";
 import Rest from "@/app/rest";
 import { outcome, rescueEpisode } from "@/db/schema";
 import { createTestDb } from "@/db/testing/test-db";
-import type { Barrier } from "@/domain/barriers";
+import { SUGGESTION_IDS, type Barrier } from "@/domain/barriers";
 import {
   captureDuty,
   chooseBarrier,
@@ -111,11 +111,22 @@ describe("Need rest", () => {
   });
 
   test("no wording reads as failure", () => {
-    const all = JSON.stringify([strings.rest, strings.blocked]).toLowerCase();
+    const all = JSON.stringify([
+      strings.rest,
+      strings.blocked,
+      strings.firstAction,
+      strings.paths,
+    ]).toLowerCase();
     for (const word of ["fail", "give up", "didn't", "lazy", "should"]) {
       expect(all).not.toContain(word);
     }
   });
+});
+
+test("First action has a hint for every idea the barrier rule can give", () => {
+  expect(Object.keys(strings.firstAction.hints).sort()).toEqual(
+    [...SUGGESTION_IDS].sort(),
+  );
 });
 
 describe("Missing something", () => {
