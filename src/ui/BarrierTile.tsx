@@ -10,12 +10,20 @@ import { Text } from "./Text";
 type Props = {
   barrier: Barrier;
   label: string;
+  /** How the label is drawn, if not on one line. Screen readers get `label`. */
+  lines?: string;
   chosen: boolean;
   onPress: () => void;
 };
 
 /** One answer to "What is in the way?". Chosen shows a tick, not just colour. */
-export function BarrierTile({ barrier, label, chosen, onPress }: Props) {
+export function BarrierTile({
+  barrier,
+  label,
+  lines,
+  chosen,
+  onPress,
+}: Props) {
   const scale = useDesignScale();
   return (
     <Pressable
@@ -40,7 +48,7 @@ export function BarrierTile({ barrier, label, chosen, onPress }: Props) {
       ) : null}
       <BarrierIcon barrier={barrier} width={92 * scale} />
       <Text variant="button-secondary" color="ink" className="text-center">
-        {label}
+        {lines ?? label}
       </Text>
     </Pressable>
   );

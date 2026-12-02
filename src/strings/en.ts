@@ -72,6 +72,10 @@ export const strings = {
       need_rest: "Need rest",
       other: "Other",
     },
+    /** How each name is drawn on its tile. Two lines here, as in the design. */
+    tileLines: {
+      missing_resource: "Missing\nsomething",
+    } as Partial<Record<string, string>>,
   },
   categories: ["Work", "Study", "Home", "Health", "Money", "Other"],
   reflection: {

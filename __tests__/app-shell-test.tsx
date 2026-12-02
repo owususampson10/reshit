@@ -489,6 +489,19 @@ describe("Barrier", () => {
     expect(screen.queryByText(/disk/)).toBeNull();
   });
 
+  test("Missing something is always on two lines, chosen or not", async () => {
+    await toBarrier();
+    // Exact text: the usual matcher treats a line break as a space.
+    const shown = () =>
+      screen.getByText("Missing\nsomething", {
+        includeHiddenElements: true,
+        normalizer: (text) => text,
+      });
+    expect(shown()).toBeTruthy();
+    await fireEvent.press(tile("Missing something"));
+    expect(shown()).toBeTruthy();
+  });
+
   test("Skip saves that nothing was chosen", async () => {
     await toBarrier();
     await press("button", "Skip");

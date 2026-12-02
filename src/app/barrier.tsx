@@ -98,6 +98,7 @@ export default function BarrierScreen() {
                 key={barrier}
                 barrier={barrier}
                 label={t.names[barrier]}
+                lines={t.tileLines[barrier]}
                 chosen={episode?.barrier === barrier}
                 onPress={() => choose(barrier)}
               />
