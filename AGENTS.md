@@ -54,7 +54,20 @@ After each task is built, and before it is ticked off, invoke every agent skill 
 | A bug or failing check | `agent-skills:debugging-and-error-recovery` |
 | Release work | `agent-skills:shipping-and-launch` |
 
-- Use the matching Expo skill too if one is available.
+- Use the matching Expo skill too. They come from the official `expo@claude-plugins-official` plugin (enabled in `.claude/settings.json`). Start with `expo:expo-overview` when unsure. For Reshit:
+
+| Task touches | Expo skills |
+|---|---|
+| Screens, routes, Back/Cancel, tabs | `expo-router`, `expo-native-ui` |
+| Folders, where new code goes | `expo-project-structure` |
+| Tokens, theme, shared components | `expo-design-system` |
+| Motion, reduced motion, haptics | `expo-animation` |
+| Offline data, SQLite, export | `expo-data-fetching` |
+| Notifications, native modules, dev builds | `expo-dev-client` |
+| SDK or package upgrades | `expo-upgrade` |
+| Release: store builds, OTA updates, CI | `eas-app-stores`, `eas-update`, `eas-workflows` (paid EAS steps wait for the user's OK) |
+
+  Not used here: `expo-app-clip`, `expo-brownfield`, `expo-dom`, `expo-web-to-native`, `expo-module`, `eas-hosting`.
 - End every task report with a `Skills:` line: which ran, what they found, what was fixed.
 - Claude tests in the browser itself (see `tasks/plan.md`, rule 5). Never ask the user for screenshots; they cost the user tokens. Ask for a one-word reply only when a phone is the only way to know.
 
