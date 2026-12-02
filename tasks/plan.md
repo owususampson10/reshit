@@ -9,11 +9,26 @@ Skill used: `agent-skills:planning-and-task-breakdown`
 - **Riskiest parts first:** the phone database is proven before we build screens on it.
 - By the end of **Phase 3**, the main thing works: type a task → name what's in the way → pick one small step → start → record what happened. All offline.
 - Everything stays on the phone. No accounts, no server, no payments in v1.0.
-- Nothing is built until you approve this.
+
+## Where we are (updated 2026-12-02)
+
+**Tasks 0 to 14 are done.** The tick list is in [`todo.md`](todo.md). The code is on GitHub (private): `owususampson10/reshit`, branches `main` and `build/v1`.
+
+| Phase | Status |
+|---|---|
+| 0. Safe starting point | Done |
+| 1. Prove the risky parts | Done. Checkpoint 1 passed on the iPhone: data survived a force-quit |
+| 2. Look and feel | Built. All screens were rebuilt on 2026-12-01 to match the pictures. Checkpoint 2 waits for your "good" on the iPhone |
+| 3. The rescue flow | **In progress.** Tasks 13 and 14 done; 15 to 18 to go |
+| 4 to 6 | Not started |
+
+**What works now:** splash, Welcome, guest start, the three tabs, adding a task (with drafts kept), *Choose another* with a confirm step, and the Barrier screen. Light/Dark/System with a soft fade. About 420 tests.
+
+**Next:** Task 15 (Need rest and Missing something paths), then Task 16 (First action), which is also where choosing a barrier moves on to the next screen.
 
 ## Context
 
-The brief, designs and starter project are ready. NativeWind is installed, and the iPhone bundle built cleanly (`iOS Bundled 40811ms`, 1658 modules). The app is still just one placeholder screen. This plan turns the brief's **P0 (must-have)** features into small steps that can each be checked: RS-F01–F07, F11 and F12.
+This plan turns the brief's **P0 (must-have)** features into small steps that can each be checked: RS-F01–F07, F11 and F12.
 
 ## Decisions
 
@@ -33,7 +48,7 @@ The brief, designs and starter project are ready. NativeWind is installed, and t
 | Notes up to 1000 characters, category up to 60 | Chosen by Claude; the brief sets no limit |
 | Top bar buttons are 48 high, not the README's 44 | The locked rules say 48 minimum, and rules win |
 | Buttons scroll with the page instead of sticking to the bottom | At large text a fixed stack could cover the screen |
-| The logo is the vector pack in `assets/brand` | Added by the user 2026-12-01. Letters use `ink`, so they show in dark mode |
+| The logo is the vector pack in `assets/brand` | Added by the user 2026-12-01. Used on the splash only |
 | Pictures are the user's high-res ones (the cosy one is in no design, so it isn't used), as WebP in `assets/illustrations` | Added 2026-12-01. Scenes with no shape of their own get a light one, so dark hair shows in dark mode |
 | The R logo is splash-only; screens use the green wordmark with three bars | User, 2026-12-01. Replaces "option A" |
 | App opens in Light | User, 2026-12-01, as in the Settings picture |
@@ -42,10 +57,20 @@ The brief, designs and starter project are ready. NativeWind is installed, and t
 | Tab labels stop growing at 1.5x | Three long words side by side would break |
 | `web.output` is `single`, used for browser testing only | A server build would try to open the phone database on the server |
 | Two suggestions per barrier, as in `src/domain/barriers.ts` | Approved 2026-12-01. The brief often gives only one |
+| Splash is our own screen, shown for at least 1.5 s | User: build `00_Splash`. Expo Go can't show a custom native splash |
+| Theme and tab changes use a plain fade, no blur | User, 2026-12-02: the blur was too much. Instant with Reduce Motion |
+| Theme control is the design's 70 × 42 stadium, with a 48-tall tap area | Measured from `12_Settings.png` |
+| Barrier icons are redrawn as vectors | The design only had blurry 60–80 px crops with the tile colour baked in |
+| Tapping a barrier tile is the choice; no Continue button | As in `04_Barrier.png`. Moving on comes with Task 16 |
+| "Missing something" always shows on two lines | User, 2026-12-02: it jumped to two lines when chosen |
+| Drafts are kept on the phone, capped at 1000 characters, never synced | Task 13. Back keeps a draft, Cancel discards it |
+| Choosing another task asks first, after the title is checked | Task 13 |
+| Every task runs the fitting review skills and is tested in the browser | User's rule, in `AGENTS.md` |
+| Code lives in a private GitHub repo; `build/v1` is merged into `main` when the user asks | User, 2026-12-02 |
 
 **For looks, pictures win (see AGENTS.md). For behaviour, rules win** (the design system says so): only *I've started* shows first, then *Finish for now* replaces it; reminders start off; the Reflection chart uses real data.
 
-**Not in v1.0:** accounts, sync, payments, AI, analytics, programmes, probe mode, calendar. The *Purchases* row is hidden because there's nothing to buy.
+**Not in v1.0:** accounts, sync, payments, AI, analytics, programmes, probe mode, calendar. The *Purchases* row is shown because it's in the design, but it must be built or hidden before release.
 
 ## What depends on what
 
@@ -64,6 +89,7 @@ Tooling → database proof → schema + repositories ┐
 5. Claude tests in the browser before handing over, and fixes what it finds: `npx expo start`, then `npm run web:test-proxy`, then http://localhost:8090. The user only looks at the result on the iPhone. Say what a browser can't prove (notifications, force-quit, safe area, keyboard, VoiceOver, native SQLite).
 6. Before a task is ticked off: run every fitting skill from the table in `AGENTS.md`, and break the new code on purpose to prove the tests notice.
 7. Each screen: light + dark, large text, screen reader labels, 48 pt touch targets, keyboard doesn't cover buttons, error keeps what was typed.
+8. **Each screen matches its picture** in `Reshit_Individual_Screens/`: open it full size first, measure, then compare side by side before ticking off.
 
 ---
 
@@ -237,17 +263,18 @@ Guest offline · double tap Start/Outcome · force-quit mid-action · rest path 
 | Risk | Level | What we do |
 |---|---|---|
 | Mac freezes again (cause unknown; screen system hung) | High | Rule 4; lint alone; commit after each task |
-| NativeWind 4.2.7 docs only mention SDK 57 | Med | Already bundled on iPhone; recheck in Tasks 4 and 9. If it breaks, use tokens with StyleSheet |
-| Drizzle docs point to pre-release versions | Med | Task 4 first. Fallback: plain `expo-sqlite` behind the same repositories |
+| NativeWind classes don't reach animated views | Low | Found 2026-12-02. Animated views use plain styles; a test guards it |
+| The design's font may not be Nunito | Med | Nunito was chosen "by resemblance". The user can confirm the real font |
 | Android not tested (only iPhone here) | High | Standard APIs throughout; test on a real Android phone before release |
 | No automated full-app (Maestro) tests on macOS 12 | Med | The manual list above + strong domain tests |
-| Artwork is low-res (about 410 px) with stray text | Med | Use as placeholder; replace before store release |
+| Barrier and outcome icons are drawn by Claude, not the designer | Low | Can be swapped for designer or AI exports |
 | Dark colours were never approved screens | Low | You review at Checkpoint 2 |
+| Pictures are taller than most phones | Low | Now and Reflection scroll a little |
 
 ## Needed from you later (blocks release only)
 
-Better 3× artwork · Apple Developer account ($99/year) and Google Play account · an Android phone · privacy policy, support email, launch countries · name and trademark check for "Reshit". The brief also recommends user interviews and a pilot; those are yours to run.
+Who owns the code (the `LICENSE` still says Expo) · the real design font, if not Nunito · Apple Developer account ($99/year) and Google Play account · an Android phone · privacy policy, support email, launch countries · name and trademark check for "Reshit". The brief also recommends user interviews and a pilot; those are yours to run.
 
 ## How to run it
 
-After approval I do Task 0 and then Task 1, and stop. Then type `/build` for one task at a time. **Don't use `/build auto`**: it needs a `SPEC.md`, and you'd miss the iPhone checks.
+Reply **"go"** for one task at a time. Each task ends with tests, the browser check, the review skills and a commit; you only look at the result on the iPhone. Say **"push"** to upload to GitHub.

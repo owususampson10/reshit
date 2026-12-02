@@ -55,7 +55,7 @@ Details, rules and risks: `tasks/plan.md`
   - [x] A repeated barrier means the last episode of the same duty
   - Files: `src/db/repositories.ts`, `src/domain/usecases.ts` + tests
 
-- [ ] **Checkpoint 1:** tests pass; data survives a force-quit on your iPhone. You say go.
+- [x] **Checkpoint 1:** tests pass; data survives a force-quit on your iPhone. You say go.
 
 ## Phase 2: Look and feel
 
