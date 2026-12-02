@@ -1,11 +1,12 @@
 /** Bump when the rules below change. Each episode stores the version it used. */
 export const BARRIER_RULE_VERSION = 1;
 
+/** In the order the design shows them. */
 export const BARRIERS = [
   "unclear",
   "too_large",
-  "fear",
   "unpleasant",
+  "fear",
   "distracted",
   "missing_resource",
   "need_rest",

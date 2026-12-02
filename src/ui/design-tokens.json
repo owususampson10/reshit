@@ -153,6 +153,18 @@
       "fontSize": 12,
       "lineHeight": 15,
       "letterSpacing": 0
+    },
+    "subtitle": {
+      "fontFamily": "Nunito_500Medium",
+      "fontSize": 18,
+      "lineHeight": 24,
+      "letterSpacing": 0
+    },
+    "question": {
+      "fontFamily": "Nunito_900Black",
+      "fontSize": 38,
+      "lineHeight": 42,
+      "letterSpacing": -0.5
     }
   },
   "spacing": {

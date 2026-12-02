@@ -58,6 +58,21 @@ export const strings = {
       duty_changed: "Your task changed. Please go back and try again.",
     },
   },
+  barrier: {
+    title: "What is in the way?",
+    subtitle: "It's okay to notice what's getting in the way.",
+    skip: "Skip",
+    names: {
+      unclear: "Unclear",
+      too_large: "Too big",
+      unpleasant: "Unpleasant",
+      fear: "Fear",
+      distracted: "Distracted",
+      missing_resource: "Missing something",
+      need_rest: "Need rest",
+      other: "Other",
+    },
+  },
   categories: ["Work", "Study", "Home", "Health", "Money", "Other"],
   reflection: {
     title: "Your last\n7 days",

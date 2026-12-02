@@ -65,8 +65,10 @@ export default function Now() {
           <View className="gap-2 px-4 pb-4 pt-8">
             {duty ? (
               <>
-                {/* Task 14 starts the rescue. */}
-                <Button label={strings.now.start} onPress={() => {}} />
+                <Button
+                  label={strings.now.start}
+                  onPress={() => router.push("/barrier")}
+                />
                 <Button
                   kind="secondary"
                   label={strings.now.chooseAnother}

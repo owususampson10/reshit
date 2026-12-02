@@ -1,9 +1,21 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+} from "@testing-library/react-native";
+import { router } from "expo-router";
 import { AccessibilityInfo, Dimensions } from "react-native";
 import { renderRouter, testRouter } from "expo-router/testing-library";
 
 import { openDb } from "../src/db/client";
-import { draft, responsibility, supportPref } from "../src/db/schema";
+import {
+  draft,
+  outbox,
+  rescueEpisode,
+  responsibility,
+  supportPref,
+} from "../src/db/schema";
 import { createTestDb } from "../src/db/testing/test-db";
 
 // root-layout-test covers how long the splash stays.
@@ -380,5 +392,120 @@ describe("Choose another", () => {
     await press("button", "Save");
     expect(screen).toHavePathname("/");
     expect(screen.queryByText(/This puts away/)).toBeNull();
+  });
+});
+
+describe("Barrier", () => {
+  async function toBarrier() {
+    await addTask("Prepare client report");
+    await press("button", "Save");
+    await screen.findByRole("header", { name: "Prepare client report" });
+    await press("button", "Start now");
+    expect(screen).toHavePathname("/barrier");
+  }
+  const tile = (name: string) => screen.getByRole("radio", { name });
+  const episodes = () => created.db.select().from(rescueEpisode).all();
+  const BARRIERS = [
+    "Unclear",
+    "Too big",
+    "Unpleasant",
+    "Fear",
+    "Distracted",
+    "Missing something",
+    "Need rest",
+    "Other",
+  ];
+
+  test("asks what is in the way, with the eight answers in order and Skip", async () => {
+    await toBarrier();
+    expect(
+      screen.getByRole("header", { name: "What is in the way?" }),
+    ).toBeOnTheScreen();
+    expect(screen.getAllByRole("radio").map((r) => r.props.accessibilityLabel)).toEqual(
+      BARRIERS,
+    );
+    expect(screen.getByRole("button", { name: "Skip" })).toBeOnTheScreen();
+    for (const name of BARRIERS) expect(tile(name)).not.toBeChecked();
+  });
+
+  test("choosing one ticks it and saves it", async () => {
+    await toBarrier();
+    await fireEvent.press(tile("Unclear"));
+    expect(tile("Unclear")).toBeChecked();
+    expect(episodes()).toMatchObject([
+      { barrier: "unclear", suggestion: "visible_output", state: "DRAFT" },
+    ]);
+  });
+
+  test("only one at a time, and changing it keeps one attempt", async () => {
+    await toBarrier();
+    await fireEvent.press(tile("Unclear"));
+    await fireEvent.press(tile("Fear"));
+    expect(tile("Fear")).toBeChecked();
+    expect(tile("Unclear")).not.toBeChecked();
+    expect(episodes()).toMatchObject([{ barrier: "fear" }]);
+  });
+
+  test("tapping the same one twice saves it once", async () => {
+    await toBarrier();
+    await fireEvent.press(tile("Unclear"));
+    await fireEvent.press(tile("Unclear"));
+    expect(
+      created.db.select().from(outbox).all().filter((r) => r.entity === "rescue_episode"),
+    ).toHaveLength(1);
+  });
+
+  test("the chosen tile shows a tick, so colour isn't the only sign", async () => {
+    await toBarrier();
+    const ticks = () =>
+      screen.queryAllByTestId("barrier-tick", { includeHiddenElements: true });
+    expect(ticks()).toHaveLength(0);
+    await fireEvent.press(tile("Fear"));
+    expect(ticks()).toHaveLength(1);
+  });
+
+  test("at very large text the tiles stack one per row", async () => {
+    await toBarrier();
+    expect(screen.getAllByTestId("barrier-row")).toHaveLength(4);
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 390, height: 844, scale: 3, fontScale: 2 });
+    await press("button", "Back");
+    await press("button", "Start now");
+    expect(screen.getAllByTestId("barrier-row")).toHaveLength(8);
+    jest.mocked(Dimensions.get).mockRestore();
+  });
+
+  test("if a choice doesn't save, it says so and nothing is ticked", async () => {
+    await toBarrier();
+    created.sqlite.exec(
+      "CREATE TRIGGER refuse BEFORE INSERT ON outbox BEGIN SELECT RAISE(ABORT, 'disk'); END",
+    );
+    announce.mockClear();
+    await fireEvent.press(tile("Fear"));
+    expect(screen.getByText("That didn't save. Please try again.")).toBeOnTheScreen();
+    expect(announce).toHaveBeenCalledWith("That didn't save. Please try again.");
+    expect(tile("Fear")).not.toBeChecked();
+    expect(screen.queryByText(/disk/)).toBeNull();
+  });
+
+  test("Skip saves that nothing was chosen", async () => {
+    await toBarrier();
+    await press("button", "Skip");
+    expect(episodes()).toMatchObject([{ barrier: null, suggestion: null }]);
+  });
+
+  test("the choice is still ticked when you come back", async () => {
+    await toBarrier();
+    await fireEvent.press(tile("Need rest"));
+    await press("button", "Back");
+    await press("button", "Start now");
+    expect(tile("Need rest")).toBeChecked();
+  });
+
+  test("with no task, it goes back to Now", async () => {
+    await openAsGuest();
+    await act(async () => router.push("/barrier"));
+    expect(screen).toHavePathname("/");
   });
 });

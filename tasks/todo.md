@@ -91,8 +91,10 @@ Details, rules and risks: `tasks/plan.md`
   - [x] Drafts have a size limit, so a huge paste can't fill the phone
   - Files: `(tabs)/index.tsx`, `responsibility.tsx`, `src/features/duty/*`
 
-- [ ] **Task 14: Barrier: RS04** (M). Depends: 13.
-  - [ ] Pick one of 8 tiles or Skip; selected tile shows a tick; one column at very large text
+- [x] **Task 14: Barrier: RS04** (M). Depends: 13.
+  - [x] Pick one of 8 tiles or Skip; selected tile shows a tick; one column at very large text
+  - [x] Matches `04_Barrier.png`; icons redrawn as vectors from the design
+  - [ ] Choosing moves on to First action (Task 16)
   - Files: `barrier.tsx`, `src/ui/BarrierTile.tsx`, `src/features/rescue/*`
 
 - [ ] **Task 15: Rest and blocked paths** (S). Depends: 14.

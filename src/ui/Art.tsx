@@ -108,6 +108,21 @@ const PIECES = {
       aspectRatio: 1217 / 740,
     },
   },
+  barrier: {
+    width: 404,
+    height: 168,
+    shape: {
+      path: "M0 46C24 16 84 8 146 12C214 16 262 0 322 6C372 12 404 38 404 78V168H0Z",
+      color: "sun",
+    },
+    image: {
+      source: require("../../assets/illustrations/thinking.webp"),
+      left: 52,
+      top: -6,
+      width: 300,
+      aspectRatio: 1220 / 824,
+    },
+  },
   thinking: {
     width: 404,
     height: 273,

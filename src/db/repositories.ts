@@ -163,7 +163,7 @@ export function findEpisode(
     .get();
 }
 
-export function findOpenEpisode(tx: Tx, duty: Duty): Episode | undefined {
+export function findOpenEpisode(tx: Tx | Database, duty: Duty): Episode | undefined {
   return tx
     .select()
     .from(rescueEpisode)

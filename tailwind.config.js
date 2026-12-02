@@ -15,6 +15,7 @@ const spacing = {
   0: "0px",
   px: "1px",
   0.5: "2px",
+  2.5: "10px",
   // TextField's helper sits 6 below the field, off the 4-point grid on purpose.
   helper: "6px",
   ...px(tokens.spacing, "space-"),
@@ -41,7 +42,13 @@ module.exports = {
       ),
     },
     spacing,
-    borderWidth: { 0: "0px", DEFAULT: "1px", field: "1.5px", 2: "2px" },
+    borderWidth: {
+      0: "0px",
+      DEFAULT: "1px",
+      field: "1.5px",
+      2: "2px",
+      "tile-chosen": "2.5px",
+    },
     borderRadius: { none: "0px", ...px(tokens.radius, "radius-") },
     minHeight: {
       0: "0px",
@@ -51,6 +58,7 @@ module.exports = {
       art: "143px",
       row: "52px",
       stat: "54px",
+      tile: "113px",
     },
     minWidth: { 0: "0px", full: "100%", ...sizes },
     height: {

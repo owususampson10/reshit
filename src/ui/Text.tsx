@@ -15,6 +15,8 @@ const VARIANTS: Record<TypeName, string> = {
   label: "type-label",
   caption: "type-caption",
   lead: "type-lead",
+  subtitle: "type-subtitle",
+  question: "type-question",
   tagline: "type-tagline",
   "tagline-small": "type-tagline-small",
   tab: "type-tab",
