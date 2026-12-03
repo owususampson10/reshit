@@ -139,6 +139,22 @@ const PIECES = {
       aspectRatio: 1220 / 824,
     },
   },
+  // 07_Action_Mode.png: the thinking scene on a sun blob, cut off by the title.
+  focus: {
+    width: 404,
+    height: 222,
+    shape: {
+      path: "M0 222V110C10 74 40 60 70 46C110 28 140 6 190 4C250 2 300 20 340 46C380 70 404 100 404 136V222Z",
+      color: "sun",
+    },
+    image: {
+      source: require("../../assets/illustrations/thinking.webp"),
+      left: 34,
+      top: 0,
+      width: 330,
+      aspectRatio: 1220 / 824,
+    },
+  },
   thinking: {
     width: 404,
     height: 273,

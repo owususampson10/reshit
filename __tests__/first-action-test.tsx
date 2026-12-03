@@ -103,15 +103,16 @@ test("Skip leads here too, with no hint", async () => {
   }
 });
 
-test("Start now saves the step, starts it and goes home with no way back", async () => {
+test("Start now saves the step, starts it and opens Action mode, with Now behind it", async () => {
   await toFirstAction();
   await fill(" Open the report ", "Three headings exist");
   const start = screen.getByRole("button", { name: t.start });
   await fireEvent.press(start);
   await fireEvent.press(start);
 
+  expect(screen).toHavePathname("/action");
+  await act(async () => router.back());
   expect(screen).toHavePathname("/");
-  expect(router.canGoBack()).toBe(false);
   expect(episodes()).toMatchObject([{ state: "ACTIVE", startedAt: null }]);
   expect(plans()).toMatchObject([
     { actionText: "Open the report", startSignal: "Three headings exist" },
@@ -123,9 +124,10 @@ test("after starting, Start now on Now reopens the step instead of an error", as
   await toFirstAction();
   await fill("Open the report", "It is open");
   await press(t.start);
+  await act(async () => router.back());
   await press("Start now");
-  expect(screen).toHavePathname("/first-action");
-  expect(field(t.action).props.value).toBe("Open the report");
+  expect(screen).toHavePathname("/action");
+  expect(screen.getByText("Open the report")).toBeOnTheScreen();
   expect(screen.queryByText(strings.common.notSaved)).toBeNull();
 });
 

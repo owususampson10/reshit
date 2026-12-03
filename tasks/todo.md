@@ -109,12 +109,15 @@ Details, rules and risks: `tasks/plan.md`
   - [x] Saving takes under 300 ms on the iPhone (measured 23 ms in Expo Go, 2026-12-03)
   - [x] From Task 15: what's typed in "What you need" (Blocked screen) survives a force-quit, like other drafts. It is kept after *Start now anyway* too, until the attempt ends (user OK, 2026-12-03)
   - [x] From Task 15: the Rest and Blocked screens get *Do a smaller part* / *Start now anyway*, leading here. Direct start stays possible
-  - Not built yet: *Choose a cue* (Task 19). Now's *Start now* on a started attempt reopens First action until Task 17
+  - Not built yet: *Choose a cue* (Task 19). Now's *Start now* on an active or started attempt opens Action mode (Task 17)
   - Files: `first-action.tsx`, `src/features/rescue/*`, `startPlan` + `planFor` in `usecases.ts`, plan/need drafts in `drafts.ts`
 
-- [ ] **Task 17: Action mode: RS07** (M). Depends: 16.
-  - [ ] Only *I've started* confirms; then *Finish for now* replaces it; *Change plan* returns to READY before a start
-  - [ ] Timer optional, records nothing; force-quit reopens in the same state
+- [x] **Task 17: Action mode: RS07** (M). Depends: 16.
+  - [x] Only *I've started* confirms; then *Finish for now* replaces it; *Change plan* returns to READY before a start
+  - [x] Timer optional, records nothing; force-quit reopens in the same state
+  - Start now on First action opens Action mode, with Now behind it (Back goes to Now from every path)
+  - Not built yet: *Finish for now* goes home and the attempt stays started, until Outcome (Task 18). Timer starts off and isn't kept when you leave
+  - Files: `action.tsx`, `src/features/rescue/FocusTimer.tsx`, `timer.ts`, `startRoute.ts`, "focus" art
 
 - [ ] **Task 18: Outcome: RS08** (M). Depends: 17.
   - [ ] 5 equal choices; Finished without a start offers to confirm it in the same step

@@ -197,9 +197,9 @@ Tooling → database proof → schema + repositories ┐
 - [x] *Start now* → ACTIVE (69 ms in the browser, 23 ms on the iPhone)
 - [x] From 15: Rest and Blocked screens offer *Do a smaller part* / *Start now anyway*, leading here
 
-**17. Action mode: RS07** (M). Depends: 16.
-- [ ] Only *I've started* confirms; then *Finish for now* replaces it; *Change plan* returns to READY before a start
-- [ ] Timer optional, records nothing; force-quit reopens in the same state
+**17. Action mode: RS07** ✅ Done (M). Depends: 16.
+- [x] Only *I've started* confirms; then *Finish for now* replaces it; *Change plan* returns to READY before a start
+- [x] Timer optional, records nothing; force-quit reopens in the same state
 
 **18. Outcome: RS08** (M). Depends: 17.
 - [ ] 5 equal choices; Finished without a start offers to confirm it in the same step

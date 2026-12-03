@@ -1,4 +1,4 @@
-import { Redirect, useLocalSearchParams } from "expo-router";
+import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import {
   AccessibilityInfo,
@@ -38,6 +38,7 @@ export default function FirstAction() {
   const duty = useCurrentDuty();
   const [episode] = useOpenEpisode(duty);
   const { goBack, goHome } = useCloseFlow();
+  const router = useRouter();
   const { fontScale } = useWindowDimensions();
   // Only the exact value from "Do a smaller part" turns the prompt on.
   const { smaller } = useLocalSearchParams<{ smaller?: string }>();
@@ -54,9 +55,9 @@ export default function FirstAction() {
   const actionRef = useRef<TextInputInstance>(null);
   const saving = useRef(false);
 
-  if (!ctx || !duty || !episode || episode.state === "STARTED") {
-    return <Redirect href="/" />;
-  }
+  if (!ctx || !duty || !episode) return <Redirect href="/" />;
+  // A confirmed start can't be re-planned.
+  if (episode.state === "STARTED") return <Redirect href="/action" />;
 
   function edit(field: keyof PlanDraft, value: string) {
     if (!ctx || !episode) return;
@@ -103,7 +104,9 @@ export default function FirstAction() {
       // The step is saved, so its words aren't a draft any more. A "what you
       // need" note stays: starting anyway doesn't mean it's no longer missing.
       clearPlanDraft(ctx.db, ctx.ownerId);
-      goHome();
+      // Back from Action mode goes to Now, not through the planning screens.
+      router.dismissTo("/");
+      router.push("/action");
     } catch (cause) {
       saving.current = false;
       if (__DEV__) console.error("Start didn't save", cause);

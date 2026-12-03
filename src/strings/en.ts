@@ -137,6 +137,16 @@ export const strings = {
       start_signal_too_long: "Shorten this to 240 characters.",
     },
   },
+  action: {
+    title: "Go do the work.",
+    yourAction: "Your action",
+    timer: "5-minute timer",
+    timeUp: "Five minutes are up. Keep going if you like.",
+    started: "I've started",
+    startedNote: "Started. Keep going.",
+    changePlan: "Change plan",
+    finish: "Finish for now",
+  },
   /** Ways on from the Rest and Blocked screens. Both lead to First action. */
   paths: {
     smaller: "Do a smaller part",
