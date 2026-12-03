@@ -53,6 +53,7 @@ test("the migration creates exactly these tables", () => {
     "draft",
     "outbox",
     "outcome",
+    "reminder",
     "rescue_episode",
     "responsibility",
     "support_pref",

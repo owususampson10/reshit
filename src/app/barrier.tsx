@@ -1,5 +1,5 @@
-import { Redirect, useRouter } from "expo-router";
-import { useState } from "react";
+import { Redirect, useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useRef, useState } from "react";
 import { AccessibilityInfo, useWindowDimensions, View } from "react-native";
 
 import { BARRIERS, type Barrier } from "@/domain/barriers";
@@ -19,7 +19,13 @@ import { TopBar } from "@/ui/TopBar";
 
 const t = strings.barrier;
 
-// Task 16 moves on to First action once a barrier is chosen.
+// These two have their own path. Every other answer, and Skip, goes on to
+// First action.
+const NEXT: Partial<Record<Barrier, "/rest" | "/blocked">> = {
+  need_rest: "/rest",
+  missing_resource: "/blocked",
+};
+
 export default function BarrierScreen() {
   const router = useRouter();
   const ctx = useCtx();
@@ -28,6 +34,13 @@ export default function BarrierScreen() {
   const window = useWindowDimensions();
   const columns = barrierColumns(window);
   const [failed, setFailed] = useState(false);
+  // A fast double tap must not push the next screen twice.
+  const leaving = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      leaving.current = false;
+    }, []),
+  );
 
   if (!duty || !ctx) return <Redirect href="/" />;
 
@@ -37,12 +50,14 @@ export default function BarrierScreen() {
   }
 
   function choose(barrier: Barrier | null) {
-    if (!duty || !ctx) return;
+    if (!duty || !ctx || leaving.current) return;
     try {
       const result = chooseBarrier(ctx, { dutyId: duty.id, barrier });
       if (!result.ok) throw new Error(result.error);
       setEpisode(result.value);
       setFailed(false);
+      leaving.current = true;
+      router.push((barrier && NEXT[barrier]) || "/first-action");
     } catch (cause) {
       if (__DEV__) console.error("Barrier didn't save", cause);
       setFailed(true);

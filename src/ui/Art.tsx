@@ -108,6 +108,22 @@ const PIECES = {
       aspectRatio: 1217 / 740,
     },
   },
+  // 05_First_Action.png: the same scene as "writing", smaller, on a rounder blob.
+  doable: {
+    width: 404,
+    height: 186,
+    shape: {
+      path: "M7 120C7 82 34 54 96 48C150 43 190 60 236 56C290 51 330 42 364 66C392 86 398 122 396 152C394 176 384 186 364 186H44C20 186 7 158 7 120Z",
+      color: "sun",
+    },
+    image: {
+      source: require("../../assets/illustrations/writing.webp"),
+      left: 22,
+      top: 0,
+      width: 312,
+      aspectRatio: 1217 / 740,
+    },
+  },
   barrier: {
     width: 404,
     height: 168,
@@ -121,6 +137,56 @@ const PIECES = {
       top: -6,
       width: 300,
       aspectRatio: 1220 / 824,
+    },
+  },
+  // 07_Action_Mode.png: the thinking scene on a sun blob, cut off by the title.
+  focus: {
+    width: 404,
+    height: 222,
+    shape: {
+      path: "M0 222V110C10 74 40 60 70 46C110 28 140 6 190 4C250 2 300 20 340 46C380 70 404 100 404 136V222Z",
+      color: "sun",
+    },
+    image: {
+      source: require("../../assets/illustrations/thinking.webp"),
+      left: 34,
+      top: 0,
+      width: 330,
+      aspectRatio: 1220 / 824,
+    },
+  },
+  // 08_Outcome.png: the tea break on a mint blob, under the top bar.
+  outcome: {
+    width: 384,
+    height: 196,
+    shape: {
+      path: "M0 196V122C0 98 14 88 38 86C78 82 100 62 130 42C170 14 232 -2 292 8C342 16 384 42 384 84V196Z",
+      color: "primary-tint-strong",
+      themed: true,
+    },
+    image: {
+      source: REST,
+      left: 70,
+      top: 2,
+      width: 300,
+      aspectRatio: REST_RATIO,
+    },
+  },
+  // 06_Cue.png: the same person, larger, on a pale teal hill.
+  cue: {
+    width: 404,
+    height: 174,
+    shape: {
+      path: "M0 174V150C0 110 20 92 50 90C75 88 92 86 105 80C130 60 160 20 200 8C240 -4 290 0 330 20C375 42 404 70 404 110V174Z",
+      color: "primary-tint-strong",
+      themed: true,
+    },
+    image: {
+      source: REST,
+      left: 83,
+      top: 0,
+      width: 277,
+      aspectRatio: REST_RATIO,
     },
   },
   thinking: {

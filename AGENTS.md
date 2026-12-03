@@ -54,9 +54,31 @@ After each task is built, and before it is ticked off, invoke every agent skill 
 | A bug or failing check | `agent-skills:debugging-and-error-recovery` |
 | Release work | `agent-skills:shipping-and-launch` |
 
-- Use the matching Expo skill too if one is available.
-- End every task report with a `Skills:` line: which ran, what they found, what was fixed.
+- Invoke the matching Expo skills too, on every task, exactly like the agent skills: call each one with the Skill tool for this task before ticking it off, and fix what it finds. Having read a skill in an earlier task doesn't count. They come from the official `expo@claude-plugins-official` plugin (enabled in `.claude/settings.json`). Start with `expo:expo-overview` when unsure. For Reshit:
+
+| Task touches | Expo skills |
+|---|---|
+| Screens, routes, Back/Cancel, tabs | `expo-router`, `expo-native-ui` |
+| Folders, where new code goes | `expo-project-structure` |
+| Tokens, theme, shared components | `expo-design-system` |
+| Motion, reduced motion, haptics | `expo-animation` |
+| Offline data, SQLite, export | `expo-data-fetching` |
+| Notifications, native modules, dev builds | `expo-dev-client` |
+| SDK or package upgrades | `expo-upgrade` |
+| Release: store builds, OTA updates, CI | `eas-app-stores`, `eas-update`, `eas-workflows` (paid EAS steps wait for the user's OK) |
+
+  Not used here: `expo-app-clip`, `expo-brownfield`, `expo-dom`, `expo-web-to-native`, `expo-module`, `eas-hosting`.
+- End every task report with a `Skills:` line: which agent and Expo skills ran, what they found, what was fixed.
 - Claude tests in the browser itself (see `tasks/plan.md`, rule 5). Never ask the user for screenshots; they cost the user tokens. Ask for a one-word reply only when a phone is the only way to know.
+
+## Look and feel native on iOS and Android (user's rule)
+
+Every screen must feel at home on both phones, while still looking like its picture.
+
+1. Use each platform's own behaviour: the native stack and gestures, system switches and keyboards, a light haptic on key taps on iOS, the same gentle press-in on both (Expo's advice for a custom-designed app, user's choice 2026-12-03), and a plain ← arrow on Android in place of "‹ Back".
+2. The pictures are iPhone screens. iOS follows them exactly; Android swaps in only its own conventions (such as the back arrow), never a different layout.
+3. Prefer a native control when it can still match the picture. If a custom one is kept, say why.
+4. Run `expo:expo-native-ui` on every screen task, and say what only an Android phone can prove.
 
 ## Screens must match the designs (user's rule)
 

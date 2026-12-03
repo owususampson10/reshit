@@ -6,6 +6,7 @@ import { strings } from "@/strings/en";
 import { Art } from "@/ui/Art";
 import { Banner } from "@/ui/Banner";
 import { Button } from "@/ui/Button";
+import { SMOOTH } from "@/ui/corners";
 import { Decorative } from "@/ui/Decorative";
 import { Icon, type IconName } from "@/ui/Icon";
 import { Panel } from "@/ui/Panel";
@@ -39,9 +40,10 @@ function Stat({
     <View
       accessible
       accessibilityLabel={`${count} ${words}`}
+      style={SMOOTH}
       className="min-h-stat flex-row items-center gap-4 rounded-md border border-border-subtle bg-bg-surface px-4 py-1"
     >
-      <View className={`rounded-sm px-4 py-2 ${CHIPS[chip]}`}>
+      <View style={SMOOTH} className={`rounded-sm px-4 py-2 ${CHIPS[chip]}`}>
         <Icon name={icon} size={26} />
       </View>
       <Text variant="heading" color="ink">

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
 
+import { SMOOTH } from "./corners";
 import { Spark } from "./Spark";
 import { Text } from "./Text";
 
@@ -23,7 +24,7 @@ type Props = {
 
 export function Banner({ title, body, tone = "calm", spark, action }: Props) {
   return (
-    <View className={`gap-3 rounded-lg px-6 py-5 ${TONES[tone]}`}>
+    <View style={SMOOTH} className={`gap-3 rounded-lg px-6 py-5 ${TONES[tone]}`}>
       <View className="flex-row items-start gap-2">
         <View className="flex-1 gap-1">
           <Text heading variant="heading" color="ink">

@@ -1,6 +1,7 @@
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { Platform, Pressable, View } from "react-native";
 
+import { SMOOTH } from "./corners";
 import { Icon, type IconName } from "./Icon";
 import { Text } from "./Text";
 
@@ -53,6 +54,7 @@ export function TabBar({
             accessibilityLabel={label}
             aria-selected={open}
             onPress={press}
+            style={SMOOTH}
             className={`min-h-button flex-1 items-center justify-center gap-0.5 rounded-lg py-1 ${open ? "bg-primary-tint-strong" : ""}`}
           >
             <Icon name={icon} color={color} filled={open} size={28} />

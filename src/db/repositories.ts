@@ -146,7 +146,7 @@ export function updateDuty(
 // Episodes
 
 export function findEpisode(
-  tx: Tx,
+  tx: Tx | Database,
   ownerId: string,
   id: string,
 ): Episode | undefined {
@@ -179,7 +179,7 @@ export function findOpenEpisode(tx: Tx | Database, duty: Duty): Episode | undefi
 }
 
 export function findLastClosedEpisode(
-  tx: Tx,
+  tx: Tx | Database,
   ownerId: string,
   dutyId: string,
 ): Episode | undefined {
@@ -200,6 +200,27 @@ export function findLastClosedEpisode(
       .limit(1)
       .get()
   );
+}
+
+/** All of a duty's attempts, newest first. */
+export function listEpisodes(
+  tx: Tx | Database,
+  ownerId: string,
+  dutyId: string,
+): Episode[] {
+  return tx
+    .select()
+    .from(rescueEpisode)
+    .where(
+      and(
+        eq(rescueEpisode.responsibilityId, dutyId),
+        eq(rescueEpisode.ownerId, ownerId),
+        isNull(rescueEpisode.deletedAt),
+      ),
+    )
+    // rowid breaks ties.
+    .orderBy(desc(rescueEpisode.openedAt), desc(sql`rowid`))
+    .all();
 }
 
 export function insertEpisode(
@@ -232,7 +253,7 @@ export function updateEpisode(
 // Plans and outcomes are always reached through an episode that was already
 // checked against its owner.
 
-export function findPlan(tx: Tx, episode: Episode): Plan | undefined {
+export function findPlan(tx: Tx | Database, episode: Episode): Plan | undefined {
   return tx
     .select()
     .from(actionPlan)
@@ -260,7 +281,7 @@ export function updatePlan(
   return queue(w, "action_plan", record);
 }
 
-export function findOutcome(tx: Tx, episode: Episode): Outcome | undefined {
+export function findOutcome(tx: Tx | Database, episode: Episode): Outcome | undefined {
   return tx
     .select()
     .from(outcome)

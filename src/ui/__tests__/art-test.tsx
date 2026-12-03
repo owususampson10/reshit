@@ -47,8 +47,9 @@ const drawn = () => JSON.stringify(screen.toJSON());
 const argb = (hex: string) => String(0xff000000 + parseInt(hex.slice(1), 16));
 
 describe("Icon", () => {
-  test("has every icon in the design", () => {
-    expect(ICON_NAMES).toHaveLength(26);
+  test("has every icon in the design, plus Android's back arrow", () => {
+    expect(ICON_NAMES).toHaveLength(27);
+    expect(ICON_NAMES).toContain("arrow-back");
   });
 
   test.each(ICON_NAMES)("%s draws, and screen readers skip it", async (name) => {

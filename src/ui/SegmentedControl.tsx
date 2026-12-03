@@ -1,5 +1,7 @@
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
+import { haptic } from "./feedback";
+import { PressIn } from "./PressIn";
 import { Text } from "./Text";
 
 /** 42 tall plus 3 above and below makes the 48 a finger needs. */
@@ -27,12 +29,16 @@ export function SegmentedControl<T extends string>({
       {options.map((option) => {
         const chosen = option.value === value;
         return (
-          <Pressable
+          <PressIn
             key={option.value}
             accessibilityRole="radio"
             accessibilityLabel={option.label}
             aria-checked={chosen}
-            onPress={() => onChange(option.value)}
+            onPress={() => {
+              if (chosen) return;
+              haptic("select");
+              onChange(option.value);
+            }}
             // Shorter than a touch target, as in the design; this makes up the rest.
             hitSlop={SLOP}
             className={`h-segment justify-center rounded-pill px-4 ${chosen ? "bg-primary-tint-strong" : ""}`}
@@ -43,7 +49,7 @@ export function SegmentedControl<T extends string>({
             >
               {option.label}
             </Text>
-          </Pressable>
+          </PressIn>
         );
       })}
     </View>

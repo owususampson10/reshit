@@ -12,9 +12,12 @@ import {
   chooseBarrier,
   confirmStart,
   dismissSuggestion,
+  markBlocked,
   recordOutcome,
+  suggestionShown,
   savePlan,
   startNow,
+  startPlan,
   type Ctx,
 } from "../usecases";
 
@@ -345,6 +348,65 @@ describe("savePlan", () => {
   });
 });
 
+describe("startPlan (First action's Start now)", () => {
+  test("saves the trimmed plan and makes it ACTIVE in one step", () => {
+    const e = drafted();
+    must(
+      startPlan(ctx, {
+        episodeId: e.id,
+        action: " Open report ",
+        startSignal: " It is open ",
+      }),
+    );
+    expect(plans()).toMatchObject([
+      { actionText: "Open report", startSignal: "It is open" },
+    ]);
+    expect(episodes()).toMatchObject([{ state: "ACTIVE", startedAt: null }]);
+  });
+
+  test("a double tap saves nothing new", () => {
+    const episodeId = drafted().id;
+    must(startPlan(ctx, { episodeId, ...PLAN }));
+    const before = everything();
+    tick();
+    must(startPlan(ctx, { episodeId, ...PLAN }));
+    expect(everything()).toEqual(before);
+  });
+
+  test("coming back while ACTIVE with new words changes the plan", () => {
+    const episodeId = active();
+    must(startPlan(ctx, { episodeId, ...PLAN, action: "Write one line" }));
+    expect(plans()).toMatchObject([{ actionText: "Write one line" }]);
+    expect(episodes()).toMatchObject([{ state: "ACTIVE" }]);
+  });
+
+  test.each([
+    [{ ...PLAN, action: " " }, "action_blank"],
+    [{ ...PLAN, startSignal: "a".repeat(241) }, "start_signal_too_long"],
+  ])("a bad plan saves nothing (%#)", (plan, error) => {
+    const e = drafted();
+    const before = everything();
+    expect(startPlan(ctx, { episodeId: e.id, ...plan })).toEqual({
+      ok: false,
+      error,
+    });
+    expect(everything()).toEqual(before);
+  });
+
+  test("is refused after a confirmed start, and once closed", () => {
+    const episodeId = started();
+    expect(startPlan(ctx, { episodeId, ...PLAN })).toEqual({
+      ok: false,
+      error: "not_allowed",
+    });
+    must(finish(episodeId));
+    expect(startPlan(ctx, { episodeId, ...PLAN })).toEqual({
+      ok: false,
+      error: "already_closed",
+    });
+  });
+});
+
 describe("starting", () => {
   test("startNow makes it ACTIVE but is not a confirmed start", () => {
     active();
@@ -420,7 +482,6 @@ describe("recordOutcome", () => {
         type: "blocked",
         note: " Need the file ",
         nextAction: " Ask Ama ",
-        promptSource: "cue",
       }),
     );
     expect(episodes()).toMatchObject([{ state: "CLOSED" }]);
@@ -430,7 +491,7 @@ describe("recordOutcome", () => {
         type: "blocked",
         note: "Need the file",
         nextAction: "Ask Ama",
-        promptSource: "cue",
+        promptSource: "none",
         recordedAt: at(1),
       },
     ]);
@@ -543,6 +604,97 @@ describe("recordOutcome", () => {
   });
 });
 
+describe("rest and blocked paths", () => {
+  const pick = (barrier: "need_rest" | "missing_resource") =>
+    must(chooseBarrier(ctx, { dutyId: newDuty().id, barrier }));
+
+  test("need rest closes as rested, straight from the barrier", () => {
+    const episode = pick("need_rest");
+    const rested = must(recordOutcome(ctx, { episodeId: episode.id, type: "rested" }));
+    expect(rested.type).toBe("rested");
+    expect(episodes()[0].state).toBe("CLOSED");
+    expect(episodes()[0].startedAt).toBeNull();
+  });
+
+  test("missing something closes as blocked and keeps what is needed", () => {
+    const episode = pick("missing_resource");
+    const blocked = must(
+      markBlocked(ctx, { episodeId: episode.id, need: "  Access to the drive " }),
+    );
+    expect(blocked).toMatchObject({ type: "blocked", note: "Access to the drive" });
+    expect(outcomes()).toHaveLength(1);
+    expect(episodes()[0].state).toBe("CLOSED");
+    expect(outboxRows().map((r) => r.entity)).toEqual(
+      expect.arrayContaining(["outcome"]),
+    );
+  });
+
+  test("what is needed can't be blank or too long", () => {
+    const episode = pick("missing_resource");
+    const before = everything();
+    expect(markBlocked(ctx, { episodeId: episode.id, need: " \u200B " })).toEqual({
+      ok: false,
+      error: "need_blank",
+    });
+    expect(
+      markBlocked(ctx, { episodeId: episode.id, need: "x".repeat(241) }),
+    ).toEqual({ ok: false, error: "need_too_long" });
+    expect(everything()).toEqual(before);
+  });
+
+  test("a double tap saves one blocked outcome", () => {
+    const episode = pick("missing_resource");
+    must(markBlocked(ctx, { episodeId: episode.id, need: "The file" }));
+    tick();
+    must(markBlocked(ctx, { episodeId: episode.id, need: "The file" }));
+    expect(outcomes()).toHaveLength(1);
+  });
+
+  test("a closed episode can't be blocked with a different need", () => {
+    const episode = pick("missing_resource");
+    must(markBlocked(ctx, { episodeId: episode.id, need: "The file" }));
+    expect(markBlocked(ctx, { episodeId: episode.id, need: "A key" })).toEqual({
+      ok: false,
+      error: "already_closed",
+    });
+  });
+});
+
+describe("suggestionShown", () => {
+  test("the usual suggestion can't be dismissed", () => {
+    const episode = must(
+      chooseBarrier(ctx, { dutyId: newDuty().id, barrier: "need_rest" }),
+    );
+    expect(suggestionShown(ctx, { episodeId: episode.id })).toEqual({
+      id: "pause",
+      canDismiss: false,
+    });
+  });
+
+  test("a repeated barrier shows the other one, until dismissed", () => {
+    const duty = newDuty();
+    const first = must(chooseBarrier(ctx, { dutyId: duty.id, barrier: "need_rest" }));
+    must(recordOutcome(ctx, { episodeId: first.id, type: "rested" }));
+    tick();
+    const second = must(chooseBarrier(ctx, { dutyId: duty.id, barrier: "need_rest" }));
+    expect(suggestionShown(ctx, { episodeId: second.id })).toEqual({
+      id: "reduce_to_essential",
+      canDismiss: true,
+    });
+    must(dismissSuggestion(ctx, { episodeId: second.id }));
+    expect(suggestionShown(ctx, { episodeId: second.id })).toEqual({
+      id: "pause",
+      canDismiss: false,
+    });
+  });
+
+  test("skipped or unknown episodes have none", () => {
+    const skipped = must(chooseBarrier(ctx, { dutyId: newDuty().id, barrier: null }));
+    expect(suggestionShown(ctx, { episodeId: skipped.id })).toBeNull();
+    expect(suggestionShown(ctx, { episodeId: "nope" })).toBeNull();
+  });
+});
+
 describe("outbox", () => {
   test("every change is queued with its base revision and full record", () => {
     const duty = newDuty();
@@ -614,6 +766,13 @@ describe("all or nothing: if queuing fails, nothing is saved", () => {
       },
     ],
     [
+      "plan and start", 3,
+      () => {
+        const episodeId = drafted().id;
+        return () => startPlan(ctx, { episodeId, ...PLAN });
+      },
+    ],
+    [
       "confirm", 1,
       () => {
         const episodeId = active();
@@ -658,9 +817,11 @@ describe("someone else's records", () => {
     ["dismissSuggestion", (c: Ctx) => dismissSuggestion(c, { episodeId: episodes()[0].id })],
     ["savePlan", (c: Ctx) => savePlan(c, { episodeId: episodes()[0].id, ...PLAN })],
     ["startNow", (c: Ctx) => startNow(c, { episodeId: episodes()[0].id })],
+    ["startPlan", (c: Ctx) => startPlan(c, { episodeId: episodes()[0].id, ...PLAN, action: "New" })],
     ["changePlan", (c: Ctx) => changePlan(c, { episodeId: episodes()[0].id })],
     ["confirmStart", (c: Ctx) => confirmStart(c, { episodeId: episodes()[0].id })],
     ["recordOutcome", (c: Ctx) => recordOutcome(c, { episodeId: episodes()[0].id, type: "rested" })],
+    ["markBlocked", (c: Ctx) => markBlocked(c, { episodeId: episodes()[0].id, need: "A file" })],
   ])("%s can't reach them", (_name, act) => {
     active();
     const before = everything();

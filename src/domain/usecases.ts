@@ -5,21 +5,34 @@ import {
   findOpenEpisode,
   findOutcome,
   findPlan,
+  findProfile,
   insertDuty,
   insertEpisode,
   insertOutcome,
   insertPlan,
+  listEpisodes,
   updateDuty,
   updateEpisode,
   updatePlan,
   type Database,
+  type Tx,
   type Duty,
   type Episode,
   type Outcome,
   type Plan,
   type WriteContext,
 } from "../db/repositories";
-import { BARRIER_RULE_VERSION, suggestFor, type Barrier } from "./barriers";
+import {
+  BARRIER_RULE_VERSION,
+  suggestFor,
+  type Barrier,
+  type SuggestionId,
+} from "./barriers";
+import { and, eq } from "drizzle-orm";
+
+import { reminder } from "../db/schema";
+import { CUE_MAX, cueAtFor, tidySituation } from "./cue";
+import { reminderTime, type QuietHours } from "./reminder";
 import {
   transition,
   type EpisodeEvent,
@@ -29,6 +42,7 @@ import {
 import {
   validateAction,
   validateCategory,
+  validateNeed,
   validateNextAction,
   validateNote,
   validateStartSignal,
@@ -123,12 +137,7 @@ export function captureDuty(
 function archive(w: WriteContext, duty: Duty) {
   const episode = findOpenEpisode(w.tx, duty);
   if (episode) {
-    close(w, episode, {
-      type: "deferred",
-      note: null,
-      nextAction: null,
-      promptSource: "none",
-    });
+    close(w, episode, { type: "deferred", note: null, nextAction: null });
   }
   updateDuty(w, duty, {
     status: "archived",
@@ -192,53 +201,183 @@ export function dismissSuggestion(
   });
 }
 
+/** The suggestion this episode shows, and whether it replaced the usual one. */
+export function suggestionShown(
+  ctx: Pick<Ctx, "db" | "ownerId">,
+  input: { episodeId: string },
+): { id: SuggestionId; canDismiss: boolean } | null {
+  const episode = findEpisode(ctx.db, ctx.ownerId, input.episodeId);
+  if (!episode?.suggestion) return null;
+  const last =
+    findLastClosedEpisode(ctx.db, ctx.ownerId, episode.responsibilityId) ??
+    null;
+  const dismissTo = suggestFor(episode.barrier, last)?.dismissTo ?? null;
+  return {
+    id: episode.suggestion,
+    canDismiss: dismissTo !== null && dismissTo !== episode.suggestion,
+  };
+}
+
 // Plan
 
-export function savePlan(
-  ctx: Ctx,
-  input: { episodeId: string; action: string; startSignal: string },
-): Result<
-  Plan,
+type PlanInput = { episodeId: string; action: string; startSignal: string };
+type PlanError =
   | "action_blank"
   | "action_too_long"
   | "start_signal_blank"
   | "start_signal_too_long"
   | "not_found"
   | "already_closed"
-  | "not_allowed"
-> {
+  | "not_allowed";
+
+function checkPlan(input: PlanInput) {
   const action = validateAction(input.action);
-  if (!action.ok) return fail(`action_${action.error}`);
+  if (!action.ok) return fail(`action_${action.error}` as const);
   const startSignal = validateStartSignal(input.startSignal);
-  if (!startSignal.ok) return fail(`start_signal_${startSignal.error}`);
+  if (!startSignal.ok) return fail(`start_signal_${startSignal.error}` as const);
+  return ok({ actionText: action.value, startSignal: startSignal.value });
+}
+
+type PlanText = { actionText: string; startSignal: string };
+type CueFields = { cueText: string | null; cueAt: string | null };
+
+/**
+ * Saves the plan of an episode not yet started, and makes it READY. A cue is
+ * only changed when one is given, so Start now keeps a cue set earlier.
+ */
+function writePlan(
+  w: WriteContext,
+  episode: Episode,
+  text: PlanText & Partial<CueFields>,
+): { episode: Episode; plan: Plan } {
+  const existing = findPlan(w.tx, episode);
+  const moved =
+    episode.state === "DRAFT" ? move(w, episode, { type: "PLAN_VALID" }) : episode;
+
+  if (!existing) {
+    const plan = insertPlan(w, {
+      cueText: null,
+      cueAt: null,
+      ...text,
+      episodeId: episode.id,
+      estimateMin: null,
+    });
+    return { episode: moved, plan };
+  }
+  const same = (Object.keys(text) as (keyof typeof text)[]).every(
+    (key) => existing[key] === text[key],
+  );
+  return { episode: moved, plan: same ? existing : updatePlan(w, existing, text) };
+}
+
+export function savePlan(ctx: Ctx, input: PlanInput): Result<Plan, PlanError> {
+  const text = checkPlan(input);
+  if (!text.ok) return text;
 
   return inTransaction(ctx, (w) => {
     const found = openEpisode(w, input.episodeId);
     if (!found.ok) return found;
-    const episode = found.value;
     // Once active, the user goes back through "Change plan" first.
-    if (!beforeStart(episode.state)) return fail("not_allowed");
-
-    const text = { actionText: action.value, startSignal: startSignal.value };
-    const existing = findPlan(w.tx, episode);
-    if (episode.state === "DRAFT") move(w, episode, { type: "PLAN_VALID" });
-
-    if (!existing) {
-      return ok(
-        insertPlan(w, {
-          ...text,
-          episodeId: episode.id,
-          cueText: null,
-          cueAt: null,
-          estimateMin: null,
-        }),
-      );
-    }
-    const same =
-      existing.actionText === text.actionText &&
-      existing.startSignal === text.startSignal;
-    return ok(same ? existing : updatePlan(w, existing, text));
+    if (!beforeStart(found.value.state)) return fail("not_allowed");
+    return ok(writePlan(w, found.value, text.value).plan);
   });
+}
+
+/**
+ * First action's Start now: saves the plan and makes the episode ACTIVE, as one
+ * saved change. Coming back before a confirmed start may change the words.
+ */
+export function startPlan(
+  ctx: Ctx,
+  input: PlanInput,
+): Result<Episode, PlanError> {
+  const text = checkPlan(input);
+  if (!text.ok) return text;
+
+  return inTransaction(ctx, (w) => {
+    const found = openEpisode(w, input.episodeId);
+    if (!found.ok) return found;
+    let episode = found.value;
+    if (episode.state === "STARTED") return fail("not_allowed");
+
+    if (episode.state === "ACTIVE") {
+      const plan = findPlan(w.tx, episode);
+      const same =
+        plan?.actionText === text.value.actionText &&
+        plan?.startSignal === text.value.startSignal;
+      if (same) return ok(episode);
+      episode = move(w, episode, { type: "CHANGE_PLAN" });
+    }
+    episode = writePlan(w, episode, text.value).episode;
+    return ok(move(w, episode, { type: "START_NOW" }));
+  });
+}
+
+// Cue
+
+type CueInput = PlanInput & {
+  /** The "if" half: "After breakfast". Optional. */
+  cueText: string;
+  /** Local "YYYY-MM-DD", or null. */
+  date: string | null;
+  /** Local "HH:mm", or null. */
+  time: string | null;
+  /** The user switched a reminder on. It needs a time, outside quiet hours. */
+  reminder?: boolean;
+};
+type CueError =
+  | PlanError
+  | "cue_empty"
+  | "cue_too_long"
+  | "cue_in_past"
+  | "cue_invalid"
+  | "reminder_needs_time"
+  | "reminder_quiet_hours";
+
+function checkCue(input: CueInput, now: Date): Result<CueFields, CueError> {
+  const situation = tidySituation(input.cueText);
+  if ([...situation].length > CUE_MAX) return fail("cue_too_long");
+  const at = cueAtFor(input.date, input.time, now);
+  if (!at.ok) return fail(at.error === "in_past" ? "cue_in_past" : "cue_invalid");
+  if (situation === "" && at.value === null) return fail("cue_empty");
+  return ok({ cueText: situation === "" ? null : situation, cueAt: at.value });
+}
+
+/**
+ * "Use this cue": saves the step and its cue together, as one saved change,
+ * and leaves the attempt READY for Start now later. An attempt made active
+ * but not yet started can still take a cue instead.
+ */
+export function chooseCue(ctx: Ctx, input: CueInput): Result<Plan, CueError> {
+  const text = checkPlan(input);
+  if (!text.ok) return text;
+
+  return inTransaction(ctx, (w) => {
+    const cue = checkCue(input, w.now);
+    if (!cue.ok) return cue;
+    if (input.reminder) {
+      const at = reminderTime(cue.value.cueAt, w.now, quietHoursOf(w.tx));
+      if (!at.ok) return fail(at.error === "in_past" ? "cue_in_past" : `reminder_${at.error}`);
+    }
+    const found = openEpisode(w, input.episodeId);
+    if (!found.ok) return found;
+    let episode = found.value;
+    if (episode.state === "STARTED") return fail("not_allowed");
+    if (episode.state === "ACTIVE") episode = move(w, episode, { type: "CHANGE_PLAN" });
+    // The old reminder goes with the old cue. A new one is kept only once the
+    // phone has scheduled it (keepReminder); the sync then cancels the old one.
+    w.tx.delete(reminder).where(eq(reminder.episodeId, episode.id)).run();
+    return ok(writePlan(w, episode, { ...text.value, ...cue.value }).plan);
+  });
+}
+
+/** The saved plan of one of this owner's episodes, if it has one. */
+export function planFor(
+  ctx: Pick<Ctx, "db" | "ownerId">,
+  input: { episodeId: string },
+): Plan | null {
+  const episode = findEpisode(ctx.db, ctx.ownerId, input.episodeId);
+  return episode ? (findPlan(ctx.db, episode) ?? null) : null;
 }
 
 // Start
@@ -291,7 +430,7 @@ export const confirmStart = (ctx: Ctx, input: { episodeId: string }) =>
 
 type OutcomeFields = Pick<
   Outcome,
-  "type" | "note" | "nextAction" | "promptSource"
+  "type" | "note" | "nextAction"
 >;
 
 function close(
@@ -300,9 +439,11 @@ function close(
   fields: OutcomeFields,
   changes: { startedAt?: string } = {},
 ): Outcome {
+  const promptSource = promptSourceOf(w, episode);
   move(w, episode, { type: "CLOSE", outcome: fields.type }, changes);
   return insertOutcome(w, {
     ...fields,
+    promptSource,
     episodeId: episode.id,
     recordedAt: w.now.toISOString(),
   });
@@ -315,7 +456,6 @@ export function recordOutcome(
     type: OutcomeType;
     note?: string;
     nextAction?: string;
-    promptSource?: Outcome["promptSource"];
     /** The user agreed, in this same step, that they did start. */
     confirmStart?: boolean;
   },
@@ -337,7 +477,6 @@ export function recordOutcome(
     type: input.type,
     note: note.value,
     nextAction: nextAction.value,
-    promptSource: input.promptSource ?? "none",
   };
 
   return inTransaction(ctx, (w) => {
@@ -371,4 +510,199 @@ export function recordOutcome(
       }),
     );
   });
+}
+
+/** "Missing something": closes as blocked, keeping what the user needs. */
+export function markBlocked(
+  ctx: Ctx,
+  input: { episodeId: string; need: string },
+): ReturnType<typeof recordOutcome> | Result<never, "need_blank" | "need_too_long"> {
+  const need = validateNeed(input.need);
+  if (!need.ok) return fail(`need_${need.error}`);
+  return recordOutcome(ctx, {
+    episodeId: input.episodeId,
+    type: "blocked",
+    note: need.value,
+  });
+}
+
+// Last action
+
+export type LastAction = {
+  text: string;
+  /** Written on Outcome as the next step, or the step of an attempt. */
+  kind: "next_action" | "step";
+  /** How that attempt ended, if it has. */
+  outcome: OutcomeType | null;
+  episodeId: string;
+};
+
+/**
+ * What Now shows under "Last action": the newest attempt's next action if one
+ * was written, otherwise its step. Attempts with no step yet are passed over.
+ */
+export function lastAction(
+  ctx: { db: Tx | Database; ownerId: string },
+  input: { dutyId: string },
+): LastAction | null {
+  for (const episode of listEpisodes(ctx.db, ctx.ownerId, input.dutyId)) {
+    const ended = findOutcome(ctx.db, episode);
+    if (ended?.nextAction) {
+      return {
+        text: ended.nextAction,
+        kind: "next_action",
+        outcome: ended.type,
+        episodeId: episode.id,
+      };
+    }
+    const plan = findPlan(ctx.db, episode);
+    if (plan) {
+      return {
+        text: plan.actionText,
+        kind: "step",
+        outcome: ended?.type ?? null,
+        episodeId: episode.id,
+      };
+    }
+  }
+  return null;
+}
+
+/**
+ * RS-F11, Now's Start now on an existing step: a new attempt with the same
+ * step and start signal, straight to ACTIVE, skipping the barrier. Only for a
+ * closed step that wasn't finished; a next action has no start signal yet.
+ */
+export function startDirect(
+  ctx: Ctx,
+  input: { dutyId: string },
+): Result<Episode, "not_found" | "not_allowed" | "nothing_to_start"> {
+  return inTransaction(ctx, (w) => {
+    const duty = findCurrentDuty(w.tx, w.ownerId);
+    if (duty?.id !== input.dutyId) return fail("not_found");
+    if (findOpenEpisode(w.tx, duty)) return fail("not_allowed");
+
+    const last = lastAction({ db: w.tx, ownerId: w.ownerId }, input);
+    if (!last || last.kind !== "step" || last.outcome === "finished") {
+      return fail("nothing_to_start");
+    }
+    const from = findEpisode(w.tx, w.ownerId, last.episodeId);
+    const plan = from && findPlan(w.tx, from);
+    if (!plan) return fail("nothing_to_start");
+
+    const draft = insertEpisode(w, {
+      responsibilityId: duty.id,
+      barrier: null,
+      suggestion: null,
+      ruleVersion: BARRIER_RULE_VERSION,
+      state: "DRAFT",
+      openedAt: w.now.toISOString(),
+      startedAt: null,
+    });
+    const ready = writePlan(w, draft, {
+      actionText: plan.actionText,
+      startSignal: plan.startSignal,
+    }).episode;
+    return ok(move(w, ready, { type: "START_NOW" }));
+  });
+}
+
+
+// Reminders
+
+function quietHoursOf(tx: Tx | Database): QuietHours {
+  return findProfile(tx)?.quietHours ?? null;
+}
+
+/** When a saved cue's reminder should go off, checked again just before scheduling. */
+export function reminderAt(ctx: Ctx, cueAt: string | null) {
+  return reminderTime(cueAt, ctx.now(), quietHoursOf(ctx.db));
+}
+
+/**
+ * Where this attempt's start came from: a reminder the user tapped, a cue
+ * they set, or neither. Worked out here so no screen can get it wrong.
+ */
+function promptSourceOf(w: WriteContext, episode: Episode): Outcome["promptSource"] {
+  const kept = w.tx.select().from(reminder).where(eq(reminder.episodeId, episode.id)).get();
+  if (kept?.tappedAt) return "reminder";
+  const plan = findPlan(w.tx, episode);
+  return plan?.cueText || plan?.cueAt ? "cue" : "none";
+}
+
+/** Whether a reminder is kept for this attempt, so the switch shows on. */
+export function hasReminder(ctx: Ctx, input: { episodeId: string }): boolean {
+  const kept = ctx.db
+    .select()
+    .from(reminder)
+    .where(and(eq(reminder.episodeId, input.episodeId), eq(reminder.ownerId, ctx.ownerId)))
+    .get();
+  return kept !== undefined;
+}
+
+/** Remembers the reminder the phone scheduled for a waiting attempt. One per attempt. */
+export function keepReminder(
+  ctx: Ctx,
+  input: { episodeId: string; notificationId: string; fireAt: Date },
+): Result<true, "not_found" | "already_closed" | "not_allowed"> {
+  return inTransaction(ctx, (w) => {
+    const found = openEpisode(w, input.episodeId);
+    if (!found.ok) return found;
+    if (found.value.state !== "READY") return fail("not_allowed");
+    const row = {
+      episodeId: input.episodeId,
+      ownerId: w.ownerId,
+      notificationId: input.notificationId,
+      fireAt: input.fireAt.toISOString(),
+      tappedAt: null,
+    };
+    w.tx
+      .insert(reminder)
+      .values(row)
+      .onConflictDoUpdate({ target: reminder.episodeId, set: row })
+      .run();
+    return ok(true);
+  });
+}
+
+/** The user opened the app from this attempt's reminder. */
+export function reminderTapped(
+  ctx: Ctx,
+  input: { episodeId: string },
+): Result<true, "not_found" | "already_closed"> {
+  return inTransaction(ctx, (w) => {
+    const found = openEpisode(w, input.episodeId);
+    if (!found.ok) return found;
+    const mine = and(eq(reminder.episodeId, input.episodeId), eq(reminder.ownerId, w.ownerId));
+    const kept = w.tx.select().from(reminder).where(mine).get();
+    if (!kept) return fail("not_found");
+    if (!kept.tappedAt) {
+      w.tx.update(reminder).set({ tappedAt: w.now.toISOString() }).where(mine).run();
+    }
+    return ok(true);
+  });
+}
+
+/**
+ * Of the reminders the phone has scheduled, the ids it should cancel: any not
+ * kept for an attempt of this owner that is still waiting (READY). This one
+ * check covers closing, switching duty, starting and leftovers from a crash.
+ */
+export function remindersToCancel(
+  ctx: Ctx,
+  scheduled: readonly { id: string; episodeId: string | null }[],
+): string[] {
+  return scheduled
+    .filter(({ id, episodeId }) => {
+      if (!episodeId) return true;
+      const kept = ctx.db
+        .select()
+        .from(reminder)
+        .where(and(eq(reminder.episodeId, episodeId), eq(reminder.ownerId, ctx.ownerId)))
+        .get();
+      if (kept?.notificationId !== id) return true;
+      const episode = findEpisode(ctx.db, ctx.ownerId, episodeId);
+      return episode?.state !== "READY";
+    })
+    .map(({ id }) => id);
 }

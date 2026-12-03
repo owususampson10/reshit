@@ -2,9 +2,15 @@ import { draft } from "../../db/schema";
 import { createTestDb } from "../../db/testing/test-db";
 import {
   clearDutyDraft,
+  clearNeedDraft,
+  clearPlanDraft,
   DRAFT_MAX,
   loadDutyDraft,
+  loadNeedDraft,
+  loadPlanDraft,
   saveDutyDraft,
+  saveNeedDraft,
+  savePlanDraft,
 } from "../drafts";
 
 let sqlite: Awaited<ReturnType<typeof createTestDb>>["sqlite"];
@@ -78,5 +84,75 @@ test("drafts never go to the sync queue", () => {
   saveDutyDraft(db, "me", now, { title: "Report", category: null });
   expect(sqlite.prepare("SELECT count(*) AS n FROM outbox").get()).toEqual({
     n: 0,
+  });
+});
+
+describe("drafts tied to one attempt", () => {
+  test("the plan comes back for the same attempt, as typed", () => {
+    savePlanDraft(db, "me", now, {
+      episodeId: "ep-1",
+      action: " Open the report",
+      startSignal: "",
+    });
+    expect(loadPlanDraft(db, "me", "ep-1")).toEqual({
+      action: " Open the report",
+      startSignal: "",
+    });
+  });
+
+  test("a draft from another attempt is ignored", () => {
+    savePlanDraft(db, "me", now, { episodeId: "old", action: "x", startSignal: "y" });
+    expect(loadPlanDraft(db, "me", "new")).toBeNull();
+  });
+
+  test("the plan and the need are kept apart, and cleared apart", () => {
+    savePlanDraft(db, "me", now, { episodeId: "ep-1", action: "a", startSignal: "b" });
+    saveNeedDraft(db, "me", now, { episodeId: "ep-1", need: "A file" });
+    saveDutyDraft(db, "me", now, { title: "Report", category: null });
+    clearPlanDraft(db, "me");
+    expect(loadPlanDraft(db, "me", "ep-1")).toBeNull();
+    expect(loadNeedDraft(db, "me", "ep-1")).toBe("A file");
+    expect(loadDutyDraft(db, "me")?.title).toBe("Report");
+    clearNeedDraft(db, "me");
+    expect(loadNeedDraft(db, "me", "ep-1")).toBeNull();
+  });
+
+  test("empty fields leave nothing behind", () => {
+    savePlanDraft(db, "me", now, { episodeId: "ep-1", action: "a", startSignal: "" });
+    savePlanDraft(db, "me", now, { episodeId: "ep-1", action: "", startSignal: "" });
+    saveNeedDraft(db, "me", now, { episodeId: "ep-1", need: "" });
+    expect(db.select().from(draft).all()).toEqual([]);
+  });
+
+  test("a huge paste is cut short before it is written", () => {
+    savePlanDraft(db, "me", now, {
+      episodeId: "ep-1",
+      action: "a".repeat(DRAFT_MAX * 3),
+      startSignal: "b".repeat(DRAFT_MAX * 3),
+    });
+    saveNeedDraft(db, "me", now, { episodeId: "ep-1", need: "c".repeat(DRAFT_MAX * 3) });
+    for (const row of db.select().from(draft).all()) {
+      for (const value of Object.values(row.payload as Record<string, string>)) {
+        if (value !== "ep-1") expect(value).toHaveLength(DRAFT_MAX);
+      }
+    }
+  });
+
+  test.each([
+    ["not JSON", "{oops"],
+    ["no attempt", JSON.stringify({ action: "a", startSignal: "b" })],
+    ["the wrong shape", JSON.stringify({ episodeId: "ep-1", action: 3, startSignal: "b" })],
+  ])("a damaged plan draft (%s) is ignored", (_name, payload) => {
+    sqlite
+      .prepare(
+        "INSERT INTO draft (owner_id, key, payload, updated_at) VALUES ('me', 'plan', ?, 'x')",
+      )
+      .run(payload);
+    expect(loadPlanDraft(db, "me", "ep-1")).toBeNull();
+  });
+
+  test("each person only sees their own", () => {
+    saveNeedDraft(db, "me", now, { episodeId: "ep-1", need: "Mine" });
+    expect(loadNeedDraft(db, "someone else", "ep-1")).toBeNull();
   });
 });

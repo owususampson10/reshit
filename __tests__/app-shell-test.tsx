@@ -12,6 +12,7 @@ import { openDb } from "../src/db/client";
 import {
   draft,
   outbox,
+  outcome,
   rescueEpisode,
   responsibility,
   supportPref,
@@ -431,6 +432,8 @@ describe("Barrier", () => {
   test("choosing one ticks it and saves it", async () => {
     await toBarrier();
     await fireEvent.press(tile("Unclear"));
+    expect(screen).toHavePathname("/first-action");
+    await press("button", "Back");
     expect(tile("Unclear")).toBeChecked();
     expect(episodes()).toMatchObject([
       { barrier: "unclear", suggestion: "visible_output", state: "DRAFT" },
@@ -440,7 +443,9 @@ describe("Barrier", () => {
   test("only one at a time, and changing it keeps one attempt", async () => {
     await toBarrier();
     await fireEvent.press(tile("Unclear"));
+    await press("button", "Back");
     await fireEvent.press(tile("Fear"));
+    await press("button", "Back");
     expect(tile("Fear")).toBeChecked();
     expect(tile("Unclear")).not.toBeChecked();
     expect(episodes()).toMatchObject([{ barrier: "fear" }]);
@@ -449,7 +454,9 @@ describe("Barrier", () => {
   test("tapping the same one twice saves it once", async () => {
     await toBarrier();
     await fireEvent.press(tile("Unclear"));
+    await press("button", "Back");
     await fireEvent.press(tile("Unclear"));
+    expect(screen).toHavePathname("/first-action");
     expect(
       created.db.select().from(outbox).all().filter((r) => r.entity === "rescue_episode"),
     ).toHaveLength(1);
@@ -461,6 +468,7 @@ describe("Barrier", () => {
       screen.queryAllByTestId("barrier-tick", { includeHiddenElements: true });
     expect(ticks()).toHaveLength(0);
     await fireEvent.press(tile("Fear"));
+    await press("button", "Back");
     expect(ticks()).toHaveLength(1);
   });
 
@@ -505,15 +513,62 @@ describe("Barrier", () => {
   test("Skip saves that nothing was chosen", async () => {
     await toBarrier();
     await press("button", "Skip");
+    expect(screen).toHavePathname("/first-action");
     expect(episodes()).toMatchObject([{ barrier: null, suggestion: null }]);
   });
 
   test("the choice is still ticked when you come back", async () => {
     await toBarrier();
-    await fireEvent.press(tile("Need rest"));
+    await fireEvent.press(tile("Fear"));
+    await press("button", "Back");
     await press("button", "Back");
     await press("button", "Start now");
+    expect(tile("Fear")).toBeChecked();
+  });
+
+  test("Need rest moves on, and resting goes home with no way back", async () => {
+    await toBarrier();
+    await fireEvent.press(tile("Need rest"));
+    expect(screen).toHavePathname("/rest");
+    await press("button", "Rest for now");
+    expect(screen).toHavePathname("/");
+    expect(episodes()).toMatchObject([{ barrier: "need_rest", state: "CLOSED" }]);
+    expect(created.db.select().from(outcome).all()).toMatchObject([
+      { type: "rested", note: null },
+    ]);
+    // Back from Now must not reopen the closed attempt.
+    expect(router.canGoBack()).toBe(false);
+  });
+
+  test("Missing something asks what is needed and saves it as blocked", async () => {
+    await toBarrier();
+    await fireEvent.press(tile("Missing something"));
+    expect(screen).toHavePathname("/blocked");
+    expect(
+      screen.getByRole("header", { name: "What do you need before you can begin?" }),
+    ).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByLabelText("What you need"), "The login");
+    await press("button", "Save as blocked");
+    expect(screen).toHavePathname("/");
+    expect(created.db.select().from(outcome).all()).toMatchObject([
+      { type: "blocked", note: "The login" },
+    ]);
+  });
+
+  test("Back from the rest path keeps the choice, so it can be changed", async () => {
+    await toBarrier();
+    await fireEvent.press(tile("Need rest"));
+    await press("button", "Back");
+    expect(screen).toHavePathname("/barrier");
     expect(tile("Need rest")).toBeChecked();
+    await fireEvent.press(tile("Unclear"));
+    expect(screen).toHavePathname("/first-action");
+    expect(episodes()).toMatchObject([{ barrier: "unclear", state: "DRAFT" }]);
+  });
+
+  test("the new screens can't be reached before Welcome", async () => {
+    await open("/rest");
+    expect(screen).toHavePathname("/welcome");
   });
 
   test("with no task, it goes back to Now", async () => {

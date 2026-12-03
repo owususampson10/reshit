@@ -94,40 +94,68 @@ Details, rules and risks: `tasks/plan.md`
 - [x] **Task 14: Barrier: RS04** (M). Depends: 13.
   - [x] Pick one of 8 tiles or Skip; selected tile shows a tick; one column at very large text
   - [x] Matches `04_Barrier.png`; icons redrawn as vectors from the design
-  - [ ] Choosing moves on to First action (Task 16)
+  - [x] Choosing moves on to First action (Task 16)
   - Files: `barrier.tsx`, `src/ui/BarrierTile.tsx`, `src/features/rescue/*`
 
-- [ ] **Task 15: Rest and blocked paths** (S). Depends: 14.
-  - [ ] Need rest → pause or shrink; Missing something → "What do you need before you can begin?" saved
-  - [ ] *Start now* stays possible; neither is worded as failure
+- [x] **Task 15: Rest and blocked paths** (S). Depends: 14.
+  - [x] Need rest → *Rest for now* closes as rested; Missing something → "What do you need before you can begin?" saved, closes as blocked
+  - [x] Neither is worded as failure (a test checks the wording); a repeated barrier shows the other idea, with *Show the usual idea*
+  - Moved to Task 16: *shrink to the essential* and *Start now* from these screens. Both need First action, which doesn't exist yet
+  - Files: `rest.tsx`, `blocked.tsx`, `src/features/rescue/*`, `markBlocked` + `suggestionShown` in `usecases.ts`
 
-- [ ] **Task 16: First action: RS05** (M). Depends: 14.
-  - [ ] Two fields with autosave; barrier-matched hint; *Make it smaller* lets the user rewrite it
-  - [ ] *Start now* → ACTIVE. Saving takes under 300 ms on the iPhone
+- [x] **Task 16: First action: RS05** (M). Depends: 14.
+  - [x] Two fields with autosave; barrier-matched hint; *Make it smaller* lets the user rewrite it
+  - [x] *Start now* → ACTIVE, saved with its step in one go (69 ms in the browser)
+  - [x] Saving takes under 300 ms on the iPhone (measured 23 ms in Expo Go, 2026-12-03)
+  - [x] From Task 15: what's typed in "What you need" (Blocked screen) survives a force-quit, like other drafts. It is kept after *Start now anyway* too, until the attempt ends (user OK, 2026-12-03)
+  - [x] From Task 15: the Rest and Blocked screens get *Do a smaller part* / *Start now anyway*, leading here. Direct start stays possible
+  - *Choose a cue* opens Cue (Task 19). Now's *Start now* on an active or started attempt opens Action mode (Task 17)
+  - Files: `first-action.tsx`, `src/features/rescue/*`, `startPlan` + `planFor` in `usecases.ts`, plan/need drafts in `drafts.ts`
 
-- [ ] **Task 17: Action mode: RS07** (M). Depends: 16.
-  - [ ] Only *I've started* confirms; then *Finish for now* replaces it; *Change plan* returns to READY before a start
-  - [ ] Timer optional, records nothing; force-quit reopens in the same state
+- [x] **Task 17: Action mode: RS07** (M). Depends: 16.
+  - [x] Only *I've started* confirms; then *Finish for now* replaces it; *Change plan* returns to READY before a start
+  - [x] Timer optional, records nothing; force-quit reopens in the same state
+  - Start now on First action opens Action mode, with Now behind it (Back goes to Now from every path)
+  - *Finish for now* opens Outcome (Task 18). Timer starts off; it keeps counting if you leave and come back while the app is open (fixed 2026-12-03)
+  - Files: `action.tsx`, `src/features/rescue/FocusTimer.tsx`, `timer.ts`, `startRoute.ts`, "focus" art
 
-- [ ] **Task 18: Outcome: RS08** (M). Depends: 17.
-  - [ ] 5 equal choices; Finished without a start offers to confirm it in the same step
-  - [ ] Double tap saves once; optional note and next action; Now shows the last action
-  - [ ] *Start now* on Now skips the barrier (RS-F11)
+- [x] **Task 17b: Native feel on both phones** (S). Depends: 17.
+  - [x] iOS: a light haptic on key taps (Start now, I've started, Save, choosing a barrier or a setting); none on Android or web
+  - [x] Both phones: a gentle press-in (scale 0.97, about 120 ms) on buttons, bar buttons, tiles, tabs and choices; none with reduce motion. Chosen over an Android ripple, 2026-12-03
+  - [x] Android: the top bar shows a plain ← arrow, still read out as "Back"; iOS keeps "‹ Back" as in the pictures
+  - Files: `src/ui/feedback.ts`, `src/ui/PressIn.tsx`, `Button.tsx`, `TopBar.tsx`, `BarrierTile.tsx`, `SegmentedControl.tsx`, `SelectField.tsx`, `arrow-back` icon
+  - Left as they are: tab switches and list rows don't sink (Expo's advice: tabs never animate, full-width rows highlight). Category rows keep their highlight
+  - [x] iOS smooth corners (`borderCurve: "continuous"`) on every rounded corner, through `src/ui/corners.ts`; pills stay as they are. A test fails if a new rounded corner forgets it
 
-- [ ] **Checkpoint 3 (biggest one):** in **airplane mode** on your iPhone: capture → skip → start → finish → reopen shows one outcome. Setup takes under 60 seconds. Force-quit at every step.
+- [x] **Task 18: Outcome: RS08** (M). Depends: 17.
+  - [x] 5 equal choices; Finished without a start offers to confirm it in the same step ("Yes, I did start" box, never ticked for you)
+  - [x] Double tap saves once; optional note and next action; Now shows the last action
+  - [x] *Start now* on Now skips the barrier (RS-F11)
+  - Choices made (Claude): note and next action show under the choices once one is picked (the picture has none; the brief asks for them). Start now: an unfinished step starts again straight in Action mode; a new next action opens First action filled in; a finished step with no next action asks the barrier questions again
+  - The timer clears when the outcome is saved; Back from Outcome finds it still running
+  - Files: `outcome.tsx`, `OutcomeChoice.tsx`, `StartConfirm.tsx`, `startRoute.ts` (`startFromNow`), `lastAction` / `startDirect` in `usecases.ts`, "outcome" art
+
+- [x] **Checkpoint 3 (biggest one):** in **airplane mode** on your iPhone: capture → skip → start → finish → reopen shows one outcome. Setup takes under 60 seconds. Force-quit at every step.
+  - Passed on iPhone 2026-12-03, in two rounds: airplane mode with the app open, then force-quit at every step online (Expo Go reloads from the Mac, so it can't reopen offline; a store build can)
 
 ## Phase 4: Cues and coming back
 
-- [ ] **Task 19: Cue without reminder: RS06** (M). Depends: 16.
-  - [ ] If/then text, optional date/time; works offline and with no permission; past times refused for reminders
-  - Files: `cue.tsx`, `src/ui/SelectField.tsx`, `src/features/cue/*`
+- [x] **Task 19: Cue without reminder: RS06** (M). Depends: 16.
+  - [x] If/then text, optional date/time; works offline and with no permission; past times refused for reminders
+  - *Choose a cue* on First action checks the step, then opens Cue. *Use this cue* saves step and cue together; the attempt waits (READY) and Now's *Start now* opens Action mode straight away
+  - Choices made (Claude): the Reminder row waits for Task 20 (a switch that did nothing breaks "buttons say exactly what happens"); the "if" part is typed in the bubble and the "then" part is the step, on its own line; a time alone means the next time the clock reads it; any time already gone is refused, reminder or not; cue text up to 240 characters; dates and times are kept in the phone's local time
+  - iPhone: the picker opens under the row with Remove and Done. Android: the Material dialog, and a × removes a picked value
+  - Files: `cue.tsx`, `src/features/cue/CueTimeRow.tsx`, `src/domain/cue.ts`, `chooseCue` in `usecases.ts`, cue drafts, "cue" art
 
-- [ ] **Task 20: Reminders** (M). Depends: 19.
-  - [ ] Off by default; permission asked only when switched on; if denied, cue still saves
-  - [ ] Generic text ("You have something planned"); quiet hours respected; cancelled on close/switch/delete
-  - [ ] Tap opens that duty, or Now if it's gone; Android channel created; no exact-alarm permission
-  - [ ] Records whether a start came from a reminder, a cue, or neither
+- [x] **Task 20: Reminders** (M). Depends: 19.
+  - [x] Off by default; permission asked only when switched on; if denied, cue still saves
+  - [x] Generic text ("You have something planned"); quiet hours respected; cancelled on close/switch/delete
+  - [x] Tap opens that duty, or Now if it's gone; Android channel created; no exact-alarm permission
+  - [x] Records whether a start came from a reminder, a cue, or neither
   - Files: `src/device/notifications.ts`, `src/features/cue/*` + tests
+  - Choices made (Claude): a reminder needs a time; a time in quiet hours is refused, not moved; Start now cancels the reminder (the cue stays); the switch starts off though the picture shows it on (rule wins); hiding it at Light/Independent waits for Task 23; Delete (Task 25) must also cancel every reminder
+  - For later: Task 25 deletes `reminder` rows before `rescue_episode` (no cascade). Task 22: rest, blocked and archived closes can carry `promptSource: "cue"`, so "starts without a reminder" must count only real starts. Android without exact alarms delivers a reminder a few minutes late (checked in expo-notifications' Android code)
+  - Phone-only checks (Checkpoint 4): a reminder going off, tapping it, Android channel. In Expo Go it shows as coming from Expo Go
 
 - [ ] **Task 21: Resume and missed cues: RS09** (M). Depends: 18, 20.
   - [ ] Interrupted → "Continue where you left off."; after 7 days away → one next action, no backlog

@@ -1,6 +1,8 @@
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
+import { SMOOTH } from "./corners";
 import { Icon } from "./Icon";
+import { PressIn } from "./PressIn";
 import { Text } from "./Text";
 
 const KINDS = {
@@ -52,8 +54,9 @@ export function Button({
 
   return (
     <View className="gap-2">
-      <Pressable
+      <PressIn
         accessibilityRole="button"
+        style={SMOOTH}
         accessibilityHint={disabledReason}
         disabled={disabled}
         onPress={onPress}
@@ -65,7 +68,7 @@ export function Button({
         {chevron ? (
           <Icon name="chevron-right" color={color} size={20} />
         ) : null}
-      </Pressable>
+      </PressIn>
       {disabled ? (
         <Text variant="caption" color="text-muted" className="text-center">
           {disabledReason}

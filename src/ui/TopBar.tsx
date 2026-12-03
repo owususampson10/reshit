@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
-import { Pressable, useWindowDimensions, View } from "react-native";
+import { Platform, useWindowDimensions, View } from "react-native";
 
 import { strings } from "@/strings/en";
 
 import { Icon } from "./Icon";
+import { PressIn } from "./PressIn";
 import { Text } from "./Text";
 
 /**
@@ -11,6 +12,8 @@ import { Text } from "./Text";
  * text size. Below it the title gets its own line, so nothing is squeezed.
  */
 const ONE_LINE_WIDTH = 340;
+
+const ANDROID = () => Platform.OS === "android";
 
 type Props = {
   onBack: () => void;
@@ -23,23 +26,28 @@ function BarButton({
   label,
   onPress,
   children,
+  hideLabel = false,
 }: {
   label: string;
   onPress: () => void;
   children?: ReactNode;
+  /** Still read out by screen readers. */
+  hideLabel?: boolean;
 }) {
   return (
-    <Pressable
+    <PressIn
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
       className="min-h-touch min-w-touch flex-row items-center justify-center gap-1 active:opacity-70"
     >
       {children}
-      <Text variant="button-secondary" color="primary-text">
-        {label}
-      </Text>
-    </Pressable>
+      {hideLabel ? null : (
+        <Text variant="button-secondary" color="primary-text">
+          {label}
+        </Text>
+      )}
+    </PressIn>
   );
 }
 
@@ -61,8 +69,13 @@ export function TopBar({ onBack, onCancel, title }: Props) {
       >
         {/* Equal sides keep the title in the middle. */}
         <View className="flex-1 items-start">
-          <BarButton label={strings.common.back} onPress={onBack}>
-            <Icon name="back" color="primary-text" />
+          {/* Android's own back is a plain arrow; iOS keeps "‹ Back", as designed. */}
+          <BarButton
+            label={strings.common.back}
+            onPress={onBack}
+            hideLabel={ANDROID()}
+          >
+            <Icon name={ANDROID() ? "arrow-back" : "back"} color="primary-text" />
           </BarButton>
         </View>
         {below ? null : heading}
