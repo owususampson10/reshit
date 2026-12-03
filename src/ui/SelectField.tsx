@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
+import { SMOOTH } from "./corners";
 import { haptic } from "./feedback";
 import { Icon, type IconName } from "./Icon";
 import { Text } from "./Text";
@@ -42,6 +43,7 @@ export function SelectField({
         accessibilityLabel={`${label}, ${value ?? placeholder}`}
         aria-expanded={open}
         onPress={() => setOpen(!open)}
+        style={SMOOTH}
         className="min-h-field flex-row items-center gap-4 rounded-md border border-border-control bg-bg-surface px-5 py-3 active:bg-primary-tint"
       >
         <Icon name={icon} size={30} />
@@ -55,7 +57,10 @@ export function SelectField({
         <Icon name="chevron-down" />
       </Pressable>
       {open ? (
-        <View className="mt-2 rounded-md border border-border-subtle bg-bg-surface">
+        <View
+          style={SMOOTH}
+          className="mt-2 rounded-md border border-border-subtle bg-bg-surface"
+        >
           {options.map((option) => {
             const chosen = option === value;
             return (

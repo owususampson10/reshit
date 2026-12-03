@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Switch, View } from "react-native";
 
 import { strings } from "@/strings/en";
+import { SMOOTH } from "@/ui/corners";
 import { Icon } from "@/ui/Icon";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
@@ -43,7 +44,9 @@ export function FocusTimer() {
   }
 
   return (
-    <View className="min-h-touch flex-row items-center gap-4 rounded-xl bg-primary-tint-strong py-3 pl-5 pr-4">
+    <View
+      style={SMOOTH}
+      className="min-h-touch flex-row items-center gap-4 rounded-xl bg-primary-tint-strong py-3 pl-5 pr-4">
       <Icon name="timer" color="ink" size={32} />
       {/* Read on request only: a ticking live region would talk over the work. */}
       <Text

@@ -12,6 +12,7 @@ import { useOpenEpisode } from "@/features/rescue/useOpenEpisode";
 import { strings } from "@/strings/en";
 import { Art } from "@/ui/Art";
 import { Button } from "@/ui/Button";
+import { SMOOTH } from "@/ui/corners";
 import { haptic } from "@/ui/feedback";
 import { Decorative } from "@/ui/Decorative";
 import { Wordmark } from "@/ui/Logo";
@@ -139,7 +140,10 @@ export default function ActionMode() {
           <Text variant="subtitle" color="text-subtle" className="px-4">
             {t.yourAction}
           </Text>
-          <View className="rounded-md border-[1.5px] border-border-control bg-bg-surface px-5 py-4">
+          <View
+            style={SMOOTH}
+            className="rounded-md border-[1.5px] border-border-control bg-bg-surface px-5 py-4"
+          >
             <Text selectable variant="heading" color="ink">
               {plan.actionText}
             </Text>

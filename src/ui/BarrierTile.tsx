@@ -3,6 +3,7 @@ import { View } from "react-native";
 import type { Barrier } from "@/domain/barriers";
 
 import { BarrierIcon } from "./BarrierIcon";
+import { SMOOTH } from "./corners";
 import { haptic } from "./feedback";
 import { Icon } from "./Icon";
 import { PressIn } from "./PressIn";
@@ -32,6 +33,7 @@ export function BarrierTile({
   return (
     <PressIn
       outerStyle={FILL}
+      style={SMOOTH}
       accessibilityRole="radio"
       accessibilityLabel={label}
       aria-checked={chosen}

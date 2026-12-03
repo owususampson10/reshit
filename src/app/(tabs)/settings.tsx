@@ -3,6 +3,7 @@ import { View } from "react-native";
 
 import { strings } from "@/strings/en";
 import { Art } from "@/ui/Art";
+import { SMOOTH } from "@/ui/corners";
 import { Icon, type IconName } from "@/ui/Icon";
 import { Panel } from "@/ui/Panel";
 import { SegmentedControl } from "@/ui/SegmentedControl";
@@ -59,7 +60,10 @@ export default function Settings() {
   const transition = useTransition();
   return (
     <TabScreen art={<Art name="settings" />} artTop={24} panelTop={117}>
-      <View className="-ml-2 self-start rounded-xl bg-lilac py-4 pl-8 pr-8">
+      <View
+        style={SMOOTH}
+        className="-ml-2 self-start rounded-xl bg-lilac py-4 pl-8 pr-8"
+      >
         <Text heading variant="display-title" color="ink">
           {strings.tabs.settings}
         </Text>

@@ -1,5 +1,6 @@
 import { View } from "react-native";
 
+import { SMOOTH } from "./corners";
 import { Icon } from "./Icon";
 import { PressIn } from "./PressIn";
 import { Text } from "./Text";
@@ -55,6 +56,7 @@ export function Button({
     <View className="gap-2">
       <PressIn
         accessibilityRole="button"
+        style={SMOOTH}
         accessibilityHint={disabledReason}
         disabled={disabled}
         onPress={onPress}

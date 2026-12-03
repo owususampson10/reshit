@@ -125,7 +125,7 @@ Details, rules and risks: `tasks/plan.md`
   - [x] Android: the top bar shows a plain ← arrow, still read out as "Back"; iOS keeps "‹ Back" as in the pictures
   - Files: `src/ui/feedback.ts`, `src/ui/PressIn.tsx`, `Button.tsx`, `TopBar.tsx`, `BarrierTile.tsx`, `SegmentedControl.tsx`, `SelectField.tsx`, `arrow-back` icon
   - Left as they are: tab switches and list rows don't sink (Expo's advice: tabs never animate, full-width rows highlight). Category rows keep their highlight
-  - Later, app-wide: iOS smooth corners (`borderCurve: "continuous"`) aren't used yet
+  - [x] iOS smooth corners (`borderCurve: "continuous"`) on every rounded corner, through `src/ui/corners.ts`; pills stay as they are. A test fails if a new rounded corner forgets it
 
 - [ ] **Task 18: Outcome: RS08** (M). Depends: 17.
   - [ ] 5 equal choices; Finished without a start offers to confirm it in the same step

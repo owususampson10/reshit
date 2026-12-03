@@ -6,6 +6,7 @@ import {
   type TextInputInstance,
 } from "react-native";
 
+import { SMOOTH } from "./corners";
 import { Icon } from "./Icon";
 import { Text } from "./Text";
 
@@ -56,6 +57,7 @@ export function TextField({
         multiline={multiline}
         scrollEnabled={!multiline}
         textAlignVertical={multiline ? "top" : "center"}
+        style={SMOOTH}
         className="type-input min-h-field rounded-md border border-border-control bg-bg-surface px-5 py-3 text-text"
       />
       {error ? (
