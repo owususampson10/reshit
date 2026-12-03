@@ -155,6 +155,23 @@ const PIECES = {
       aspectRatio: 1220 / 824,
     },
   },
+  // 08_Outcome.png: the tea break on a mint blob, under the top bar.
+  outcome: {
+    width: 384,
+    height: 196,
+    shape: {
+      path: "M0 196V122C0 98 14 88 38 86C78 82 100 62 130 42C170 14 232 -2 292 8C342 16 384 42 384 84V196Z",
+      color: "primary-tint-strong",
+      themed: true,
+    },
+    image: {
+      source: REST,
+      left: 70,
+      top: 2,
+      width: 300,
+      aspectRatio: REST_RATIO,
+    },
+  },
   thinking: {
     width: 404,
     height: 273,

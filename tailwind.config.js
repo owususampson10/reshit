@@ -59,6 +59,8 @@ module.exports = {
       row: "52px",
       stat: "54px",
       tile: "113px",
+      // 08_Outcome.png
+      choice: "68px",
     },
     minWidth: { 0: "0px", full: "100%", ...sizes },
     height: {
@@ -66,6 +68,8 @@ module.exports = {
       full: "100%",
       // Measured from 12_Settings.png.
       segment: "42px",
+      // 08_Outcome.png: the icon circle on each choice.
+      chip: "52px",
       ...spacing,
       ...sizes,
     },
@@ -74,6 +78,7 @@ module.exports = {
       full: "100%",
       half: "50%",
       lilac: "66%",
+      chip: "52px",
       ...spacing,
       ...sizes,
     },

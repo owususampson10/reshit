@@ -8,7 +8,6 @@ import { useCurrentDuty } from "@/features/duty/useCurrentDuty";
 import { useCtx } from "@/features/profile/useCtx";
 import { FocusTimer } from "@/features/rescue/FocusTimer";
 import { forgetTimer } from "@/features/rescue/timerMemory";
-import { useCloseFlow } from "@/features/rescue/useCloseFlow";
 import { useOpenEpisode } from "@/features/rescue/useOpenEpisode";
 import { strings } from "@/strings/en";
 import { Art } from "@/ui/Art";
@@ -36,7 +35,6 @@ export default function ActionMode() {
   const duty = useCurrentDuty();
   const [episode, setEpisode] = useOpenEpisode(duty);
   const router = useRouter();
-  const { goHome } = useCloseFlow();
   const { colors } = useTheme();
   const scale = useDesignScale();
   const { fontScale } = useWindowDimensions();
@@ -101,13 +99,9 @@ export default function ActionMode() {
             </Text>
           ) : null}
           {started ? (
-            // Outcome comes with Task 18. Until then the attempt stays started.
             <Button
               label={t.finish}
-              onPress={() => {
-                forgetTimer();
-                goHome();
-              }}
+              onPress={() => router.push("/outcome")}
             />
           ) : (
             <>

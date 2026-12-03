@@ -166,11 +166,11 @@ test("Change plan goes back to First action with the words, before a start", asy
   expect(screen).toHavePathname("/");
 });
 
-test("Finish for now goes home for now, and the attempt stays started", async () => {
+test("Finish for now asks what happened, and the attempt stays started until then", async () => {
   await toAction();
   await press(t.started);
   await press(t.finish);
-  expect(screen).toHavePathname("/");
+  expect(screen).toHavePathname("/outcome");
   expect(episodes()).toMatchObject([{ state: "STARTED" }]);
 });
 
@@ -280,14 +280,15 @@ describe("the timer", () => {
     expect(screen.getByText("05:00")).toBeOnTheScreen();
   });
 
-  test("Finish for now clears it", async () => {
+  test("Back from Outcome finds it still running", async () => {
     await toAction();
     jest.useFakeTimers();
     await fireEvent(timer(), "valueChange", true);
     await press(t.started);
     await press(t.finish);
-    await press("Start now");
-    expect(timer().props.value).toBe(false);
+    await press("Back");
+    expect(screen).toHavePathname("/action");
+    expect(timer().props.value).toBe(true);
   });
 
   test("its time is read out in words, not as a live region", async () => {
