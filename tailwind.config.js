@@ -59,6 +59,8 @@ module.exports = {
       row: "52px",
       stat: "54px",
       tile: "113px",
+      // 06_Cue.png: the date and time rows.
+      "cue-row": "64px",
       // 08_Outcome.png
       choice: "68px",
     },

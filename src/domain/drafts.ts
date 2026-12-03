@@ -64,7 +64,7 @@ export function clearDutyDraft(db: Database, ownerId: string) {
 // Drafts tied to one attempt (episode). Each keeps the attempt's id, so a
 // draft left from an earlier attempt is never shown on a new one.
 
-type EpisodeKey = "plan" | "need";
+type EpisodeKey = "plan" | "need" | "cue";
 type Fields = Record<string, string>;
 
 function saveFor(
@@ -160,3 +160,20 @@ export const loadNeedDraft = (
 
 export const clearNeedDraft = (db: Database, ownerId: string) =>
   clearFor(db, ownerId, "need");
+
+/** The Cue screen, half done. Empty date or time means none picked. */
+export type CueDraft = { cueText: string; date: string; time: string };
+const CUE_FIELDS = ["cueText", "date", "time"] as const;
+
+export const saveCueDraft = (
+  db: Database,
+  ownerId: string,
+  now: () => Date,
+  { episodeId, ...fields }: CueDraft & { episodeId: string },
+) => saveFor(db, ownerId, now, "cue", episodeId, fields);
+
+export const loadCueDraft = (db: Database, ownerId: string, episodeId: string) =>
+  loadFor(db, ownerId, "cue", episodeId, CUE_FIELDS) as CueDraft | null;
+
+export const clearCueDraft = (db: Database, ownerId: string) =>
+  clearFor(db, ownerId, "cue");

@@ -109,6 +109,7 @@ export const strings = {
     startSignal: "How will you know you started?",
     start: "Start now",
     smaller: "Make it smaller",
+    cue: "Choose a cue",
     smallerPrompt:
       "Make it smaller: what could you do in the first few minutes?",
     /** The barrier rule's idea, shown under the first field. */
@@ -135,6 +136,28 @@ export const strings = {
       action_too_long: "Shorten this to 240 characters.",
       start_signal_blank: "Type how you'll know you've begun.",
       start_signal_too_long: "Shorten this to 240 characters.",
+    },
+  },
+  cue: {
+    title: "If / then plan",
+    subtitle: "Set a simple cue to help you start.",
+    situation: "When will you start?",
+    situationPlaceholder: "After breakfast",
+    then: (action: string) => `I will ${action}.`,
+    date: "Date",
+    time: "Time",
+    optional: "(optional)",
+    noDate: "Add a date",
+    noTime: "Add a time",
+    clear: (what: string) => `Remove ${what.toLowerCase()}`,
+    done: "Done",
+    save: "Use this cue",
+    saved: "Cue saved. Start whenever it comes round.",
+    errors: {
+      cue_empty: "Write when you'll start, or pick a date or time.",
+      cue_too_long: "Shorten this to 240 characters.",
+      cue_in_past: "That time has already gone. Pick a later one.",
+      cue_invalid: "That date or time doesn't exist. Pick another.",
     },
   },
   outcome: {

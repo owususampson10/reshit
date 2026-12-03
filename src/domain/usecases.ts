@@ -27,6 +27,7 @@ import {
   type Barrier,
   type SuggestionId,
 } from "./barriers";
+import { CUE_MAX, cueAtFor, tidySituation } from "./cue";
 import {
   transition,
   type EpisodeEvent,
@@ -237,11 +238,17 @@ function checkPlan(input: PlanInput) {
   return ok({ actionText: action.value, startSignal: startSignal.value });
 }
 
-/** Saves the plan of an episode not yet started, and makes it READY. */
+type PlanText = { actionText: string; startSignal: string };
+type CueFields = { cueText: string | null; cueAt: string | null };
+
+/**
+ * Saves the plan of an episode not yet started, and makes it READY. A cue is
+ * only changed when one is given, so Start now keeps a cue set earlier.
+ */
 function writePlan(
   w: WriteContext,
   episode: Episode,
-  text: { actionText: string; startSignal: string },
+  text: PlanText & Partial<CueFields>,
 ): { episode: Episode; plan: Plan } {
   const existing = findPlan(w.tx, episode);
   const moved =
@@ -249,17 +256,17 @@ function writePlan(
 
   if (!existing) {
     const plan = insertPlan(w, {
-      ...text,
-      episodeId: episode.id,
       cueText: null,
       cueAt: null,
+      ...text,
+      episodeId: episode.id,
       estimateMin: null,
     });
     return { episode: moved, plan };
   }
-  const same =
-    existing.actionText === text.actionText &&
-    existing.startSignal === text.startSignal;
+  const same = (Object.keys(text) as (keyof typeof text)[]).every(
+    (key) => existing[key] === text[key],
+  );
   return { episode: moved, plan: same ? existing : updatePlan(w, existing, text) };
 }
 
@@ -303,6 +310,48 @@ export function startPlan(
     }
     episode = writePlan(w, episode, text.value).episode;
     return ok(move(w, episode, { type: "START_NOW" }));
+  });
+}
+
+// Cue
+
+type CueInput = PlanInput & {
+  /** The "if" half: "After breakfast". Optional. */
+  cueText: string;
+  /** Local "YYYY-MM-DD", or null. */
+  date: string | null;
+  /** Local "HH:mm", or null. */
+  time: string | null;
+};
+type CueError = PlanError | "cue_empty" | "cue_too_long" | "cue_in_past" | "cue_invalid";
+
+function checkCue(input: CueInput, now: Date): Result<CueFields, CueError> {
+  const situation = tidySituation(input.cueText);
+  if ([...situation].length > CUE_MAX) return fail("cue_too_long");
+  const at = cueAtFor(input.date, input.time, now);
+  if (!at.ok) return fail(at.error === "in_past" ? "cue_in_past" : "cue_invalid");
+  if (situation === "" && at.value === null) return fail("cue_empty");
+  return ok({ cueText: situation === "" ? null : situation, cueAt: at.value });
+}
+
+/**
+ * "Use this cue": saves the step and its cue together, as one saved change,
+ * and leaves the attempt READY for Start now later. An attempt made active
+ * but not yet started can still take a cue instead.
+ */
+export function chooseCue(ctx: Ctx, input: CueInput): Result<Plan, CueError> {
+  const text = checkPlan(input);
+  if (!text.ok) return text;
+
+  return inTransaction(ctx, (w) => {
+    const cue = checkCue(input, w.now);
+    if (!cue.ok) return cue;
+    const found = openEpisode(w, input.episodeId);
+    if (!found.ok) return found;
+    let episode = found.value;
+    if (episode.state === "STARTED") return fail("not_allowed");
+    if (episode.state === "ACTIVE") episode = move(w, episode, { type: "CHANGE_PLAN" });
+    return ok(writePlan(w, episode, { ...text.value, ...cue.value }).plan);
   });
 }
 

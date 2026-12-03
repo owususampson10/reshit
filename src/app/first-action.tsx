@@ -33,7 +33,7 @@ import { TopBar } from "@/ui/TopBar";
 const t = strings.firstAction;
 type Errors = { action?: string; startSignal?: string; form?: string };
 
-// RS05. "Choose a cue" from 05_First_Action.png comes with Task 19.
+// RS05.
 export default function FirstAction() {
   const ctx = useCtx();
   const duty = useCurrentDuty();
@@ -84,18 +84,34 @@ export default function FirstAction() {
     AccessibilityInfo.announceForAccessibility(t.smallerPrompt);
   }
 
-  function start() {
-    if (!ctx || !episode || saving.current) return;
-    // Both fields are checked, so both messages show at once.
+  /** Both fields are checked, so both messages show at once. */
+  function checked(): boolean {
     const action = validateAction(text.action);
     const signal = validateStartSignal(text.startSignal);
-    if (!action.ok || !signal.ok) {
-      setErrors({
-        action: action.ok ? undefined : t.errors[`action_${action.error}`],
-        startSignal: signal.ok ? undefined : t.errors[`start_signal_${signal.error}`],
-      });
+    if (action.ok && signal.ok) return true;
+    setErrors({
+      action: action.ok ? undefined : t.errors[`action_${action.error}`],
+      startSignal: signal.ok ? undefined : t.errors[`start_signal_${signal.error}`],
+    });
+    return false;
+  }
+
+  /** The step goes with the cue, so the Cue screen saves both together. */
+  function chooseCue() {
+    if (!ctx || !episode || !checked()) return;
+    try {
+      savePlanDraft(ctx.db, ctx.ownerId, ctx.now, { episodeId: episode.id, ...text });
+    } catch (cause) {
+      if (__DEV__) console.error("Draft didn't save", cause);
+      setErrors({ form: strings.common.notSaved });
       return;
     }
+    router.push("/cue");
+  }
+
+  function start() {
+    if (!ctx || !episode || saving.current) return;
+    if (!checked()) return;
     saving.current = true;
     try {
       const began = __DEV__ ? performance.now() : 0;
@@ -127,6 +143,7 @@ export default function FirstAction() {
           {errors.form ? <Text className="text-center">{errors.form}</Text> : null}
           <Button label={t.start} onPress={start} />
           <Button kind="secondary" label={t.smaller} onPress={askSmaller} />
+          <Button kind="secondary" label={t.cue} onPress={chooseCue} />
         </>
       }
     >

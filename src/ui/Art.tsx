@@ -172,6 +172,23 @@ const PIECES = {
       aspectRatio: REST_RATIO,
     },
   },
+  // 06_Cue.png: the same person, larger, on a pale teal hill.
+  cue: {
+    width: 404,
+    height: 174,
+    shape: {
+      path: "M0 174V150C0 110 20 92 50 90C75 88 92 86 105 80C130 60 160 20 200 8C240 -4 290 0 330 20C375 42 404 70 404 110V174Z",
+      color: "primary-tint-strong",
+      themed: true,
+    },
+    image: {
+      source: REST,
+      left: 83,
+      top: 0,
+      width: 277,
+      aspectRatio: REST_RATIO,
+    },
+  },
   thinking: {
     width: 404,
     height: 273,

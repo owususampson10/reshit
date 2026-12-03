@@ -109,7 +109,7 @@ Details, rules and risks: `tasks/plan.md`
   - [x] Saving takes under 300 ms on the iPhone (measured 23 ms in Expo Go, 2026-12-03)
   - [x] From Task 15: what's typed in "What you need" (Blocked screen) survives a force-quit, like other drafts. It is kept after *Start now anyway* too, until the attempt ends (user OK, 2026-12-03)
   - [x] From Task 15: the Rest and Blocked screens get *Do a smaller part* / *Start now anyway*, leading here. Direct start stays possible
-  - Not built yet: *Choose a cue* (Task 19). Now's *Start now* on an active or started attempt opens Action mode (Task 17)
+  - *Choose a cue* opens Cue (Task 19). Now's *Start now* on an active or started attempt opens Action mode (Task 17)
   - Files: `first-action.tsx`, `src/features/rescue/*`, `startPlan` + `planFor` in `usecases.ts`, plan/need drafts in `drafts.ts`
 
 - [x] **Task 17: Action mode: RS07** (M). Depends: 16.
@@ -139,9 +139,12 @@ Details, rules and risks: `tasks/plan.md`
 
 ## Phase 4: Cues and coming back
 
-- [ ] **Task 19: Cue without reminder: RS06** (M). Depends: 16.
-  - [ ] If/then text, optional date/time; works offline and with no permission; past times refused for reminders
-  - Files: `cue.tsx`, `src/ui/SelectField.tsx`, `src/features/cue/*`
+- [x] **Task 19: Cue without reminder: RS06** (M). Depends: 16.
+  - [x] If/then text, optional date/time; works offline and with no permission; past times refused for reminders
+  - *Choose a cue* on First action checks the step, then opens Cue. *Use this cue* saves step and cue together; the attempt waits (READY) and Now's *Start now* opens Action mode straight away
+  - Choices made (Claude): the Reminder row waits for Task 20 (a switch that did nothing breaks "buttons say exactly what happens"); the "if" part is typed in the bubble and the "then" part is the step, on its own line; a time alone means the next time the clock reads it; any time already gone is refused, reminder or not; cue text up to 240 characters; dates and times are kept in the phone's local time
+  - iPhone: the picker opens under the row with Remove and Done. Android: the Material dialog, and a × removes a picked value
+  - Files: `cue.tsx`, `src/features/cue/CueTimeRow.tsx`, `src/domain/cue.ts`, `chooseCue` in `usecases.ts`, cue drafts, "cue" art
 
 - [ ] **Task 20: Reminders** (M). Depends: 19.
   - [ ] Off by default; permission asked only when switched on; if denied, cue still saves

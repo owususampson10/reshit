@@ -71,15 +71,14 @@ async function fill(action: string, signal: string) {
   await fireEvent.changeText(field(t.startSignal), signal);
 }
 
-test("asks for one doable step, with the barrier's hint and no cue button yet", async () => {
+test("asks for one doable step, with the barrier's hint and all three buttons", async () => {
   await toFirstAction("Unclear");
   expect(screen.getByRole("header", { name: t.title })).toBeOnTheScreen();
   expect(screen.getByText(t.subtitle)).toBeOnTheScreen();
   expect(screen.getByText(t.hints.visible_output)).toBeOnTheScreen();
   expect(screen.getByRole("button", { name: t.start })).toBeOnTheScreen();
   expect(screen.getByRole("button", { name: t.smaller })).toBeOnTheScreen();
-  // Task 19 builds the cue screen. Until then there's no button to nowhere.
-  expect(screen.queryByRole("button", { name: "Choose a cue" })).toBeNull();
+  expect(screen.getByRole("button", { name: t.cue })).toBeOnTheScreen();
 });
 
 test("at very large text the picture goes and both buttons stay", async () => {
