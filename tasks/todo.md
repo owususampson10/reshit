@@ -135,7 +135,8 @@ Details, rules and risks: `tasks/plan.md`
   - The timer clears when the outcome is saved; Back from Outcome finds it still running
   - Files: `outcome.tsx`, `OutcomeChoice.tsx`, `StartConfirm.tsx`, `startRoute.ts` (`startFromNow`), `lastAction` / `startDirect` in `usecases.ts`, "outcome" art
 
-- [ ] **Checkpoint 3 (biggest one):** in **airplane mode** on your iPhone: capture → skip → start → finish → reopen shows one outcome. Setup takes under 60 seconds. Force-quit at every step.
+- [x] **Checkpoint 3 (biggest one):** in **airplane mode** on your iPhone: capture → skip → start → finish → reopen shows one outcome. Setup takes under 60 seconds. Force-quit at every step.
+  - Passed on iPhone 2026-12-03, in two rounds: airplane mode with the app open, then force-quit at every step online (Expo Go reloads from the Mac, so it can't reopen offline; a store build can)
 
 ## Phase 4: Cues and coming back
 
