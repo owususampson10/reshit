@@ -173,6 +173,15 @@ describe("reminders in the database", () => {
       expect(cue(episode.id, { time: "23:00" }).ok).toBe(true);
     });
 
+    test("saving a new cue forgets the old reminder until the new one is kept", () => {
+      const episode = attempt();
+      must(cue(episode.id, { reminder: true, time: "11:00" }));
+      must(keepReminder(ctx, { episodeId: episode.id, notificationId: "n1", fireAt: NOW }));
+      // A new time; the phone hasn't scheduled it yet (or failed to).
+      must(cue(episode.id, { reminder: true, time: "12:00" }));
+      expect(remindersToCancel(ctx, [{ id: "n1", episodeId: episode.id }])).toEqual(["n1"]);
+    });
+
     test("saving the cue with the reminder off forgets the old one", () => {
       const episode = attempt();
       must(cue(episode.id, { reminder: true, time: "11:00" }));

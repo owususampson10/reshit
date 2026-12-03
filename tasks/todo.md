@@ -154,6 +154,7 @@ Details, rules and risks: `tasks/plan.md`
   - [x] Records whether a start came from a reminder, a cue, or neither
   - Files: `src/device/notifications.ts`, `src/features/cue/*` + tests
   - Choices made (Claude): a reminder needs a time; a time in quiet hours is refused, not moved; Start now cancels the reminder (the cue stays); the switch starts off though the picture shows it on (rule wins); hiding it at Light/Independent waits for Task 23; Delete (Task 25) must also cancel every reminder
+  - For later: Task 25 deletes `reminder` rows before `rescue_episode` (no cascade). Task 22: rest, blocked and archived closes can carry `promptSource: "cue"`, so "starts without a reminder" must count only real starts. Android without exact alarms delivers a reminder a few minutes late (checked in expo-notifications' Android code)
   - Phone-only checks (Checkpoint 4): a reminder going off, tapping it, Android channel. In Expo Go it shows as coming from Expo Go
 
 - [ ] **Task 21: Resume and missed cues: RS09** (M). Depends: 18, 20.

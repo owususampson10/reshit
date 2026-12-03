@@ -247,6 +247,21 @@ describe("Reminder", () => {
     expect(outcomes()).toMatchObject([{ promptSource: "reminder" }]);
   });
 
+  test("a tap that opens a closed app lands on Now and is remembered", async () => {
+    await withTime();
+    await flip(true);
+    await waitFor(() => expect(reminderSwitch().props.value).toBe(true));
+    await press(t.save);
+    await waitFor(() => expect(reminders()).toHaveLength(1));
+
+    // The app is closed; the tap is waiting when it starts again.
+    phone.tap(episodes()[0].id);
+    await open("/");
+    await waitFor(() => expect(reminders()[0].tappedAt).not.toBeNull());
+    expect(screen).toHavePathname("/");
+    expect(phone.last).toBeNull();
+  });
+
   test("a tap carrying an unknown attempt just opens Now", async () => {
     await open();
     await press("Get started as guest");

@@ -364,8 +364,9 @@ export function chooseCue(ctx: Ctx, input: CueInput): Result<Plan, CueError> {
     let episode = found.value;
     if (episode.state === "STARTED") return fail("not_allowed");
     if (episode.state === "ACTIVE") episode = move(w, episode, { type: "CHANGE_PLAN" });
-    // A reminder is kept only once the phone has scheduled it (keepReminder).
-    if (!input.reminder) w.tx.delete(reminder).where(eq(reminder.episodeId, episode.id)).run();
+    // The old reminder goes with the old cue. A new one is kept only once the
+    // phone has scheduled it (keepReminder); the sync then cancels the old one.
+    w.tx.delete(reminder).where(eq(reminder.episodeId, episode.id)).run();
     return ok(writePlan(w, episode, { ...text.value, ...cue.value }).plan);
   });
 }
