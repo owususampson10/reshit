@@ -17,7 +17,7 @@ jest.mock("expo-router", () => {
   const Stack = () => <Text>screens</Text>;
   Stack.Protected = () => null;
   Stack.Screen = () => null;
-  return { Stack };
+  return { Stack, usePathname: () => "/", router: { navigate: jest.fn() } };
 });
 jest.mock("../src/domain/guest", () => ({ findGuest: () => null }));
 

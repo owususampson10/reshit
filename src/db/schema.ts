@@ -147,3 +147,21 @@ export const draft = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.ownerId, t.key] })],
 );
+
+/**
+ * A reminder scheduled on this phone for one waiting attempt. Local only:
+ * the phone's notification id means nothing on another device, so this is
+ * never queued for sync.
+ */
+export const reminder = sqliteTable("reminder", {
+  episodeId: text("episode_id")
+    .primaryKey()
+    .references(() => rescueEpisode.id),
+  ownerId: text("owner_id").notNull(),
+  /** The phone's id for the scheduled notification. */
+  notificationId: text("notification_id").notNull(),
+  /** When it goes off, as an ISO time. */
+  fireAt: text("fire_at").notNull(),
+  /** Set when the user opened the app from it: the start came from a reminder. */
+  tappedAt: text("tapped_at"),
+});

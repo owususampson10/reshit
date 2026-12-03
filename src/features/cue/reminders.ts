@@ -1,0 +1,66 @@
+import { router, usePathname } from "expo-router";
+import { useCallback, useEffect } from "react";
+import { AppState } from "react-native";
+
+import {
+  cancelReminders,
+  scheduledReminders,
+  useReminderTap,
+} from "@/device/notifications";
+import { reminderTapped, remindersToCancel, type Ctx } from "@/domain/usecases";
+
+/** Cancels every reminder whose attempt is no longer waiting. */
+export async function syncReminders(ctx: Ctx) {
+  const drop = remindersToCancel(ctx, await scheduledReminders());
+  if (drop.length) await cancelReminders(drop);
+}
+
+function logged(task: Promise<unknown>) {
+  task.catch((cause) => {
+    if (__DEV__) console.error("Reminders didn't update", cause);
+  });
+}
+
+/**
+ * Keeps the phone's reminders in step with the database, and handles taps.
+ * Every close, switch or start moves to another screen, so checking on each
+ * screen change (and on coming back to the app) covers them all in one place.
+ */
+export function useReminders(ctx: Ctx | null) {
+  const pathname = usePathname();
+  const ownerId = ctx?.ownerId ?? null;
+
+  useEffect(() => {
+    if (!ctx) return;
+    logged(syncReminders(ctx));
+    // ctx is rebuilt each render; the owner and screen are what matter.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ownerId, pathname]);
+
+  useEffect(() => {
+    if (!ctx) return;
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") logged(syncReminders(ctx));
+    });
+    return () => sub.remove();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ownerId]);
+
+  const onTap = useCallback(
+    (episodeId: string | null) => {
+      // The id came from outside the app: only an open attempt of this owner
+      // counts. Either way the user lands on Now, where that duty is.
+      if (ctx && episodeId) {
+        try {
+          reminderTapped(ctx, { episodeId });
+        } catch (cause) {
+          if (__DEV__) console.error("Reminder tap not saved", cause);
+        }
+      }
+      router.navigate("/");
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [ownerId],
+  );
+  useReminderTap(ownerId !== null, onTap);
+}

@@ -147,12 +147,14 @@ Details, rules and risks: `tasks/plan.md`
   - iPhone: the picker opens under the row with Remove and Done. Android: the Material dialog, and a × removes a picked value
   - Files: `cue.tsx`, `src/features/cue/CueTimeRow.tsx`, `src/domain/cue.ts`, `chooseCue` in `usecases.ts`, cue drafts, "cue" art
 
-- [ ] **Task 20: Reminders** (M). Depends: 19.
-  - [ ] Off by default; permission asked only when switched on; if denied, cue still saves
-  - [ ] Generic text ("You have something planned"); quiet hours respected; cancelled on close/switch/delete
-  - [ ] Tap opens that duty, or Now if it's gone; Android channel created; no exact-alarm permission
-  - [ ] Records whether a start came from a reminder, a cue, or neither
+- [x] **Task 20: Reminders** (M). Depends: 19.
+  - [x] Off by default; permission asked only when switched on; if denied, cue still saves
+  - [x] Generic text ("You have something planned"); quiet hours respected; cancelled on close/switch/delete
+  - [x] Tap opens that duty, or Now if it's gone; Android channel created; no exact-alarm permission
+  - [x] Records whether a start came from a reminder, a cue, or neither
   - Files: `src/device/notifications.ts`, `src/features/cue/*` + tests
+  - Choices made (Claude): a reminder needs a time; a time in quiet hours is refused, not moved; Start now cancels the reminder (the cue stays); the switch starts off though the picture shows it on (rule wins); hiding it at Light/Independent waits for Task 23; Delete (Task 25) must also cancel every reminder
+  - Phone-only checks (Checkpoint 4): a reminder going off, tapping it, Android channel. In Expo Go it shows as coming from Expo Go
 
 - [ ] **Task 21: Resume and missed cues: RS09** (M). Depends: 18, 20.
   - [ ] Interrupted → "Continue where you left off."; after 7 days away → one next action, no backlog

@@ -5,6 +5,7 @@ import {
   findOpenEpisode,
   findOutcome,
   findPlan,
+  findProfile,
   insertDuty,
   insertEpisode,
   insertOutcome,
@@ -27,7 +28,11 @@ import {
   type Barrier,
   type SuggestionId,
 } from "./barriers";
+import { and, eq } from "drizzle-orm";
+
+import { reminder } from "../db/schema";
 import { CUE_MAX, cueAtFor, tidySituation } from "./cue";
+import { reminderTime, type QuietHours } from "./reminder";
 import {
   transition,
   type EpisodeEvent,
@@ -132,12 +137,7 @@ export function captureDuty(
 function archive(w: WriteContext, duty: Duty) {
   const episode = findOpenEpisode(w.tx, duty);
   if (episode) {
-    close(w, episode, {
-      type: "deferred",
-      note: null,
-      nextAction: null,
-      promptSource: "none",
-    });
+    close(w, episode, { type: "deferred", note: null, nextAction: null });
   }
   updateDuty(w, duty, {
     status: "archived",
@@ -322,8 +322,17 @@ type CueInput = PlanInput & {
   date: string | null;
   /** Local "HH:mm", or null. */
   time: string | null;
+  /** The user switched a reminder on. It needs a time, outside quiet hours. */
+  reminder?: boolean;
 };
-type CueError = PlanError | "cue_empty" | "cue_too_long" | "cue_in_past" | "cue_invalid";
+type CueError =
+  | PlanError
+  | "cue_empty"
+  | "cue_too_long"
+  | "cue_in_past"
+  | "cue_invalid"
+  | "reminder_needs_time"
+  | "reminder_quiet_hours";
 
 function checkCue(input: CueInput, now: Date): Result<CueFields, CueError> {
   const situation = tidySituation(input.cueText);
@@ -346,11 +355,17 @@ export function chooseCue(ctx: Ctx, input: CueInput): Result<Plan, CueError> {
   return inTransaction(ctx, (w) => {
     const cue = checkCue(input, w.now);
     if (!cue.ok) return cue;
+    if (input.reminder) {
+      const at = reminderTime(cue.value.cueAt, w.now, quietHoursOf(w.tx));
+      if (!at.ok) return fail(at.error === "in_past" ? "cue_in_past" : `reminder_${at.error}`);
+    }
     const found = openEpisode(w, input.episodeId);
     if (!found.ok) return found;
     let episode = found.value;
     if (episode.state === "STARTED") return fail("not_allowed");
     if (episode.state === "ACTIVE") episode = move(w, episode, { type: "CHANGE_PLAN" });
+    // A reminder is kept only once the phone has scheduled it (keepReminder).
+    if (!input.reminder) w.tx.delete(reminder).where(eq(reminder.episodeId, episode.id)).run();
     return ok(writePlan(w, episode, { ...text.value, ...cue.value }).plan);
   });
 }
@@ -414,7 +429,7 @@ export const confirmStart = (ctx: Ctx, input: { episodeId: string }) =>
 
 type OutcomeFields = Pick<
   Outcome,
-  "type" | "note" | "nextAction" | "promptSource"
+  "type" | "note" | "nextAction"
 >;
 
 function close(
@@ -423,9 +438,11 @@ function close(
   fields: OutcomeFields,
   changes: { startedAt?: string } = {},
 ): Outcome {
+  const promptSource = promptSourceOf(w, episode);
   move(w, episode, { type: "CLOSE", outcome: fields.type }, changes);
   return insertOutcome(w, {
     ...fields,
+    promptSource,
     episodeId: episode.id,
     recordedAt: w.now.toISOString(),
   });
@@ -438,7 +455,6 @@ export function recordOutcome(
     type: OutcomeType;
     note?: string;
     nextAction?: string;
-    promptSource?: Outcome["promptSource"];
     /** The user agreed, in this same step, that they did start. */
     confirmStart?: boolean;
   },
@@ -460,7 +476,6 @@ export function recordOutcome(
     type: input.type,
     note: note.value,
     nextAction: nextAction.value,
-    promptSource: input.promptSource ?? "none",
   };
 
   return inTransaction(ctx, (w) => {
@@ -591,3 +606,102 @@ export function startDirect(
   });
 }
 
+
+// Reminders
+
+function quietHoursOf(tx: Tx | Database): QuietHours {
+  return findProfile(tx)?.quietHours ?? null;
+}
+
+/** When a saved cue's reminder should go off, checked again just before scheduling. */
+export function reminderAt(ctx: Ctx, cueAt: string | null) {
+  return reminderTime(cueAt, ctx.now(), quietHoursOf(ctx.db));
+}
+
+/**
+ * Where this attempt's start came from: a reminder the user tapped, a cue
+ * they set, or neither. Worked out here so no screen can get it wrong.
+ */
+function promptSourceOf(w: WriteContext, episode: Episode): Outcome["promptSource"] {
+  const kept = w.tx.select().from(reminder).where(eq(reminder.episodeId, episode.id)).get();
+  if (kept?.tappedAt) return "reminder";
+  const plan = findPlan(w.tx, episode);
+  return plan?.cueText || plan?.cueAt ? "cue" : "none";
+}
+
+/** Whether a reminder is kept for this attempt, so the switch shows on. */
+export function hasReminder(ctx: Ctx, input: { episodeId: string }): boolean {
+  const kept = ctx.db
+    .select()
+    .from(reminder)
+    .where(and(eq(reminder.episodeId, input.episodeId), eq(reminder.ownerId, ctx.ownerId)))
+    .get();
+  return kept !== undefined;
+}
+
+/** Remembers the reminder the phone scheduled for a waiting attempt. One per attempt. */
+export function keepReminder(
+  ctx: Ctx,
+  input: { episodeId: string; notificationId: string; fireAt: Date },
+): Result<true, "not_found" | "already_closed" | "not_allowed"> {
+  return inTransaction(ctx, (w) => {
+    const found = openEpisode(w, input.episodeId);
+    if (!found.ok) return found;
+    if (found.value.state !== "READY") return fail("not_allowed");
+    const row = {
+      episodeId: input.episodeId,
+      ownerId: w.ownerId,
+      notificationId: input.notificationId,
+      fireAt: input.fireAt.toISOString(),
+      tappedAt: null,
+    };
+    w.tx
+      .insert(reminder)
+      .values(row)
+      .onConflictDoUpdate({ target: reminder.episodeId, set: row })
+      .run();
+    return ok(true);
+  });
+}
+
+/** The user opened the app from this attempt's reminder. */
+export function reminderTapped(
+  ctx: Ctx,
+  input: { episodeId: string },
+): Result<true, "not_found" | "already_closed"> {
+  return inTransaction(ctx, (w) => {
+    const found = openEpisode(w, input.episodeId);
+    if (!found.ok) return found;
+    const mine = and(eq(reminder.episodeId, input.episodeId), eq(reminder.ownerId, w.ownerId));
+    const kept = w.tx.select().from(reminder).where(mine).get();
+    if (!kept) return fail("not_found");
+    if (!kept.tappedAt) {
+      w.tx.update(reminder).set({ tappedAt: w.now.toISOString() }).where(mine).run();
+    }
+    return ok(true);
+  });
+}
+
+/**
+ * Of the reminders the phone has scheduled, the ids it should cancel: any not
+ * kept for an attempt of this owner that is still waiting (READY). This one
+ * check covers closing, switching duty, starting and leftovers from a crash.
+ */
+export function remindersToCancel(
+  ctx: Ctx,
+  scheduled: readonly { id: string; episodeId: string | null }[],
+): string[] {
+  return scheduled
+    .filter(({ id, episodeId }) => {
+      if (!episodeId) return true;
+      const kept = ctx.db
+        .select()
+        .from(reminder)
+        .where(and(eq(reminder.episodeId, episodeId), eq(reminder.ownerId, ctx.ownerId)))
+        .get();
+      if (kept?.notificationId !== id) return true;
+      const episode = findEpisode(ctx.db, ctx.ownerId, episodeId);
+      return episode?.state !== "READY";
+    })
+    .map(({ id }) => id);
+}

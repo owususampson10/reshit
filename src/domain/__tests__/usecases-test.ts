@@ -482,7 +482,6 @@ describe("recordOutcome", () => {
         type: "blocked",
         note: " Need the file ",
         nextAction: " Ask Ama ",
-        promptSource: "cue",
       }),
     );
     expect(episodes()).toMatchObject([{ state: "CLOSED" }]);
@@ -492,7 +491,7 @@ describe("recordOutcome", () => {
         type: "blocked",
         note: "Need the file",
         nextAction: "Ask Ama",
-        promptSource: "cue",
+        promptSource: "none",
         recordedAt: at(1),
       },
     ]);

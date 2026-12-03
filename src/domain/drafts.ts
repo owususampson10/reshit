@@ -111,7 +111,8 @@ function loadFor(
     if (value?.episodeId !== episodeId) return null;
     const fields: Fields = {};
     for (const name of names) {
-      const text = value[name];
+      // A field added since the draft was saved starts empty.
+      const text = value[name] ?? "";
       if (typeof text !== "string") return null;
       fields[name] = text.slice(0, DRAFT_MAX);
     }
@@ -162,8 +163,9 @@ export const clearNeedDraft = (db: Database, ownerId: string) =>
   clearFor(db, ownerId, "need");
 
 /** The Cue screen, half done. Empty date or time means none picked. */
-export type CueDraft = { cueText: string; date: string; time: string };
-const CUE_FIELDS = ["cueText", "date", "time"] as const;
+/** reminder is "on" or "". */
+export type CueDraft = { cueText: string; date: string; time: string; reminder: string };
+const CUE_FIELDS = ["cueText", "date", "time", "reminder"] as const;
 
 export const saveCueDraft = (
   db: Database,

@@ -6,7 +6,9 @@ import * as SplashScreen from "expo-splash-screen";
 import { useCallback, useEffect, useState } from "react";
 
 import { DbProvider } from "@/db/provider";
+import { useReminders } from "@/features/cue/reminders";
 import { ProfileProvider, useProfile } from "@/features/profile/ProfileProvider";
+import { useCtx } from "@/features/profile/useCtx";
 import { fonts } from "@/ui/fonts";
 import { Splash } from "@/ui/Splash";
 import { SPLASH_MS } from "@/ui/splash-time";
@@ -19,6 +21,7 @@ SplashScreen.preventAutoHideAsync();
 function Screens() {
   const { colors } = useTheme();
   const started = useProfile().ownerId !== null;
+  useReminders(useCtx());
   return (
     <Stack
       screenOptions={{

@@ -11,9 +11,17 @@ import {
   saveCueDraft,
   type CueDraft,
 } from "@/domain/drafts";
-import { chooseCue, planFor } from "@/domain/usecases";
+import {
+  askForReminders,
+  cancelReminders,
+  openPhoneSettings,
+  remindersSupported,
+  scheduleReminder,
+} from "@/device/notifications";
+import { chooseCue, hasReminder, keepReminder, planFor, reminderAt } from "@/domain/usecases";
 import { useCurrentDuty } from "@/features/duty/useCurrentDuty";
 import { CueTimeRow } from "@/features/cue/CueTimeRow";
+import { ReminderRow } from "@/features/cue/ReminderRow";
 import { useCtx } from "@/features/profile/useCtx";
 import { useCloseFlow } from "@/features/rescue/useCloseFlow";
 import { useOpenEpisode } from "@/features/rescue/useOpenEpisode";
@@ -52,8 +60,8 @@ function nextHalfHour(): Date {
 }
 
 // RS06. The "if" half is typed in the bubble; the "then" half is the step from
-// First action. The Reminder row in the picture comes with Task 20: a switch
-// that did nothing would break "buttons say exactly what happens".
+// First action. The Reminder switch starts off (the picture shows it on; the
+// rule wins) and asks the phone for permission only when switched on.
 export default function Cue() {
   const ctx = useCtx();
   const duty = useCurrentDuty();
@@ -72,7 +80,7 @@ export default function Cue() {
   });
   // This cue's half-done answers, else the one saved before, else nothing.
   const [cue, setCue] = useState<CueDraft>(() => {
-    const empty = { cueText: "", date: "", time: "" };
+    const empty = { cueText: "", date: "", time: "", reminder: "" };
     if (!ctx || !episode) return empty;
     const kept = loadCueDraft(ctx.db, ctx.ownerId, episode.id);
     if (kept) return kept;
@@ -82,10 +90,12 @@ export default function Cue() {
       cueText: plan?.cueText ?? "",
       date: at ? localDay(at.day) : "",
       time: at?.time ? localTime(at.day) : "",
+      reminder: hasReminder(ctx, { episodeId: episode.id }) ? "on" : "",
     };
   });
   const [open, setOpen] = useState<Open>(null);
-  const [error, setError] = useState<CueError | "notSaved" | null>(null);
+  const [error, setError] = useState<CueError | "notSaved" | "reminderNotSet" | null>(null);
+  const [reminderNotice, setReminderNotice] = useState<"denied" | "web" | null>(null);
   const [suggestedTime] = useState(nextHalfHour);
   const saving = useRef(false);
 
@@ -105,6 +115,39 @@ export default function Cue() {
     }
   }
 
+  async function switchReminder(on: boolean) {
+    setReminderNotice(null);
+    if (!on) return edit({ reminder: "" });
+    if (!remindersSupported) return setReminderNotice("web");
+    try {
+      const permission = await askForReminders();
+      if (!permission.granted) {
+        haptic("error");
+        setReminderNotice("denied");
+        AccessibilityInfo.announceForAccessibility(t.reminderDenied);
+        return;
+      }
+      haptic("select");
+      edit({ reminder: "on" });
+    } catch (cause) {
+      if (__DEV__) console.error("Couldn't ask for reminders", cause);
+      setReminderNotice("denied");
+    }
+  }
+
+  /** Schedules the saved cue's reminder, then remembers it. Throws if either fails. */
+  async function setReminder(episodeId: string, cueAt: string | null) {
+    if (!ctx) throw new Error("no ctx");
+    const at = reminderAt(ctx, cueAt);
+    if (!at.ok) throw new Error(at.error);
+    const id = await scheduleReminder(episodeId, at.value);
+    const kept = keepReminder(ctx, { episodeId, notificationId: id, fireAt: at.value });
+    if (!kept.ok) {
+      await cancelReminders([id]);
+      throw new Error(kept.error);
+    }
+  }
+
   function cancel() {
     if (ctx) {
       clearCueDraft(ctx.db, ctx.ownerId);
@@ -113,7 +156,7 @@ export default function Cue() {
     goHome();
   }
 
-  function save() {
+  async function save() {
     if (!ctx || !episode || !step || saving.current) return;
     saving.current = true;
     try {
@@ -123,6 +166,7 @@ export default function Cue() {
         cueText: cue.cueText,
         date: cue.date || null,
         time: cue.time || null,
+        reminder: cue.reminder === "on",
       });
       if (!result.ok) {
         saving.current = false;
@@ -134,6 +178,20 @@ export default function Cue() {
           return;
         }
         throw new Error(result.error);
+      }
+      if (cue.reminder === "on") {
+        try {
+          await setReminder(episode.id, result.value.cueAt);
+        } catch (cause) {
+          // The cue is saved; only the reminder is missing. Staying here
+          // lets the user try again or switch it off.
+          saving.current = false;
+          if (__DEV__) console.error("Reminder not set", cause);
+          haptic("error");
+          setError("reminderNotSet");
+          AccessibilityInfo.announceForAccessibility(t.reminderNotSet);
+          return;
+        }
       }
       clearCueDraft(ctx.db, ctx.ownerId);
       clearPlanDraft(ctx.db, ctx.ownerId);
@@ -150,7 +208,14 @@ export default function Cue() {
     }
   }
 
-  const message = error === "notSaved" ? strings.common.notSaved : error ? t.errors[error] : null;
+  const message =
+    error === "notSaved"
+      ? strings.common.notSaved
+      : error === "reminderNotSet"
+        ? t.reminderNotSet
+        : error
+          ? t.errors[error]
+          : null;
 
   return (
     <Screen
@@ -249,6 +314,23 @@ export default function Cue() {
           open={open === "time"}
           onOpenChange={(on) => setOpen(on ? "time" : null)}
           onChange={(at) => edit({ time: at ? localTime(at) : "" })}
+        />
+        <ReminderRow
+          label={t.reminder}
+          on={cue.reminder === "on"}
+          onChange={switchReminder}
+          notice={
+            reminderNotice === "denied"
+              ? t.reminderDenied
+              : reminderNotice === "web"
+                ? t.reminderWeb
+                : null
+          }
+          action={
+            reminderNotice === "denied"
+              ? { label: t.openSettings, onPress: () => void openPhoneSettings() }
+              : null
+          }
         />
       </View>
     </Screen>

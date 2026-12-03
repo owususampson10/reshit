@@ -68,7 +68,7 @@ This plan turns the brief's **P0 (must-have)** features into small steps that ca
 | What a blocked user needs is saved in the outcome's `note` | Chosen by Claude, not confirmed. The brief has no column for it; `next_action` stays free for Task 18 |
 | Rest and Blocked screens have no picture; they follow `05_First_Action.png`'s layout with existing pictures | Chosen by Claude, not confirmed. The design set has no screen for these paths |
 | Resting or saving as blocked goes back to Now, with no way Back into the closed attempt | So a closed attempt can't be reopened by mistake |
-| Cue hides the *Reminder* row until Task 20 | A switch that does nothing breaks "buttons say exactly what happens". Differs from `06_Cue.png`; *Choose a cue* is now on First action as in its picture |
+| Reminders: a time is needed; a time in quiet hours is refused, not moved; *Start now* cancels the reminder (the cue stays); reminders live in a local-only `reminder` table, never synced | Chosen by Claude in Task 20. The switch starts off though `06_Cue.png` shows it on (rule wins). Hiding it at Light/Independent waits for Task 23 |
 | First action shows the barrier's hint under the first field | The rule asks for a hint; the picture has none. Placed where it moves the layout least |
 | Typing on First action and Blocked is kept as a draft tied to that attempt | Drafts never go to the outbox; a draft from an older attempt is ignored |
 | *Make it smaller* shows a prompt and puts the cursor in the first field; it never clears the words | Chosen by Claude, not confirmed |
@@ -201,24 +201,24 @@ Tooling → database proof → schema + repositories ┐
 - [x] Only *I've started* confirms; then *Finish for now* replaces it; *Change plan* returns to READY before a start
 - [x] Timer optional, records nothing; force-quit reopens in the same state
 
-**18. Outcome: RS08** (M). Depends: 17.
-- [ ] 5 equal choices; Finished without a start offers to confirm it in the same step
-- [ ] Double tap saves once; optional note and next action; Now shows the last action
-- [ ] *Start now* on Now skips the barrier (RS-F11)
+**18. Outcome: RS08** ✅ Done (M). Depends: 17.
+- [x] 5 equal choices; Finished without a start offers to confirm it in the same step
+- [x] Double tap saves once; optional note and next action; Now shows the last action
+- [x] *Start now* on Now skips the barrier (RS-F11)
 
-> **Checkpoint 3 (biggest one):** in **airplane mode** on your iPhone: capture → skip → start → finish → reopen shows one outcome. Setup takes under 60 seconds. Force-quit at every step.
+> ✅ **Checkpoint 3 (passed 2026-12-03):** in **airplane mode** on your iPhone: capture → skip → start → finish → reopen shows one outcome. Setup takes under 60 seconds. Force-quit at every step.
 
 ## Phase 4: Cues and coming back
 
-**19. Cue without reminder: RS06** (M). Depends: 16.
+**19. Cue without reminder: RS06** ✅ Done (M). Depends: 16.
 - [x] If/then text, optional date/time; works offline and with no permission; past times refused for reminders
 - Files: `cue.tsx`, `src/ui/SelectField.tsx`, `src/features/cue/*`
 
-**20. Reminders** (M). Depends: 19.
-- [ ] Off by default; permission asked only when switched on; if denied, cue still saves
-- [ ] Generic text ("You have something planned"); quiet hours respected; cancelled on close/switch/delete
-- [ ] Tap opens that duty, or Now if it's gone; Android channel created; no exact-alarm permission
-- [ ] Records whether a start came from a reminder, a cue, or neither
+**20. Reminders** ✅ Done (M). Depends: 19.
+- [x] Off by default; permission asked only when switched on; if denied, cue still saves
+- [x] Generic text ("You have something planned"); quiet hours respected; cancelled on close/switch/delete
+- [x] Tap opens that duty, or Now if it's gone; Android channel created; no exact-alarm permission
+- [x] Records whether a start came from a reminder, a cue, or neither
 - Files: `src/device/notifications.ts`, `src/features/cue/*` + tests
 
 **21. Resume and missed cues: RS09** (M). Depends: 18, 20.

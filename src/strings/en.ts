@@ -151,6 +151,11 @@ export const strings = {
     noTime: "Add a time",
     clear: (what: string) => `Remove ${what.toLowerCase()}`,
     done: "Done",
+    reminder: "Reminder",
+    reminderDenied: "Reshit isn't allowed to send reminders. Your cue still works without one.",
+    reminderWeb: "Reminders only work on a phone. Your cue still works without one.",
+    openSettings: "Open settings",
+    reminderNotSet: "Your cue is saved, but the reminder couldn't be set. Try again, or switch it off.",
     save: "Use this cue",
     saved: "Cue saved. Start whenever it comes round.",
     errors: {
@@ -158,6 +163,8 @@ export const strings = {
       cue_too_long: "Shorten this to 240 characters.",
       cue_in_past: "That time has already gone. Pick a later one.",
       cue_invalid: "That date or time doesn't exist. Pick another.",
+      reminder_needs_time: "A reminder needs a time. Pick one, or switch the reminder off.",
+      reminder_quiet_hours: "That's in your quiet hours. Pick another time, or switch the reminder off.",
     },
   },
   outcome: {

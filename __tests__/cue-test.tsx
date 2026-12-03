@@ -5,7 +5,7 @@ import * as Haptics from "expo-haptics";
 import { AccessibilityInfo, Dimensions, Platform, TextInput } from "react-native";
 
 import { openDb } from "../src/db/client";
-import { actionPlan, draft, rescueEpisode } from "../src/db/schema";
+import { actionPlan, draft, outcome, reminder, rescueEpisode } from "../src/db/schema";
 import { createTestDb } from "../src/db/testing/test-db";
 import { strings } from "../src/strings/en";
 
@@ -41,8 +41,15 @@ const t = strings.cue;
 const f = strings.firstAction;
 const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
 
+// The fake phone in __mocks__/expo-notifications.ts (the same copy the app gets).
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const Notifications = require("expo-notifications");
+const { phone } = Notifications;
+
 let created: Awaited<ReturnType<typeof createTestDb>>;
 beforeEach(async () => {
+  phone.reset();
+  jest.clearAllMocks();
   jest.spyOn(console, "error").mockImplementation(() => {});
   created = await createTestDb();
   jest.mocked(openDb).mockResolvedValue(created.db as never);
@@ -54,6 +61,10 @@ const press = (name: string) =>
 const tile = (name: string) => screen.getByRole("radio", { name });
 const field = (label: string) => screen.getByLabelText(label);
 const episodes = () => created.db.select().from(rescueEpisode).all();
+const reminders = () => created.db.select().from(reminder).all();
+const outcomes = () => created.db.select().from(outcome).all();
+const reminderSwitch = () => screen.getByRole("switch", { name: t.reminder });
+const flip = (on: boolean) => fireEvent(reminderSwitch(), "valueChange", on);
 const plans = () => created.db.select().from(actionPlan).all();
 const drafts = () => created.db.select().from(draft).all();
 const row = (label: string) =>
@@ -135,9 +146,114 @@ test("the cue screen reads as an if/then plan with the step as the 'then'", asyn
   expect(field(t.situation).props.placeholder).toBe("After breakfast");
   expect(row(t.date)).toHaveAccessibleName(`${t.date} ${t.optional}, ${t.noDate}`);
   expect(row(t.time)).toHaveAccessibleName(`${t.time} ${t.optional}, ${t.noTime}`);
-  // Reminders come with Task 20, and start off.
-  expect(screen.queryByText("Reminder")).toBeNull();
-  expect(screen.queryByRole("switch")).toBeNull();
+  // The picture shows it on; the rule says reminders start off.
+  expect(reminderSwitch().props.value).toBe(false);
+  // Nothing is asked until the user switches it on.
+  expect(Notifications.requestPermissionsAsync).not.toHaveBeenCalled();
+});
+
+describe("Reminder", () => {
+  async function withTime() {
+    await toCue();
+    await fireEvent.changeText(field(t.situation), "After breakfast");
+    const at = tomorrow();
+    await pick(t.date, "cue-date-picker", at);
+    await pick(t.time, "cue-time-picker", at);
+    return at;
+  }
+
+  test("switching it on asks the phone once, then a save schedules one plain reminder", async () => {
+    const at = await withTime();
+    await flip(true);
+    await waitFor(() => expect(reminderSwitch().props.value).toBe(true));
+    expect(Notifications.requestPermissionsAsync).toHaveBeenCalledTimes(1);
+
+    await press(t.save);
+    await waitFor(() => expect(screen).toHavePathname("/"));
+    expect(phone.scheduled).toHaveLength(1);
+    const [scheduled] = phone.scheduled;
+    // Nothing about the task on a locked phone; only the attempt's id inside.
+    expect(scheduled.content).toEqual({
+      title: "Reshit",
+      body: "You have something planned.",
+      data: { episodeId: episodes()[0].id },
+    });
+    expect(scheduled.trigger).toMatchObject({ type: "date", date: at });
+    expect(reminders()).toMatchObject([{ notificationId: scheduled.identifier, tappedAt: null }]);
+  });
+
+  test("if the phone says no, the switch stays off, says why, and the cue still saves", async () => {
+    phone.answer = "denied";
+    await withTime();
+    await flip(true);
+    await screen.findByText(t.reminderDenied);
+    expect(reminderSwitch().props.value).toBe(false);
+    expect(screen.getByRole("button", { name: t.openSettings })).toBeOnTheScreen();
+
+    await press(t.save);
+    await waitFor(() => expect(screen).toHavePathname("/"));
+    expect(plans()).toMatchObject([{ cueText: "After breakfast" }]);
+    expect(phone.scheduled).toEqual([]);
+  });
+
+  test("a reminder needs a time", async () => {
+    await toCue();
+    await fireEvent.changeText(field(t.situation), "After breakfast");
+    await flip(true);
+    await waitFor(() => expect(reminderSwitch().props.value).toBe(true));
+    await press(t.save);
+    expect(await screen.findByText(t.errors.reminder_needs_time)).toBeOnTheScreen();
+    expect(plans()).toEqual([]);
+    expect(phone.scheduled).toEqual([]);
+  });
+
+  test("if the phone can't schedule it, the cue is kept and trying again works", async () => {
+    await withTime();
+    await flip(true);
+    await waitFor(() => expect(reminderSwitch().props.value).toBe(true));
+    phone.failNextSchedule = true;
+    await press(t.save);
+    expect(await screen.findByText(t.reminderNotSet)).toBeOnTheScreen();
+    expect(screen).toHavePathname("/cue");
+    expect(plans()).toHaveLength(1);
+
+    await press(t.save);
+    await waitFor(() => expect(screen).toHavePathname("/"));
+    expect(phone.scheduled).toHaveLength(1);
+    expect(reminders()).toHaveLength(1);
+  });
+
+  test("starting the attempt cancels its reminder; the start is counted as from the reminder only if tapped", async () => {
+    await withTime();
+    await flip(true);
+    await waitFor(() => expect(reminderSwitch().props.value).toBe(true));
+    await press(t.save);
+    await waitFor(() => expect(phone.scheduled).toHaveLength(1));
+
+    // The user taps the reminder; the app opens on Now.
+    await act(async () => phone.tap(episodes()[0].id));
+    await waitFor(() => expect(reminders()[0].tappedAt).not.toBeNull());
+    expect(screen).toHavePathname("/");
+
+    await press("Start now");
+    expect(screen).toHavePathname("/action");
+    await waitFor(() => expect(phone.scheduled).toEqual([]));
+
+    await press("I've started");
+    await press("Finish for now");
+    await fireEvent.press(tile("Finished"));
+    await press("Save outcome");
+    await waitFor(() => expect(screen).toHavePathname("/"));
+    expect(outcomes()).toMatchObject([{ promptSource: "reminder" }]);
+  });
+
+  test("a tap carrying an unknown attempt just opens Now", async () => {
+    await open();
+    await press("Get started as guest");
+    await act(async () => phone.tap("made-up"));
+    await waitFor(() => expect(screen).toHavePathname("/"));
+    expect(reminders()).toEqual([]);
+  });
 });
 
 test("an empty cue isn't saved, and says why", async () => {
