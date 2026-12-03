@@ -17,6 +17,7 @@ import { strings } from "@/strings/en";
 import { Art } from "@/ui/Art";
 import { Banner } from "@/ui/Banner";
 import { Button } from "@/ui/Button";
+import { haptic } from "@/ui/feedback";
 import { Screen } from "@/ui/Screen";
 import { SelectField } from "@/ui/SelectField";
 import { HIDE_ART_FROM } from "@/ui/TabScreen";
@@ -81,10 +82,12 @@ export default function Responsibility() {
       );
       if (result.ok) {
         clearDutyDraft(db, ownerId);
+        haptic("tap");
         goBack();
       } else setError(t.errors[result.error]);
     } catch (cause) {
       if (__DEV__) console.error("Duty didn't save", cause);
+      haptic("error");
       setError(strings.common.notSaved);
     }
   }

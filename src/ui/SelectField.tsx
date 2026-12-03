@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
+import { haptic } from "./feedback";
 import { Icon, type IconName } from "./Icon";
 import { Text } from "./Text";
 
@@ -41,7 +42,7 @@ export function SelectField({
         accessibilityLabel={`${label}, ${value ?? placeholder}`}
         aria-expanded={open}
         onPress={() => setOpen(!open)}
-        className="min-h-field flex-row items-center gap-4 rounded-md border border-border-control bg-bg-surface px-5 py-3"
+        className="min-h-field flex-row items-center gap-4 rounded-md border border-border-control bg-bg-surface px-5 py-3 active:bg-primary-tint"
       >
         <Icon name={icon} size={30} />
         <Text
@@ -64,6 +65,7 @@ export function SelectField({
                 accessibilityLabel={option}
                 aria-checked={chosen}
                 onPress={() => {
+                  haptic("select");
                   onChange(chosen ? null : option);
                   setOpen(false);
                 }}

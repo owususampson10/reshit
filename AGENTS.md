@@ -71,6 +71,15 @@ After each task is built, and before it is ticked off, invoke every agent skill 
 - End every task report with a `Skills:` line: which agent and Expo skills ran, what they found, what was fixed.
 - Claude tests in the browser itself (see `tasks/plan.md`, rule 5). Never ask the user for screenshots; they cost the user tokens. Ask for a one-word reply only when a phone is the only way to know.
 
+## Look and feel native on iOS and Android (user's rule)
+
+Every screen must feel at home on both phones, while still looking like its picture.
+
+1. Use each platform's own behaviour: the native stack and gestures, system switches and keyboards, a light haptic on key taps on iOS, the same gentle press-in on both (Expo's advice for a custom-designed app, user's choice 2026-12-03), and a plain ← arrow on Android in place of "‹ Back".
+2. The pictures are iPhone screens. iOS follows them exactly; Android swaps in only its own conventions (such as the back arrow), never a different layout.
+3. Prefer a native control when it can still match the picture. If a custom one is kept, say why.
+4. Run `expo:expo-native-ui` on every screen task, and say what only an Android phone can prove.
+
 ## Screens must match the designs (user's rule)
 
 `Reshit_Individual_Screens/*.png` is the truth for how every screen looks: layout, positions, colours, pictures, text sizes, icons. Don't invent layouts or swap pictures.

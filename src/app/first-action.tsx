@@ -23,6 +23,7 @@ import { useOpenEpisode } from "@/features/rescue/useOpenEpisode";
 import { strings } from "@/strings/en";
 import { Art } from "@/ui/Art";
 import { Button } from "@/ui/Button";
+import { haptic } from "@/ui/feedback";
 import { Screen } from "@/ui/Screen";
 import { HIDE_ART_FROM } from "@/ui/TabScreen";
 import { Text } from "@/ui/Text";
@@ -104,12 +105,14 @@ export default function FirstAction() {
       // The step is saved, so its words aren't a draft any more. A "what you
       // need" note stays: starting anyway doesn't mean it's no longer missing.
       clearPlanDraft(ctx.db, ctx.ownerId);
+      haptic("tap");
       // Back from Action mode goes to Now, not through the planning screens.
       router.dismissTo("/");
       router.push("/action");
     } catch (cause) {
       saving.current = false;
       if (__DEV__) console.error("Start didn't save", cause);
+      haptic("error");
       setErrors({ form: strings.common.notSaved });
       AccessibilityInfo.announceForAccessibility(strings.common.notSaved);
     }

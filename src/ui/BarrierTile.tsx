@@ -1,9 +1,11 @@
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import type { Barrier } from "@/domain/barriers";
 
 import { BarrierIcon } from "./BarrierIcon";
+import { haptic } from "./feedback";
 import { Icon } from "./Icon";
+import { PressIn } from "./PressIn";
 import { useDesignScale } from "./scale";
 import { Text } from "./Text";
 
@@ -16,6 +18,8 @@ type Props = {
   onPress: () => void;
 };
 
+const FILL = { flex: 1 };
+
 /** One answer to "What is in the way?". Chosen shows a tick, not just colour. */
 export function BarrierTile({
   barrier,
@@ -26,11 +30,15 @@ export function BarrierTile({
 }: Props) {
   const scale = useDesignScale();
   return (
-    <Pressable
+    <PressIn
+      outerStyle={FILL}
       accessibilityRole="radio"
       accessibilityLabel={label}
       aria-checked={chosen}
-      onPress={onPress}
+      onPress={() => {
+        haptic("select");
+        onPress();
+      }}
       className={`min-h-tile flex-1 items-center justify-center gap-1 rounded-lg px-2 py-3 ${
         chosen
           ? "border-tile-chosen border-primary bg-primary-tint-strong"
@@ -50,6 +58,6 @@ export function BarrierTile({
       <Text variant="button-secondary" color="ink" className="text-center">
         {lines ?? label}
       </Text>
-    </Pressable>
+    </PressIn>
   );
 }

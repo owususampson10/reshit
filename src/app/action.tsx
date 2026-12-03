@@ -12,6 +12,7 @@ import { useOpenEpisode } from "@/features/rescue/useOpenEpisode";
 import { strings } from "@/strings/en";
 import { Art } from "@/ui/Art";
 import { Button } from "@/ui/Button";
+import { haptic } from "@/ui/feedback";
 import { Decorative } from "@/ui/Decorative";
 import { Wordmark } from "@/ui/Logo";
 import { Screen } from "@/ui/Screen";
@@ -52,6 +53,7 @@ export default function ActionMode() {
   function notSaved(cause: unknown) {
     saving.current = false;
     if (__DEV__) console.error("Action mode didn't save", cause);
+    haptic("error");
     setFailed(true);
     AccessibilityInfo.announceForAccessibility(strings.common.notSaved);
   }
@@ -65,6 +67,7 @@ export default function ActionMode() {
       saving.current = false;
       setFailed(false);
       setEpisode(result.value);
+      haptic("success");
       AccessibilityInfo.announceForAccessibility(t.startedNote);
     } catch (cause) {
       notSaved(cause);

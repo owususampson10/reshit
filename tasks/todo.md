@@ -119,6 +119,14 @@ Details, rules and risks: `tasks/plan.md`
   - Not built yet: *Finish for now* goes home and the attempt stays started, until Outcome (Task 18). Timer starts off and isn't kept when you leave
   - Files: `action.tsx`, `src/features/rescue/FocusTimer.tsx`, `timer.ts`, `startRoute.ts`, "focus" art
 
+- [x] **Task 17b: Native feel on both phones** (S). Depends: 17.
+  - [x] iOS: a light haptic on key taps (Start now, I've started, Save, choosing a barrier or a setting); none on Android or web
+  - [x] Both phones: a gentle press-in (scale 0.97, about 120 ms) on buttons, bar buttons, tiles, tabs and choices; none with reduce motion. Chosen over an Android ripple, 2026-12-03
+  - [x] Android: the top bar shows a plain ← arrow, still read out as "Back"; iOS keeps "‹ Back" as in the pictures
+  - Files: `src/ui/feedback.ts`, `src/ui/PressIn.tsx`, `Button.tsx`, `TopBar.tsx`, `BarrierTile.tsx`, `SegmentedControl.tsx`, `SelectField.tsx`, `arrow-back` icon
+  - Left as they are: tab switches and list rows don't sink (Expo's advice: tabs never animate, full-width rows highlight). Category rows keep their highlight
+  - Later, app-wide: iOS smooth corners (`borderCurve: "continuous"`) aren't used yet
+
 - [ ] **Task 18: Outcome: RS08** (M). Depends: 17.
   - [ ] 5 equal choices; Finished without a start offers to confirm it in the same step
   - [ ] Double tap saves once; optional note and next action; Now shows the last action

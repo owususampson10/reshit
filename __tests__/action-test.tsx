@@ -1,6 +1,7 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { router } from "expo-router";
 import { renderRouter } from "expo-router/testing-library";
+import * as Haptics from "expo-haptics";
 import { AccessibilityInfo, Dimensions } from "react-native";
 
 import { openDb } from "../src/db/client";
@@ -17,6 +18,13 @@ jest.mock("expo-font", () => ({ useFonts: () => [true, null] }));
 jest.mock("expo-splash-screen", () => ({
   preventAutoHideAsync: jest.fn(),
   hide: jest.fn(),
+}));
+jest.mock("expo-haptics", () => ({
+  selectionAsync: jest.fn(() => Promise.resolve()),
+  impactAsync: jest.fn(() => Promise.resolve()),
+  notificationAsync: jest.fn(() => Promise.resolve()),
+  ImpactFeedbackStyle: { Light: "light" },
+  NotificationFeedbackType: { Success: "success", Error: "error" },
 }));
 jest.mock("expo-crypto", () => {
   let n = 0;
@@ -131,6 +139,7 @@ test("I've started confirms once; then Finish for now replaces it and Change pla
   await toAction();
   const started = screen.getByRole("button", { name: t.started });
   announce.mockClear();
+  jest.mocked(Haptics.notificationAsync).mockClear();
   await fireEvent.press(started);
   await fireEvent.press(started);
 
@@ -142,6 +151,8 @@ test("I've started confirms once; then Finish for now replaces it and Change pla
   expect(button(t.changePlan)).toBeNull();
   expect(button(t.finish)).toBeOnTheScreen();
   expect(announce).toHaveBeenCalledWith(t.startedNote);
+  // One buzz on iPhone for the one start, alongside what the screen shows.
+  expect(jest.mocked(Haptics.notificationAsync).mock.calls).toEqual([["success"]]);
 });
 
 test("Change plan goes back to First action with the words, before a start", async () => {
