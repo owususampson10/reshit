@@ -54,6 +54,7 @@ export default function FirstAction() {
   });
   const [errors, setErrors] = useState<Errors>({});
   const actionRef = useRef<TextInputInstance>(null);
+  const signalRef = useRef<TextInputInstance>(null);
   const saving = useRef(false);
 
   if (!ctx || !duty || !episode) return <Redirect href="/" />;
@@ -93,6 +94,10 @@ export default function FirstAction() {
       action: action.ok ? undefined : t.errors[`action_${action.error}`],
       startSignal: signal.ok ? undefined : t.errors[`start_signal_${signal.error}`],
     });
+    // A quiet message under a box is easy to miss: buzz, and jump to the
+    // first one that needs words.
+    haptic("error");
+    (action.ok ? signalRef : actionRef).current?.focus();
     return false;
   }
 
@@ -190,6 +195,7 @@ export default function FirstAction() {
         <TextField
           label={t.startSignal}
           value={text.startSignal}
+          inputRef={signalRef}
           onChangeText={(value) => edit("startSignal", value)}
           error={errors.startSignal}
         />

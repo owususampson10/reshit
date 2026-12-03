@@ -2,7 +2,7 @@ import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { router } from "expo-router";
 import { renderRouter } from "expo-router/testing-library";
 import * as Haptics from "expo-haptics";
-import { AccessibilityInfo, Dimensions, Platform } from "react-native";
+import { AccessibilityInfo, Dimensions, Platform, TextInput } from "react-native";
 
 import { openDb } from "../src/db/client";
 import { actionPlan, draft, rescueEpisode } from "../src/db/schema";
@@ -106,6 +106,25 @@ test("First action checks the step before choosing a cue", async () => {
   expect(screen).toHavePathname("/first-action");
   expect(screen.getByText(f.errors.action_blank)).toBeOnTheScreen();
   expect(screen.getByText(f.errors.start_signal_blank)).toBeOnTheScreen();
+});
+
+test("with only the step filled in, Choose a cue says what's missing, buzzes and jumps there", async () => {
+  await toFirstAction();
+  await fireEvent.changeText(field(f.action), "Write the summary");
+  const focus = jest.spyOn(TextInput.prototype, "focus");
+  announce.mockClear();
+  await press(f.cue);
+  expect(screen).toHavePathname("/first-action");
+  expect(screen.getByText(f.errors.start_signal_blank)).toBeOnTheScreen();
+  expect(announce).toHaveBeenCalledWith(f.errors.start_signal_blank);
+  expect(Haptics.notificationAsync).toHaveBeenCalledWith("error");
+  expect(focus).toHaveBeenCalled();
+  focus.mockRestore();
+
+  // Once it's filled in, the same tap opens Cue.
+  await fireEvent.changeText(field(f.startSignal), "The file is open");
+  await press(f.cue);
+  expect(screen).toHavePathname("/cue");
 });
 
 test("the cue screen reads as an if/then plan with the step as the 'then'", async () => {
