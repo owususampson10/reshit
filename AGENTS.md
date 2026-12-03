@@ -54,7 +54,7 @@ After each task is built, and before it is ticked off, invoke every agent skill 
 | A bug or failing check | `agent-skills:debugging-and-error-recovery` |
 | Release work | `agent-skills:shipping-and-launch` |
 
-- Use the matching Expo skill too. They come from the official `expo@claude-plugins-official` plugin (enabled in `.claude/settings.json`). Start with `expo:expo-overview` when unsure. For Reshit:
+- Invoke the matching Expo skills too, on every task, exactly like the agent skills: call each one with the Skill tool for this task before ticking it off, and fix what it finds. Having read a skill in an earlier task doesn't count. They come from the official `expo@claude-plugins-official` plugin (enabled in `.claude/settings.json`). Start with `expo:expo-overview` when unsure. For Reshit:
 
 | Task touches | Expo skills |
 |---|---|
@@ -68,7 +68,7 @@ After each task is built, and before it is ticked off, invoke every agent skill 
 | Release: store builds, OTA updates, CI | `eas-app-stores`, `eas-update`, `eas-workflows` (paid EAS steps wait for the user's OK) |
 
   Not used here: `expo-app-clip`, `expo-brownfield`, `expo-dom`, `expo-web-to-native`, `expo-module`, `eas-hosting`.
-- End every task report with a `Skills:` line: which ran, what they found, what was fixed.
+- End every task report with a `Skills:` line: which agent and Expo skills ran, what they found, what was fixed.
 - Claude tests in the browser itself (see `tasks/plan.md`, rule 5). Never ask the user for screenshots; they cost the user tokens. Ask for a one-word reply only when a phone is the only way to know.
 
 ## Screens must match the designs (user's rule)
