@@ -107,7 +107,7 @@ Details, rules and risks: `tasks/plan.md`
   - [x] Two fields with autosave; barrier-matched hint; *Make it smaller* lets the user rewrite it
   - [x] *Start now* → ACTIVE, saved with its step in one go (69 ms in the browser)
   - [x] Saving takes under 300 ms on the iPhone (measured 23 ms in Expo Go, 2026-12-03)
-  - [x] From Task 15: what's typed in "What you need" (Blocked screen) survives a force-quit, like other drafts
+  - [x] From Task 15: what's typed in "What you need" (Blocked screen) survives a force-quit, like other drafts. It is kept after *Start now anyway* too, until the attempt ends (user OK, 2026-12-03)
   - [x] From Task 15: the Rest and Blocked screens get *Do a smaller part* / *Start now anyway*, leading here. Direct start stays possible
   - Not built yet: *Choose a cue* (Task 19). Now's *Start now* on a started attempt reopens First action until Task 17
   - Files: `first-action.tsx`, `src/features/rescue/*`, `startPlan` + `planFor` in `usecases.ts`, plan/need drafts in `drafts.ts`

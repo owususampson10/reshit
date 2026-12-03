@@ -8,7 +8,6 @@ import {
 } from "react-native";
 
 import {
-  clearNeedDraft,
   clearPlanDraft,
   loadPlanDraft,
   savePlanDraft,
@@ -101,9 +100,9 @@ export default function FirstAction() {
       const result = startPlan(ctx, { episodeId: episode.id, ...text });
       if (__DEV__) console.log(`Start now saved in ${Math.round(performance.now() - began)} ms`);
       if (!result.ok) throw new Error(result.error);
-      // Started, so neither this step's words nor a "what you need" are drafts.
+      // The step is saved, so its words aren't a draft any more. A "what you
+      // need" note stays: starting anyway doesn't mean it's no longer missing.
       clearPlanDraft(ctx.db, ctx.ownerId);
-      clearNeedDraft(ctx.db, ctx.ownerId);
       goHome();
     } catch (cause) {
       saving.current = false;

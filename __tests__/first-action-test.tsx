@@ -241,10 +241,13 @@ describe("from Need rest and Missing something", () => {
     expect(screen.getByText(t.hints.request_resource)).toBeOnTheScreen();
     await fill("Do the part I can", "One line written");
     await press(t.start);
-    expect(drafts()).toEqual([]);
     expect(episodes()).toMatchObject([
       { barrier: "missing_resource", state: "ACTIVE" },
     ]);
+    // The step's words are gone, but what's still missing is kept for later.
+    expect(drafts()).toHaveLength(1);
+    await act(async () => router.push("/blocked"));
+    expect(field(strings.blocked.need).props.value).toBe("The login");
   });
 
   test("an unknown link value doesn't turn the prompt on", async () => {
