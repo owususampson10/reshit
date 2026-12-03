@@ -242,6 +242,54 @@ describe("the timer", () => {
     expect(screen.getByText("05:00")).toBeOnTheScreen();
   });
 
+  test("leaving and coming back keeps the countdown going", async () => {
+    await toAction();
+    jest.useFakeTimers();
+    await fireEvent(timer(), "valueChange", true);
+    await act(async () => jest.advanceTimersByTime(30_000));
+    await act(async () => router.back());
+    expect(screen).toHavePathname("/");
+    await act(async () => jest.advanceTimersByTime(60_000));
+    await press("Start now");
+    expect(screen).toHavePathname("/action");
+    expect(timer().props.value).toBe(true);
+    expect(screen.getByText("03:30")).toBeOnTheScreen();
+  });
+
+  test("once time is up and seen, the next visit starts fresh", async () => {
+    await toAction();
+    jest.useFakeTimers();
+    await fireEvent(timer(), "valueChange", true);
+    await act(async () => jest.advanceTimersByTime(5 * 60_000));
+    expect(screen.getByText("00:00")).toBeOnTheScreen();
+    await act(async () => router.back());
+    await press("Start now");
+    expect(timer().props.value).toBe(false);
+    expect(screen.getByText("05:00")).toBeOnTheScreen();
+  });
+
+  test("a new step after Change plan starts fresh", async () => {
+    await toAction();
+    jest.useFakeTimers();
+    await fireEvent(timer(), "valueChange", true);
+    await act(async () => jest.advanceTimersByTime(30_000));
+    await press(t.changePlan);
+    await press(strings.firstAction.start);
+    expect(screen).toHavePathname("/action");
+    expect(timer().props.value).toBe(false);
+    expect(screen.getByText("05:00")).toBeOnTheScreen();
+  });
+
+  test("Finish for now clears it", async () => {
+    await toAction();
+    jest.useFakeTimers();
+    await fireEvent(timer(), "valueChange", true);
+    await press(t.started);
+    await press(t.finish);
+    await press("Start now");
+    expect(timer().props.value).toBe(false);
+  });
+
   test("its time is read out in words, not as a live region", async () => {
     await toAction();
     const time = screen.getByLabelText("5 minutes left");

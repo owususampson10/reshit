@@ -1,4 +1,5 @@
 import { clock, spokenTime, timeLeft, TIMER_MS } from "../timer";
+import { forgetTimer, keepTimer, keptEndsAt } from "../timerMemory";
 
 test("the timer is five minutes", () => {
   expect(TIMER_MS).toBe(5 * 60 * 1000);
@@ -31,4 +32,27 @@ test.each([
   [0, "Time's up"],
 ])("%d ms is read out as %s", (ms, spoken) => {
   expect(spokenTime(ms)).toBe(spoken);
+});
+
+describe("the timer is remembered for its start, while the app is open", () => {
+  afterEach(() => forgetTimer());
+
+  test("nothing is remembered at first", () => {
+    expect(keptEndsAt("e1")).toBeNull();
+  });
+
+  test("a running timer is kept for the same start only", () => {
+    keepTimer("e1", 9_000);
+    expect(keptEndsAt("e1")).toBe(9_000);
+    expect(keptEndsAt("e2")).toBeNull();
+  });
+
+  test("turning it off, or forgetting, clears it", () => {
+    keepTimer("e1", 9_000);
+    keepTimer("e1", null);
+    expect(keptEndsAt("e1")).toBeNull();
+    keepTimer("e1", 9_000);
+    forgetTimer();
+    expect(keptEndsAt("e1")).toBeNull();
+  });
 });

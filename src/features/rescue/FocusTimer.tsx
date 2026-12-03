@@ -8,16 +8,18 @@ import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
 
 import { clock, spokenTime, timeLeft, TIMER_MS } from "./timer";
+import { keepTimer, keptEndsAt } from "./timerMemory";
 
 const TICK_MS = 250;
 
 /**
- * Action mode's optional five minutes. It lives only on this screen: nothing
- * is saved, and running out doesn't count as a start.
+ * Action mode's optional five minutes. Nothing is saved, and running out
+ * doesn't count as a start. While the app is open it keeps counting if you
+ * leave the screen and come back; once time is up and seen, it's forgotten.
  */
-export function FocusTimer() {
+export function FocusTimer({ episodeId }: { episodeId: string }) {
   const { colors } = useTheme();
-  const [endsAt, setEndsAt] = useState<number | null>(null);
+  const [endsAt, setEndsAt] = useState(() => keptEndsAt(episodeId));
   const [now, setNow] = useState(() => Date.now());
   const left = endsAt === null ? TIMER_MS : timeLeft(endsAt, now);
   const done = endsAt !== null && left === 0;
@@ -32,15 +34,18 @@ export function FocusTimer() {
   useEffect(() => {
     if (done && !told.current) {
       told.current = true;
+      keepTimer(episodeId, null);
       AccessibilityInfo.announceForAccessibility(strings.action.timeUp);
     }
-  }, [done]);
+  }, [done, episodeId]);
 
   function toggle(on: boolean) {
     const start = Date.now();
     told.current = false;
     setNow(start);
-    setEndsAt(on ? start + TIMER_MS : null);
+    const ends = on ? start + TIMER_MS : null;
+    setEndsAt(ends);
+    keepTimer(episodeId, ends);
   }
 
   return (

@@ -7,6 +7,7 @@ import { changePlan, confirmStart, planFor } from "@/domain/usecases";
 import { useCurrentDuty } from "@/features/duty/useCurrentDuty";
 import { useCtx } from "@/features/profile/useCtx";
 import { FocusTimer } from "@/features/rescue/FocusTimer";
+import { forgetTimer } from "@/features/rescue/timerMemory";
 import { useCloseFlow } from "@/features/rescue/useCloseFlow";
 import { useOpenEpisode } from "@/features/rescue/useOpenEpisode";
 import { strings } from "@/strings/en";
@@ -81,6 +82,7 @@ export default function ActionMode() {
     try {
       const result = changePlan(ctx, { episodeId: episode.id });
       if (!result.ok) throw new Error(result.error);
+      forgetTimer();
       // Replace, so Back can't return to Action mode for a step that isn't active.
       router.replace("/first-action");
     } catch (cause) {
@@ -100,7 +102,13 @@ export default function ActionMode() {
           ) : null}
           {started ? (
             // Outcome comes with Task 18. Until then the attempt stays started.
-            <Button label={t.finish} onPress={goHome} />
+            <Button
+              label={t.finish}
+              onPress={() => {
+                forgetTimer();
+                goHome();
+              }}
+            />
           ) : (
             <>
               <Button label={t.started} onPress={confirm} />
@@ -149,7 +157,7 @@ export default function ActionMode() {
             </Text>
           </View>
         </View>
-        <FocusTimer />
+        <FocusTimer episodeId={episode.id} />
       </View>
     </Screen>
   );
