@@ -90,7 +90,9 @@ export default function ActionMode() {
       footer={
         <>
           {failed ? (
-            <Text className="text-center">{strings.common.notSaved}</Text>
+            <Text selectable className="text-center">
+              {strings.common.notSaved}
+            </Text>
           ) : null}
           {started ? (
             // Outcome comes with Task 18. Until then the attempt stays started.
@@ -135,7 +137,7 @@ export default function ActionMode() {
             {t.yourAction}
           </Text>
           <View className="rounded-md border-[1.5px] border-border-control bg-bg-surface px-5 py-4">
-            <Text variant="heading" color="ink">
+            <Text selectable variant="heading" color="ink">
               {plan.actionText}
             </Text>
           </View>
