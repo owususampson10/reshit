@@ -13,10 +13,17 @@ There are no streaks, scores or guilt. Everything stays on your phone: no accoun
 - Splash, Welcome, and a guest start with no sign-up
 - The Now, Reflection and Settings tabs, matching the screen designs
 - Adding a task, which then shows on Now
+- **The rescue flow:** say what's in the way (or skip), take a rest, or name what you're missing; pick one small first step; then start
+- **Action mode:** only *I've started* counts as a start, then *Finish for now*; an optional focus timer that records nothing
+- **Outcome:** five equal choices, an optional note and next action. Now then shows your last action, and *Start now* goes straight back in
+- **Cues:** an if/then plan ("After breakfast, I will open the report.") with an optional date and time
+- **Reminders:** off until you switch one on, and only then does the phone ask for permission. If you say no, your cue still works. The lock screen only ever says "You have something planned."
+- Works offline and survives a force-quit at every step (checked on an iPhone)
+- Feels native on iPhone and Android: the phone's own switches and pickers, haptics, a gentle press-in, and Android's back arrow
 - Light, Dark and System themes, with a gentle fade between screens
 - A local database with rules that keep data safe: all-or-nothing saves, one current task, and one outcome per attempt
 
-Still to come: the rescue flow (barrier, first action, start, outcome), cues and reminders, the real 7-day reflection, support levels, and the rest of Settings.
+Still to come: coming back after time away and missed cues, the real 7-day reflection, support levels, the rest of Settings, and export and delete.
 
 ## Built with
 
@@ -38,6 +45,8 @@ npx expo start
 
 Scan the QR code with your phone's camera (iPhone) or with Expo Go (Android). Your phone and computer must be on the same Wi-Fi.
 
+In Expo Go, reminders show as coming from Expo Go, and on Android they can arrive a few minutes late (Reshit doesn't ask for exact-time alarms).
+
 ## Check it
 
 ```bash
@@ -47,6 +56,8 @@ npx expo lint     # lint
 ```
 
 ### Test in a browser
+
+Reminders and the date and time pickers only work on a phone; the browser shows a note instead.
 
 The phone database needs two security headers on the web, which Expo's dev page can't send. A small local helper adds them:
 
@@ -65,13 +76,15 @@ src/
   domain/     The rules: rescue steps, barriers, text limits, use-cases.
   db/         Database tables, migrations and repositories.
   features/   Hooks and logic for one screen or flow.
+  device/     The one place that talks to the phone's notifications.
   ui/         Shared pieces: text, buttons, fields, artwork, theme.
   strings/    All wording, ready for translation.
 assets/       Logo, pictures and fonts.
 tasks/        The build plan and checklist.
+__mocks__/    A pretend phone for tests (scheduled reminders, permission, taps).
 ```
 
-Screens never talk to the database directly. They call a use-case in `src/domain`, which saves through `src/db`. Each save also adds a row to an `outbox` table, so cloud sync can be added later without a rewrite.
+Screens never talk to the database directly. They call a use-case in `src/domain`, which saves through `src/db`. Each save also adds a row to an `outbox` table, so cloud sync can be added later without a rewrite. Reminders are the exception: they belong to one phone, so they live in a local-only `reminder` table and are never synced.
 
 ## How we work
 
