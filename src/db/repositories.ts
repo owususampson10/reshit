@@ -202,6 +202,27 @@ export function findLastClosedEpisode(
   );
 }
 
+/** All of a duty's attempts, newest first. */
+export function listEpisodes(
+  tx: Tx | Database,
+  ownerId: string,
+  dutyId: string,
+): Episode[] {
+  return tx
+    .select()
+    .from(rescueEpisode)
+    .where(
+      and(
+        eq(rescueEpisode.responsibilityId, dutyId),
+        eq(rescueEpisode.ownerId, ownerId),
+        isNull(rescueEpisode.deletedAt),
+      ),
+    )
+    // rowid breaks ties.
+    .orderBy(desc(rescueEpisode.openedAt), desc(sql`rowid`))
+    .all();
+}
+
 export function insertEpisode(
   w: WriteContext,
   fields: Fields<Episode>,
@@ -260,7 +281,7 @@ export function updatePlan(
   return queue(w, "action_plan", record);
 }
 
-export function findOutcome(tx: Tx, episode: Episode): Outcome | undefined {
+export function findOutcome(tx: Tx | Database, episode: Episode): Outcome | undefined {
   return tx
     .select()
     .from(outcome)

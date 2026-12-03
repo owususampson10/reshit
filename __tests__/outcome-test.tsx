@@ -222,3 +222,52 @@ test("a next action that is too long is refused before saving", async () => {
   expect(outcomes()).toHaveLength(0);
   expect(screen.getByText(t.nextActionTooLong)).toBeOnTheScreen();
 });
+
+describe("back on Now", () => {
+  async function closeWith(name: string, next?: string) {
+    await toOutcome();
+    await fireEvent.press(choice(name));
+    if (next) await fireEvent.changeText(field(t.nextAction), next);
+    await press(t.save);
+    expect(screen).toHavePathname("/");
+  }
+
+  test("before any step, Last action says Nothing yet", async () => {
+    await toBarrier();
+    await act(async () => router.back());
+    expect(screen.getByText(strings.now.nothingYet)).toBeOnTheScreen();
+  });
+
+  test("shows the next action written on Outcome, right away", async () => {
+    await closeWith("Finished", "Write the summary");
+    expect(screen.getByText("Write the summary")).toBeOnTheScreen();
+    expect(screen.queryByText(strings.now.nothingYet)).toBeNull();
+  });
+
+  test("Start now on a next action skips the barrier and asks only how you'll know you started", async () => {
+    await closeWith("Started only", "Write the summary");
+    await press("Start now");
+    expect(screen).toHavePathname("/first-action");
+    expect(field(strings.firstAction.action).props.value).toBe("Write the summary");
+    expect(field(strings.firstAction.startSignal).props.value).toBe("");
+    const open = episodes().find((e) => e.state !== "CLOSED");
+    expect(open).toMatchObject({ barrier: null });
+  });
+
+  test("Start now on a step that wasn't finished goes straight to Action mode", async () => {
+    await closeWith("Deferred");
+    expect(screen.getByText("Open the report")).toBeOnTheScreen();
+    await press("Start now");
+    expect(screen).toHavePathname("/action");
+    expect(screen.getByText("Open the report")).toBeOnTheScreen();
+    expect(button(a.started)).toBeOnTheScreen();
+    expect(episodes().filter((e) => e.state === "ACTIVE")).toMatchObject([{ barrier: null }]);
+  });
+
+  test("Start now after a finished step asks about the barrier again", async () => {
+    await closeWith("Finished");
+    expect(screen.getByText("Open the report")).toBeOnTheScreen();
+    await press("Start now");
+    expect(screen).toHavePathname("/barrier");
+  });
+});

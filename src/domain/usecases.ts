@@ -9,10 +9,12 @@ import {
   insertEpisode,
   insertOutcome,
   insertPlan,
+  listEpisodes,
   updateDuty,
   updateEpisode,
   updatePlan,
   type Database,
+  type Tx,
   type Duty,
   type Episode,
   type Outcome,
@@ -458,3 +460,85 @@ export function markBlocked(
     note: need.value,
   });
 }
+
+// Last action
+
+export type LastAction = {
+  text: string;
+  /** Written on Outcome as the next step, or the step of an attempt. */
+  kind: "next_action" | "step";
+  /** How that attempt ended, if it has. */
+  outcome: OutcomeType | null;
+  episodeId: string;
+};
+
+/**
+ * What Now shows under "Last action": the newest attempt's next action if one
+ * was written, otherwise its step. Attempts with no step yet are passed over.
+ */
+export function lastAction(
+  ctx: { db: Tx | Database; ownerId: string },
+  input: { dutyId: string },
+): LastAction | null {
+  for (const episode of listEpisodes(ctx.db, ctx.ownerId, input.dutyId)) {
+    const ended = findOutcome(ctx.db, episode);
+    if (ended?.nextAction) {
+      return {
+        text: ended.nextAction,
+        kind: "next_action",
+        outcome: ended.type,
+        episodeId: episode.id,
+      };
+    }
+    const plan = findPlan(ctx.db, episode);
+    if (plan) {
+      return {
+        text: plan.actionText,
+        kind: "step",
+        outcome: ended?.type ?? null,
+        episodeId: episode.id,
+      };
+    }
+  }
+  return null;
+}
+
+/**
+ * RS-F11, Now's Start now on an existing step: a new attempt with the same
+ * step and start signal, straight to ACTIVE, skipping the barrier. Only for a
+ * closed step that wasn't finished; a next action has no start signal yet.
+ */
+export function startDirect(
+  ctx: Ctx,
+  input: { dutyId: string },
+): Result<Episode, "not_found" | "not_allowed" | "nothing_to_start"> {
+  return inTransaction(ctx, (w) => {
+    const duty = findCurrentDuty(w.tx, w.ownerId);
+    if (duty?.id !== input.dutyId) return fail("not_found");
+    if (findOpenEpisode(w.tx, duty)) return fail("not_allowed");
+
+    const last = lastAction({ db: w.tx, ownerId: w.ownerId }, input);
+    if (!last || last.kind !== "step" || last.outcome === "finished") {
+      return fail("nothing_to_start");
+    }
+    const from = findEpisode(w.tx, w.ownerId, last.episodeId);
+    const plan = from && findPlan(w.tx, from);
+    if (!plan) return fail("nothing_to_start");
+
+    const draft = insertEpisode(w, {
+      responsibilityId: duty.id,
+      barrier: null,
+      suggestion: null,
+      ruleVersion: BARRIER_RULE_VERSION,
+      state: "DRAFT",
+      openedAt: w.now.toISOString(),
+      startedAt: null,
+    });
+    const ready = writePlan(w, draft, {
+      actionText: plan.actionText,
+      startSignal: plan.startSignal,
+    }).episode;
+    return ok(move(w, ready, { type: "START_NOW" }));
+  });
+}
+

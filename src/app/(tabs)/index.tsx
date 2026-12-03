@@ -1,9 +1,12 @@
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
 import { useWindowDimensions, View } from "react-native";
 
 import { useDb } from "@/db/provider";
+import { lastAction } from "@/domain/usecases";
 import { useCurrentDuty } from "@/features/duty/useCurrentDuty";
-import { startRoute } from "@/features/rescue/startRoute";
+import { useCtx } from "@/features/profile/useCtx";
+import { startFromNow } from "@/features/rescue/startRoute";
 import { strings } from "@/strings/en";
 import { Art } from "@/ui/Art";
 import { Banner } from "@/ui/Banner";
@@ -15,7 +18,19 @@ import { Text } from "@/ui/Text";
 export default function Now() {
   const router = useRouter();
   const db = useDb();
+  const ctx = useCtx();
+  const ownerId = ctx?.ownerId;
   const duty = useCurrentDuty();
+  const readLast = useCallback(
+    () =>
+      ownerId && duty
+        ? (lastAction({ db, ownerId }, { dutyId: duty.id })?.text ?? null)
+        : null,
+    [db, ownerId, duty],
+  );
+  const [last, setLast] = useState(readLast);
+  // Read again each time Now is shown, as the duty is.
+  useFocusEffect(useCallback(() => setLast(readLast()), [readLast]));
   const showArt = useWindowDimensions().fontScale < HIDE_ART_FROM;
 
   return (
@@ -62,7 +77,7 @@ export default function Now() {
               </Text>
             ) : null}
             <Text variant="body-lg" color="ink">
-              {duty ? strings.now.nothingYet : strings.now.emptyBody}
+              {duty ? (last ?? strings.now.nothingYet) : strings.now.emptyBody}
             </Text>
           </View>
           <View className="gap-2 px-4 pb-4 pt-8">
@@ -70,7 +85,16 @@ export default function Now() {
               <>
                 <Button
                   label={strings.now.start}
-                  onPress={() => router.push(startRoute(db, duty))}
+                  onPress={() => {
+                    if (!ctx) return;
+                    try {
+                      router.push(startFromNow(ctx, duty));
+                    } catch (cause) {
+                      // Nothing was saved; the barrier questions still work.
+                      if (__DEV__) console.error("Start now didn't save", cause);
+                      router.push("/barrier");
+                    }
+                  }}
                 />
                 <Button
                   kind="secondary"

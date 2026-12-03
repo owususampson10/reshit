@@ -116,7 +116,7 @@ Details, rules and risks: `tasks/plan.md`
   - [x] Only *I've started* confirms; then *Finish for now* replaces it; *Change plan* returns to READY before a start
   - [x] Timer optional, records nothing; force-quit reopens in the same state
   - Start now on First action opens Action mode, with Now behind it (Back goes to Now from every path)
-  - Not built yet: *Finish for now* goes home and the attempt stays started, until Outcome (Task 18). Timer starts off and isn't kept when you leave
+  - *Finish for now* opens Outcome (Task 18). Timer starts off; it keeps counting if you leave and come back while the app is open (fixed 2026-12-03)
   - Files: `action.tsx`, `src/features/rescue/FocusTimer.tsx`, `timer.ts`, `startRoute.ts`, "focus" art
 
 - [x] **Task 17b: Native feel on both phones** (S). Depends: 17.
@@ -127,10 +127,13 @@ Details, rules and risks: `tasks/plan.md`
   - Left as they are: tab switches and list rows don't sink (Expo's advice: tabs never animate, full-width rows highlight). Category rows keep their highlight
   - [x] iOS smooth corners (`borderCurve: "continuous"`) on every rounded corner, through `src/ui/corners.ts`; pills stay as they are. A test fails if a new rounded corner forgets it
 
-- [ ] **Task 18: Outcome: RS08** (M). Depends: 17.
-  - [ ] 5 equal choices; Finished without a start offers to confirm it in the same step
-  - [ ] Double tap saves once; optional note and next action; Now shows the last action
-  - [ ] *Start now* on Now skips the barrier (RS-F11)
+- [x] **Task 18: Outcome: RS08** (M). Depends: 17.
+  - [x] 5 equal choices; Finished without a start offers to confirm it in the same step ("Yes, I did start" box, never ticked for you)
+  - [x] Double tap saves once; optional note and next action; Now shows the last action
+  - [x] *Start now* on Now skips the barrier (RS-F11)
+  - Choices made (Claude): note and next action show under the choices once one is picked (the picture has none; the brief asks for them). Start now: an unfinished step starts again straight in Action mode; a new next action opens First action filled in; a finished step with no next action asks the barrier questions again
+  - The timer clears when the outcome is saved; Back from Outcome finds it still running
+  - Files: `outcome.tsx`, `OutcomeChoice.tsx`, `StartConfirm.tsx`, `startRoute.ts` (`startFromNow`), `lastAction` / `startDirect` in `usecases.ts`, "outcome" art
 
 - [ ] **Checkpoint 3 (biggest one):** in **airplane mode** on your iPhone: capture → skip → start → finish → reopen shows one outcome. Setup takes under 60 seconds. Force-quit at every step.
 
