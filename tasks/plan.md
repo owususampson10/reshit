@@ -194,7 +194,7 @@ Tooling → database proof → schema + repositories ┐
 
 **16. First action: RS05** ✅ Done (M). Depends: 14.
 - [x] Two fields with autosave; barrier-matched hint; *Make it smaller* lets the user rewrite it
-- [x] *Start now* → ACTIVE (69 ms in the browser; the iPhone number is still to check)
+- [x] *Start now* → ACTIVE (69 ms in the browser, 23 ms on the iPhone)
 - [x] From 15: Rest and Blocked screens offer *Do a smaller part* / *Start now anyway*, leading here
 
 **17. Action mode: RS07** (M). Depends: 16.
