@@ -47,7 +47,11 @@ beforeEach(async () => {
   created = await createTestDb();
   jest.mocked(openDb).mockResolvedValue(created.db as never);
   let n = 0;
-  const base = { db: created.db, now: () => new Date(), newId: () => `seed-${++n}` };
+  const base = {
+    db: created.db,
+    now: () => new Date(),
+    newId: () => `seed-${++n}`,
+  };
   ctx = { ...base, ownerId: startAsGuest(base) };
   phone.reset();
   Notifications.requestPermissionsAsync.mockClear();
@@ -67,11 +71,14 @@ describe("Text size", () => {
   const slider = () => screen.getByTestId("text-size");
   const slide = (position: number) =>
     act(async () =>
-      fireEvent(slider(), "valueChanged", { nativeEvent: { value: position, eventCount: 1 } }),
+      fireEvent(slider(), "valueChanged", {
+        nativeEvent: { value: position, eventCount: 1 },
+      }),
     );
   const titleSize = () =>
-    StyleSheet.flatten(screen.getByRole("header", { name: strings.tabs.settings }).props.style)
-      ?.fontSize;
+    StyleSheet.flatten(
+      screen.getByRole("header", { name: strings.tabs.settings }).props.style,
+    )?.fontSize;
   const NORMAL = 2; // the stop at 100%
 
   test("follows the phone until moved", async () => {
@@ -86,7 +93,9 @@ describe("Text size", () => {
     await slide(NORMAL);
     expect(titleSize()).toBe(type["display-title"].fontSize);
     expect(slider().props.value).toBe(NORMAL);
-    expect(screen.getByRole("button", { name: t.usePhoneSize })).toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", { name: t.usePhoneSize }),
+    ).toBeOnTheScreen();
   });
 
   test("the size is kept after a restart", async () => {
@@ -120,12 +129,18 @@ describe("Quiet hours", () => {
   const stored = () => created.db.select().from(supportPref).get()!.quietHours;
   const at = (h: number, m = 0) => new Date(2026, 11, 5, h, m);
   const time = (h: number, m = 0) =>
-    at(h, m).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    at(h, m).toLocaleTimeString(undefined, {
+      hour: "numeric",
+      minute: "2-digit",
+    });
   const quietSwitch = () => screen.getByRole("switch", { name: q.toggle });
-  const row = (label: string) => screen.getByRole("button", { name: new RegExp(`^${label}, `) });
+  const row = (label: string) =>
+    screen.getByRole("button", { name: new RegExp(`^${label}, `) });
   async function pick(label: string, testID: string, when: Date) {
     await fireEvent.press(row(label));
-    await act(async () => screen.getByTestId(testID).props.onValueChange({}, when));
+    await act(async () =>
+      screen.getByTestId(testID).props.onValueChange({}, when),
+    );
     await press(q.done);
   }
 
@@ -134,7 +149,9 @@ describe("Quiet hours", () => {
     await press(`${t.quietHours}, ${t.off}`);
     expect(screen).toHavePathname("/quiet-hours");
     expect(quietSwitch()).not.toBeChecked();
-    expect(screen.queryByRole("button", { name: new RegExp(`^${q.from}, `) })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: new RegExp(`^${q.from}, `) }),
+    ).toBeNull();
   });
 
   test("switching on keeps 22:00 to 07:00 straight away", async () => {
@@ -152,7 +169,9 @@ describe("Quiet hours", () => {
     expect(stored()).toEqual({ start: "21:30", end: "07:00" });
     await press(strings.common.back);
     expect(
-      screen.getByRole("button", { name: `${t.quietHours}, ${q.range(time(21, 30), time(7))}` }),
+      screen.getByRole("button", {
+        name: `${t.quietHours}, ${q.range(time(21, 30), time(7))}`,
+      }),
     ).toBeOnTheScreen();
   });
 
@@ -200,9 +219,14 @@ describe("Quiet hours", () => {
 
 describe("Notifications", () => {
   const n = strings.notifications;
-  const messageSwitch = () => screen.getByRole("switch", { name: n.returnMessage });
-  const kinds = () => phone.scheduled.map((r: { content: { data: { kind?: string } } }) => r.content.data.kind);
-  const returnMessageOn = () => created.db.select().from(supportPref).get()!.returnMessage;
+  const messageSwitch = () =>
+    screen.getByRole("switch", { name: n.returnMessage });
+  const kinds = () =>
+    phone.scheduled.map(
+      (r: { content: { data: { kind?: string } } }) => r.content.data.kind,
+    );
+  const returnMessageOn = () =>
+    created.db.select().from(supportPref).get()!.returnMessage;
 
   test("Settings opens it, and opening it never asks for permission", async () => {
     await open("/settings");
@@ -222,7 +246,9 @@ describe("Notifications", () => {
     phone.status = "denied";
     await open("/notifications");
     expect(await screen.findByText(n.status.denied)).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: n.openSettings })).toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", { name: n.openSettings }),
+    ).toBeOnTheScreen();
   });
 
   test("the message after a quiet week: asks only when switched on, then keeps it", async () => {
@@ -257,7 +283,9 @@ describe("Notifications", () => {
   test("below Guided it says in words that nothing is sent", async () => {
     setSupportLevel(ctx, { level: "light", origin: "user" });
     await open("/notifications");
-    expect(screen.getByText(n.notAtLevel(strings.support.levels.light.name))).toBeOnTheScreen();
+    expect(
+      screen.getByText(n.notAtLevel(strings.support.levels.light.name)),
+    ).toBeOnTheScreen();
     expect(messageSwitch()).toBeDisabled();
   });
 
@@ -280,5 +308,30 @@ describe("Notifications", () => {
     expect(Notifications.requestPermissionsAsync).toHaveBeenCalledTimes(1);
     expect(await screen.findByText(n.needsPermission)).toBeOnTheScreen();
     expect(kinds()).toEqual([]);
+  });
+});
+
+describe("Help", () => {
+  const h = strings.help;
+
+  test("Settings opens it", async () => {
+    await open("/settings");
+    await press(t.help);
+    expect(screen).toHavePathname("/help");
+  });
+
+  test("each question is a heading, with its answer under it", async () => {
+    await open("/help");
+    for (const { q, a } of h.faq) {
+      expect(screen.getByRole("header", { name: q })).toBeOnTheScreen();
+      expect(screen.getByText(a)).toBeOnTheScreen();
+    }
+  });
+
+  test("Back goes back to Settings", async () => {
+    await open("/settings");
+    await press(t.help);
+    await press(strings.common.back);
+    expect(screen).toHavePathname("/settings");
   });
 });

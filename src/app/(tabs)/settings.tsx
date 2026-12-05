@@ -100,7 +100,10 @@ export default function Settings() {
             title={t.quietHours}
             value={
               quiet
-                ? strings.quietHours.range(showTime(quiet.start), showTime(quiet.end))
+                ? strings.quietHours.range(
+                    showTime(quiet.start),
+                    showTime(quiet.end),
+                  )
                 : t.off
             }
             onPress={() => router.push("/quiet-hours")}
@@ -131,6 +134,15 @@ export default function Settings() {
           <Row icon="export" title={t.export} />
           <Row icon="trash" title={t.delete} />
           <Row icon="cart" title={t.purchases} last />
+        </Panel>
+        {/* Not in 12_Settings.png. The brief asks for Help with an FAQ. */}
+        <Panel>
+          <Row
+            icon="info"
+            title={t.help}
+            last
+            onPress={() => router.push("/help")}
+          />
         </Panel>
       </View>
     </TabScreen>
