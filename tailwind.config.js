@@ -63,13 +63,13 @@ module.exports = {
       "cue-row": "64px",
       // 08_Outcome.png
       choice: "68px",
+      // 12_Settings.png: the theme control; taller only for large text.
+      segment: "42px",
     },
     minWidth: { 0: "0px", full: "100%", ...sizes },
     height: {
       auto: "auto",
       full: "100%",
-      // Measured from 12_Settings.png.
-      segment: "42px",
       // 08_Outcome.png: the icon circle on each choice.
       chip: "52px",
       // 11_Support_Level.png: the radio circle.
