@@ -104,7 +104,7 @@ export default function Reflection() {
                   summary={t.chart(days.map((d) => `${d.label} ${d.value}`).join(", "))}
                 />
               ) : null}
-              {week.starts === 0 ? (
+              {week.starts === 0 && week.finished === 0 ? (
                 <Text variant="body" color="text-muted" className="px-3 text-center">
                   {t.empty}
                 </Text>

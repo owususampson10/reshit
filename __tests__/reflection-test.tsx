@@ -116,3 +116,14 @@ test("a failed read says so and offers to try again, never false zeros", async (
   await act(async () => fireEvent.press(screen.getByRole("button", { name: strings.common.tryAgain })));
   expect(screen.getByLabelText("0 confirmed starts")).toBeOnTheScreen();
 });
+
+test("a finish this week from an older start isn't called an empty week", async () => {
+  let at = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000);
+  ctx = { ...ctx, now: () => at };
+  const id = start();
+  at = new Date();
+  must(recordOutcome(ctx, { episodeId: id, type: "finished" }));
+  await openReflection();
+  expect(screen.getByLabelText("1 finished step")).toBeOnTheScreen();
+  expect(screen.queryByText(t.empty)).toBeNull();
+});
