@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { useState } from "react";
 import { AccessibilityInfo, View } from "react-native";
 
@@ -17,13 +16,9 @@ import { Screen } from "@/ui/Screen";
 import { Text } from "@/ui/Text";
 import { Toggle } from "@/ui/Toggle";
 import { TopBar } from "@/ui/TopBar";
+import { backToSettings } from "@/features/settings/leave";
 
 const t = strings.quietHours;
-
-function leave() {
-  if (router.canGoBack()) router.back();
-  else router.replace("/settings");
-}
 
 /**
  * RS12. No picture: it follows Support level's layout. Each change is kept
@@ -82,7 +77,7 @@ export default function QuietHoursScreen() {
     ) : null;
 
   return (
-    <Screen bleed top={<TopBar onBack={leave} title={t.bar} />}>
+    <Screen bleed top={<TopBar onBack={backToSettings} title={t.bar} />}>
       <View className="gap-1 px-6 pt-4">
         <Text heading variant="display-title" color="ink">
           {t.title}

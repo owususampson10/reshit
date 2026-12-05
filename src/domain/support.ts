@@ -8,6 +8,7 @@ import {
   type WriteContext,
 } from "../db/repositories";
 import { reminder, rescueEpisode } from "../db/schema";
+import { fail, inTransaction, ok, type Result } from "./transaction";
 import type { Ctx } from "./usecases";
 
 // RS11: how much help the app gives.
@@ -20,17 +21,6 @@ import type { Ctx } from "./usecases";
 export const SUPPORT_LEVELS = ["guided", "light", "independent"] as const;
 export type SupportLevel = (typeof SUPPORT_LEVELS)[number];
 export const OFFER_AFTER_STARTS = 3;
-
-type Result<T, E extends string> = { ok: true; value: T } | { ok: false; error: E };
-
-const fail = <E extends string>(error: E) => ({ ok: false, error }) as const;
-const ok = <T>(value: T) => ({ ok: true, value }) as const;
-
-function inTransaction<T>(ctx: Ctx, action: (w: WriteContext) => T): T {
-  return ctx.db.transaction((tx) =>
-    action({ tx, ownerId: ctx.ownerId, now: ctx.now(), newId: ctx.newId }),
-  );
-}
 
 function ownProfile(tx: WriteContext["tx"] | Database, ownerId: string) {
   const profile = findProfile(tx);
@@ -51,7 +41,10 @@ function lighter(level: SupportLevel): SupportLevel | null {
   return SUPPORT_LEVELS[SUPPORT_LEVELS.indexOf(level) + 1] ?? null;
 }
 
-function offerFor(tx: WriteContext["tx"] | Database, profile: SupportPref): SupportLevel | null {
+function offerFor(
+  tx: WriteContext["tx"] | Database,
+  profile: SupportPref,
+): SupportLevel | null {
   const next = lighter(profile.level);
   if (!next || profile.offerDeclinedAt) return null;
   // Counted like Reflection counts them: starts the user confirmed.
@@ -72,7 +65,9 @@ function offerFor(tx: WriteContext["tx"] | Database, profile: SupportPref): Supp
 }
 
 /** The lighter level the app may offer now, or null. Never applied by itself. */
-export function supportOffer(ctx: Pick<Ctx, "db" | "ownerId">): SupportLevel | null {
+export function supportOffer(
+  ctx: Pick<Ctx, "db" | "ownerId">,
+): SupportLevel | null {
   const profile = ownProfile(ctx.db, ctx.ownerId);
   return profile ? offerFor(ctx.db, profile) : null;
 }
@@ -115,7 +110,9 @@ export function setSupportLevel(
 }
 
 /** "No thanks" to the offer: the level stays, and the offer doesn't return. */
-export function declineSupportOffer(ctx: Ctx): Result<true, "not_found" | "no_offer"> {
+export function declineSupportOffer(
+  ctx: Ctx,
+): Result<true, "not_found" | "no_offer"> {
   return inTransaction(ctx, (w) => {
     const profile = ownProfile(w.tx, w.ownerId);
     if (!profile) return fail("not_found");

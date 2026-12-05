@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
 import { AccessibilityInfo, View } from "react-native";
 
@@ -23,13 +23,9 @@ import { HIDE_ART_FROM } from "@/ui/TabScreen";
 import { Text } from "@/ui/Text";
 import { TopBar } from "@/ui/TopBar";
 import { useScreen } from "@/ui/textSize";
+import { backToSettings } from "@/features/settings/leave";
 
 const t = strings.support;
-
-function leave() {
-  if (router.canGoBack()) router.back();
-  else router.replace("/settings");
-}
 
 // RS11. Opens with the current level chosen, even from the offer: the user
 // picks a lighter one themselves. Back changes nothing.
@@ -68,7 +64,7 @@ export default function Support() {
       });
       haptic("success");
       AccessibilityInfo.announceForAccessibility(t.saved);
-      leave();
+      backToSettings();
     } catch (cause) {
       saving.current = false;
       if (__DEV__) console.error("Support level didn't save", cause);
@@ -81,7 +77,7 @@ export default function Support() {
   return (
     <Screen
       bleed
-      top={<TopBar onBack={leave} title={t.bar} />}
+      top={<TopBar onBack={backToSettings} title={t.bar} />}
       footer={
         <>
           {notSaved ? (

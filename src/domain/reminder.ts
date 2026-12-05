@@ -37,6 +37,7 @@ export function reminderTime(
   if (!parsed?.time) return { ok: false, error: "needs_time" };
   const valid = validateReminderAt(parsed.day, now);
   if (!valid.ok) return { ok: false, error: "in_past" };
-  if (inQuietHours(parsed.day, quiet)) return { ok: false, error: "quiet_hours" };
+  if (inQuietHours(parsed.day, quiet))
+    return { ok: false, error: "quiet_hours" };
   return { ok: true, value: parsed.day };
 }

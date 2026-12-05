@@ -40,10 +40,7 @@ export function saveDutyDraft(
 }
 
 /** Null when there's none, or when what's stored doesn't look like a draft. */
-export function loadDutyDraft(
-  db: Database,
-  ownerId: string,
-): DutyDraft | null {
+export function loadDutyDraft(db: Database, ownerId: string): DutyDraft | null {
   try {
     const row = db.select().from(draft).where(mine(ownerId)).get();
     const value = row?.payload as Partial<DutyDraft> | undefined;
@@ -138,8 +135,11 @@ export const savePlanDraft = (
   { episodeId, action, startSignal }: PlanDraft & { episodeId: string },
 ) => saveFor(db, ownerId, now, "plan", episodeId, { action, startSignal });
 
-export const loadPlanDraft = (db: Database, ownerId: string, episodeId: string) =>
-  loadFor(db, ownerId, "plan", episodeId, PLAN_FIELDS) as PlanDraft | null;
+export const loadPlanDraft = (
+  db: Database,
+  ownerId: string,
+  episodeId: string,
+) => loadFor(db, ownerId, "plan", episodeId, PLAN_FIELDS) as PlanDraft | null;
 
 export const clearPlanDraft = (db: Database, ownerId: string) =>
   clearFor(db, ownerId, "plan");
@@ -164,7 +164,12 @@ export const clearNeedDraft = (db: Database, ownerId: string) =>
 
 /** The Cue screen, half done. Empty date or time means none picked. */
 /** reminder is "on" or "". */
-export type CueDraft = { cueText: string; date: string; time: string; reminder: string };
+export type CueDraft = {
+  cueText: string;
+  date: string;
+  time: string;
+  reminder: string;
+};
 const CUE_FIELDS = ["cueText", "date", "time", "reminder"] as const;
 
 export const saveCueDraft = (
@@ -174,8 +179,11 @@ export const saveCueDraft = (
   { episodeId, ...fields }: CueDraft & { episodeId: string },
 ) => saveFor(db, ownerId, now, "cue", episodeId, fields);
 
-export const loadCueDraft = (db: Database, ownerId: string, episodeId: string) =>
-  loadFor(db, ownerId, "cue", episodeId, CUE_FIELDS) as CueDraft | null;
+export const loadCueDraft = (
+  db: Database,
+  ownerId: string,
+  episodeId: string,
+) => loadFor(db, ownerId, "cue", episodeId, CUE_FIELDS) as CueDraft | null;
 
 export const clearCueDraft = (db: Database, ownerId: string) =>
   clearFor(db, ownerId, "cue");

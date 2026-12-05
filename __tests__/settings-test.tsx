@@ -271,6 +271,16 @@ describe("Notifications", () => {
     expect(messageSwitch()).not.toBeChecked();
   });
 
+  test("if the phone can't set it right now, the choice is still kept, and not called unsaved", async () => {
+    phone.status = "granted";
+    phone.failNextSchedule = true;
+    await open("/notifications");
+    await act(async () => fireEvent(messageSwitch(), "valueChange", true));
+    await waitFor(() => expect(returnMessageOn()).toBe(true));
+    expect(screen.queryByText(strings.common.notSaved)).toBeNull();
+    expect(messageSwitch()).toBeChecked();
+  });
+
   test("switching it off cancels it", async () => {
     phone.status = "granted";
     await open("/notifications");

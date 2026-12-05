@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { AccessibilityInfo, Pressable, View } from "react-native";
 
@@ -24,13 +23,9 @@ import { Text } from "@/ui/Text";
 import { Toggle } from "@/ui/Toggle";
 import { TopBar } from "@/ui/TopBar";
 import { useFreshRead } from "@/ui/useFreshRead";
+import { backToSettings } from "@/features/settings/leave";
 
 const t = strings.notifications;
-
-function leave() {
-  if (router.canGoBack()) router.back();
-  else router.replace("/settings");
-}
 
 /**
  * RS12 and the brief's Notifications page. No picture: it follows Support
@@ -82,7 +77,6 @@ export default function NotificationsScreen() {
       if (!result.ok) throw new Error(result.error);
       setNotice(null);
       refresh();
-      await refreshReturnMessage(ctx);
     } catch (cause) {
       if (__DEV__) console.error("Return message didn't save", cause);
       say(strings.common.notSaved, "error");
@@ -90,6 +84,10 @@ export default function NotificationsScreen() {
     } finally {
       busy.current = false;
     }
+    // The choice is kept either way; the phone catches up on its next check.
+    refreshReturnMessage(ctx).catch((cause) => {
+      if (__DEV__) console.error("Return message didn't update", cause);
+    });
   }
 
   async function sendTest() {
@@ -123,7 +121,7 @@ export default function NotificationsScreen() {
     !permission.canAskAgain;
 
   return (
-    <Screen bleed top={<TopBar onBack={leave} title={t.bar} />}>
+    <Screen bleed top={<TopBar onBack={backToSettings} title={t.bar} />}>
       <View className="gap-1 px-6 pt-4">
         <Text heading variant="display-title" color="ink">
           {t.title}

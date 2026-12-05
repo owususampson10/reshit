@@ -17,7 +17,8 @@ export const localDay = (at: Date) =>
   `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`;
 
 /** A local Date as "HH:mm". */
-export const localTime = (at: Date) => `${pad(at.getHours())}:${pad(at.getMinutes())}`;
+export const localTime = (at: Date) =>
+  `${pad(at.getHours())}:${pad(at.getMinutes())}`;
 
 /** "YYYY-MM-DD" as local midnight, or null if no such day exists. */
 export function parseDay(text: string): Date | null {
@@ -84,7 +85,8 @@ export function cueAtFor(
 }
 
 /** The situation as typed, without the comma the sentence adds itself. */
-export const tidySituation = (text: string) => text.trim().replace(/[\s,]+$/u, "");
+export const tidySituation = (text: string) =>
+  text.trim().replace(/[\s,]+$/u, "");
 
 /** The step as the "then" half: "Open the report." → "open the report". */
 export function thenPart(action: string): string {

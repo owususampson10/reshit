@@ -7,8 +7,7 @@ export const NOTE_MAX = 1000;
 export const NEED_MAX = 240;
 
 export type Validated<T, E extends string> =
-  | { ok: true; value: T }
-  | { ok: false; error: E };
+  { ok: true; value: T } | { ok: false; error: E };
 
 type TextResult = Validated<string, "blank" | "too_long">;
 
@@ -18,7 +17,8 @@ const INVISIBLE = /[\u200B-\u200F\u2060\uFEFF]/gu;
 
 function validateText(input: string, max: number): TextResult {
   const value = input.trim();
-  if (value.replace(INVISIBLE, "").trim() === "") return { ok: false, error: "blank" };
+  if (value.replace(INVISIBLE, "").trim() === "")
+    return { ok: false, error: "blank" };
   // Spread counts whole characters, so one emoji isn't counted as two.
   if ([...value].length > max) return { ok: false, error: "too_long" };
   return { ok: true, value };
