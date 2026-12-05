@@ -18,7 +18,7 @@ import {
   remindersSupported,
   scheduleReminder,
 } from "@/device/notifications";
-import { cueMissed } from "@/domain/resume";
+import { cuePassed } from "@/domain/resume";
 import { chooseCue, hasReminder, keepReminder, planFor, reminderAt } from "@/domain/usecases";
 import { useCurrentDuty } from "@/features/duty/useCurrentDuty";
 import { CueTimeRow } from "@/features/cue/CueTimeRow";
@@ -86,8 +86,8 @@ export default function Cue() {
     const kept = loadCueDraft(ctx.db, ctx.ownerId, episode.id);
     if (kept) return kept;
     const plan = planFor(ctx, { episodeId: episode.id });
-    // A time that has passed isn't offered again: the user picks a new one.
-    const cueAt = plan?.cueAt && !cueMissed(plan.cueAt, ctx.now()) ? plan.cueAt : null;
+    // A time that has passed can't be saved again: the user picks a new one.
+    const cueAt = plan?.cueAt && !cuePassed(plan.cueAt, ctx.now()) ? plan.cueAt : null;
     const at = cueAt ? cueDate(cueAt) : null;
     return {
       cueText: plan?.cueText ?? "",

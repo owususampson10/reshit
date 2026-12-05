@@ -4,6 +4,8 @@ import { startAsGuest } from "../guest";
 import {
   AWAY_MS,
   cueMissed,
+  cuePassed,
+  MISSED_GRACE_MS,
   returnMessageAt,
   returnView,
 } from "../resume";
@@ -14,6 +16,7 @@ import {
   confirmStart,
   keepReminder,
   recordOutcome,
+  reminderTapped,
   remindersToCancel,
   removeCueTime,
   returnMessageWanted,
@@ -25,12 +28,26 @@ import {
 
 const DAY = 24 * 60 * 60 * 1000;
 
+describe("cuePassed: a cue time that can't be used again", () => {
+  const now = new Date(2026, 11, 5, 10, 0);
+  test("any time the clock has reached", () => {
+    expect(cuePassed("2026-12-05T10:00", now)).toBe(true);
+    expect(cuePassed("2026-12-05T10:01", now)).toBe(false);
+    expect(cuePassed("2026-12-05", now)).toBe(false);
+    expect(cuePassed(null, now)).toBe(false);
+  });
+});
+
 describe("cueMissed: a cue whose moment has gone", () => {
   const now = new Date(2026, 11, 5, 10, 0);
-  test("a time that has passed is missed; one still to come is not", () => {
-    expect(cueMissed("2026-12-05T09:59", now)).toBe(true);
-    expect(cueMissed("2026-12-05T10:00", now)).toBe(true);
+  test("a time is missed only once the grace after it is over", () => {
+    expect(cueMissed("2026-12-05T08:59", now)).toBe(true);
+    expect(cueMissed("2026-12-05T09:00", now)).toBe(true);
+    // The reminder went off at the cue time; the user is just getting to it.
+    expect(cueMissed("2026-12-05T09:01", now)).toBe(false);
+    expect(cueMissed("2026-12-05T10:00", now)).toBe(false);
     expect(cueMissed("2026-12-05T10:01", now)).toBe(false);
+    expect(MISSED_GRACE_MS).toBe(60 * 60 * 1000);
   });
   test("a day with no time is missed only once that whole day is over", () => {
     expect(cueMissed("2026-12-05", now)).toBe(false);
@@ -118,13 +135,28 @@ describe("in the database", () => {
     test("a waiting step whose cue time has passed shows the missed cue", () => {
       const { duty: d, episode } = cued("11:00");
       expect(view(d.id)).toEqual({ kind: "now" });
-      clock += 61 * 60 * 1000;
+      clock += 2 * 60 * 60 * 1000; // 12:00, an hour after the cue
       expect(view(d.id)).toEqual({
         kind: "resume",
         reason: "missed_cue",
         nextAction: STEP.action,
         missedCue: { episodeId: episode.id },
       });
+    });
+
+    test("just after the cue time (the reminder has just gone off) is plain Now", () => {
+      const { duty: d } = cued("11:00");
+      clock += 80 * 60 * 1000; // 11:20
+      expect(view(d.id)).toEqual({ kind: "now" });
+    });
+
+    test("a tapped reminder is never a missed cue, however late", () => {
+      const { duty: d, episode } = cued("11:00");
+      must(keepReminder(ctx, { episodeId: episode.id, notificationId: "n1", fireAt: new Date(2026, 11, 1, 11) }));
+      clock += 65 * 60 * 1000;
+      must(reminderTapped(ctx, { episodeId: episode.id }));
+      clock += 5 * 60 * 60 * 1000;
+      expect(view(d.id)).toEqual({ kind: "now" });
     });
 
     test("a waiting step with no time, or a time still to come, is plain Now", () => {

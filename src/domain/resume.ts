@@ -7,6 +7,9 @@ import {
   type Database,
   type Duty,
 } from "../db/repositories";
+import { eq } from "drizzle-orm";
+
+import { reminder } from "../db/schema";
 import { cueDate } from "./cue";
 import { inQuietHours, type QuietHours } from "./reminder";
 import { lastAction } from "./usecases";
@@ -32,14 +35,33 @@ export type ReturnView =
 const NOW: ReturnView = { kind: "now" };
 
 /**
- * Whether a cue's moment has gone. A time is gone once the clock reaches it;
- * a day with no time is gone only once that whole day is over.
+ * A reminder goes off at the cue time, so the user often opens the app just
+ * after it. Only once this much longer has passed is the cue called missed.
+ */
+export const MISSED_GRACE_MS = 60 * 60 * 1000;
+
+/** Whether a cue's time has been reached, so it can't be set again as it is. */
+export function cuePassed(cueAt: string | null, now: Date): boolean {
+  const at = cueAt ? cueDate(cueAt) : null;
+  return at?.time === true && now.getTime() >= at.day.getTime();
+}
+
+/**
+ * Whether a cue's moment has gone: a time, once the grace after it is over;
+ * a day with no time, once that whole day is over.
  */
 export function cueMissed(cueAt: string | null, now: Date): boolean {
   const at = cueAt ? cueDate(cueAt) : null;
   if (!at) return false;
-  const end = at.time ? at.day : new Date(at.day.getFullYear(), at.day.getMonth(), at.day.getDate() + 1);
-  return now.getTime() >= end.getTime();
+  const end = at.time
+    ? at.day.getTime() + MISSED_GRACE_MS
+    : new Date(at.day.getFullYear(), at.day.getMonth(), at.day.getDate() + 1).getTime();
+  return now.getTime() >= end;
+}
+
+function reminderWasTapped(db: Database, episodeId: string): boolean {
+  const kept = db.select().from(reminder).where(eq(reminder.episodeId, episodeId)).get();
+  return Boolean(kept?.tappedAt);
 }
 
 /** When the last thing for this duty was saved. Only the newest attempt can be newer than the duty. */
@@ -70,7 +92,8 @@ export function returnView(
   if (plan && (open?.state === "ACTIVE" || open?.state === "STARTED")) {
     return { kind: "resume", reason: "interrupted", nextAction: plan.actionText, missedCue: null };
   }
-  if (plan && open?.state === "READY" && cueMissed(plan.cueAt, now)) {
+  // A tapped reminder means the user came when planned: never "missed".
+  if (plan && open?.state === "READY" && cueMissed(plan.cueAt, now) && !reminderWasTapped(ctx.db, open.id)) {
     return { kind: "resume", reason: "missed_cue", nextAction: plan.actionText, missedCue: { episodeId: open.id } };
   }
   if (now.getTime() - lastSaved(ctx.db, duty) >= AWAY_MS) {

@@ -12,6 +12,7 @@ import {
   chooseBarrier,
   chooseCue,
   confirmStart,
+  keepReminder,
   recordOutcome,
   savePlan,
   startNow,
@@ -33,6 +34,10 @@ jest.mock("expo-crypto", () => {
   let n = 0;
   return { randomUUID: () => `uuid-${++n}` };
 });
+
+// The fake phone in __mocks__/expo-notifications.ts.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const Notifications = require("expo-notifications");
 
 const t = strings.resume;
 const DAY = 24 * 60 * 60 * 1000;
@@ -120,9 +125,9 @@ test("a few days away is plain Now", async () => {
 
 describe("a missed cue", () => {
   function missed() {
-    ago = 2 * 60 * 60 * 1000;
+    ago = 3 * 60 * 60 * 1000;
     const id = attempt();
-    const at = new Date(Date.now() - 60 * 60 * 1000);
+    const at = new Date(Date.now() - 2 * 60 * 60 * 1000);
     must(chooseCue(ctx, { episodeId: id, ...STEP, cueText: "After lunch", date: localDay(at), time: localTime(at) }));
     ago = 0;
     return id;
@@ -139,6 +144,19 @@ describe("a missed cue", () => {
     expect(created.db.select().from(actionPlan).all()).toMatchObject([
       { cueText: "After lunch", cueAt: null, actionText: STEP.action },
     ]);
+  });
+
+  test("a reminder tapped after its time opens plain Now, with no missed note", async () => {
+    ago = 30 * 60 * 1000;
+    const id = attempt();
+    const at = new Date(Date.now() - 10 * 60 * 1000);
+    must(chooseCue(ctx, { episodeId: id, ...STEP, cueText: "After lunch", date: localDay(at), time: localTime(at) }));
+    must(keepReminder(ctx, { episodeId: id, notificationId: "n1", fireAt: at }));
+    ago = 0;
+    await open();
+    Notifications.phone.tap(id);
+    expect(await screen.findByRole("button", { name: strings.now.chooseAnother })).toBeOnTheScreen();
+    expect(screen.queryByText(t.missedTitle)).toBeNull();
   });
 
   test("a new time opens the cue with the old time gone", async () => {
