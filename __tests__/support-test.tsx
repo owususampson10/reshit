@@ -7,11 +7,14 @@ import { openDb } from "../src/db/client";
 import { supportPref } from "../src/db/schema";
 import { createTestDb } from "../src/db/testing/test-db";
 import { startAsGuest } from "../src/domain/guest";
+import { scheduleReminder } from "../src/device/notifications";
 import { setSupportLevel } from "../src/domain/support";
 import {
   captureDuty,
   chooseBarrier,
+  chooseCue,
   confirmStart,
+  keepReminder,
   recordOutcome,
   savePlan,
   setReturnMessage,
@@ -111,6 +114,21 @@ describe("Support level", () => {
     await fireEvent.press(radio(t.levels.light.name));
     await press(t.save);
     await waitFor(() => expect(returnMessages()).toEqual([]));
+  });
+
+  test("leaving Guided takes a waiting cue's reminder off the phone", async () => {
+    phone.reset();
+    phone.status = "granted";
+    const e = must(chooseBarrier(ctx, { dutyId, barrier: null }));
+    must(chooseCue(ctx, { episodeId: e.id, ...STEP, cueText: "After lunch", date: null, time: null }));
+    const fireAt = new Date(Date.now() + 60 * 60 * 1000);
+    const notificationId = await scheduleReminder(e.id, fireAt);
+    must(keepReminder(ctx, { episodeId: e.id, notificationId, fireAt }));
+    await open("/support");
+    expect(phone.scheduled).toHaveLength(1);
+    await fireEvent.press(radio(t.levels.light.name));
+    await press(t.save);
+    await waitFor(() => expect(phone.scheduled).toEqual([]));
   });
 
   test("Back without saving keeps the old level", async () => {

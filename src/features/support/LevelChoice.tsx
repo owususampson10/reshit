@@ -38,11 +38,12 @@ export function LevelChoice({ name, detail, chosen, onPress }: Props) {
       <View
         aria-hidden
         className={`h-radio w-radio items-center justify-center rounded-pill border-tile-chosen ${
-          // primary-text, not primary: 3:1 or more on the tint in both themes.
-          chosen ? "border-primary-text" : "border-text-muted"
+          // radio-on: the picture's green in Light, a lighter green in Dark
+          // (primary there is under 3:1 on the tint).
+          chosen ? "border-radio-on" : "border-text-muted"
         }`}
       >
-        {chosen ? <View className="h-3 w-3 rounded-pill bg-primary-text" /> : null}
+        {chosen ? <View className="h-3 w-3 rounded-pill bg-radio-on" /> : null}
       </View>
       <View className="flex-1">
         <Text variant="heading" color="ink">
