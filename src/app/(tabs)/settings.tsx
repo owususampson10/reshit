@@ -90,7 +90,11 @@ export default function Settings() {
       </View>
       <View className="gap-3 px-1 pt-4">
         <Panel>
-          <Row icon="bell" title={t.notifications} />
+          <Row
+            icon="bell"
+            title={t.notifications}
+            onPress={() => router.push("/notifications")}
+          />
           <Row
             icon="moon"
             title={t.quietHours}

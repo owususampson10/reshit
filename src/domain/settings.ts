@@ -42,3 +42,12 @@ export function setQuietHours(
     return ok(next);
   });
 }
+
+/**
+ * Whether the user switched on the message after a quiet week, whatever
+ * the level. It is only sent at Guided (see returnMessageWanted).
+ */
+export function returnMessageChosen(ctx: Pick<Ctx, "db" | "ownerId">): boolean {
+  const profile = findProfile(ctx.db);
+  return profile?.ownerId === ctx.ownerId && profile.returnMessage;
+}

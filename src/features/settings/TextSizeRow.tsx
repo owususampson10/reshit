@@ -21,7 +21,8 @@ export function TextSizeRow() {
   const steps = textSizeSteps(phone);
   // A choice between stops (from an older version) shows at the nearest one.
   const at = steps.reduce(
-    (best, step, i) => (Math.abs(step - scale) < Math.abs(steps[best] - scale) ? i : best),
+    (best, step, i) =>
+      Math.abs(step - scale) < Math.abs(steps[best] - scale) ? i : best,
     0,
   );
   const percent = Math.round(scale * 100);

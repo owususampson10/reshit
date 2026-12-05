@@ -1,4 +1,5 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { router } from "expo-router";
 import { renderRouter } from "expo-router/testing-library";
 import { StyleSheet } from "react-native";
 
@@ -7,6 +8,7 @@ import { supportPref } from "../src/db/schema";
 import { createTestDb } from "../src/db/testing/test-db";
 import { startAsGuest } from "../src/domain/guest";
 import { setQuietHours } from "../src/domain/settings";
+import { setSupportLevel } from "../src/domain/support";
 import { type Ctx } from "../src/domain/usecases";
 import { strings } from "../src/strings/en";
 import { type } from "../src/ui/tokens";
@@ -33,6 +35,10 @@ jest.mock("@expo/ui/community/datetime-picker", () => {
 });
 
 const t = strings.settings;
+// The fake phone in __mocks__/expo-notifications.ts.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const Notifications = require("expo-notifications");
+const { phone } = Notifications;
 
 let created: Awaited<ReturnType<typeof createTestDb>>;
 let ctx: Ctx;
@@ -43,6 +49,8 @@ beforeEach(async () => {
   let n = 0;
   const base = { db: created.db, now: () => new Date(), newId: () => `seed-${++n}` };
   ctx = { ...base, ownerId: startAsGuest(base) };
+  phone.reset();
+  Notifications.requestPermissionsAsync.mockClear();
 });
 afterEach(() => created.sqlite.close());
 
@@ -187,5 +195,90 @@ describe("Quiet hours", () => {
   test("it says what happens to reminders already set", async () => {
     await open("/quiet-hours");
     expect(screen.getByText(q.kept)).toBeOnTheScreen();
+  });
+});
+
+describe("Notifications", () => {
+  const n = strings.notifications;
+  const messageSwitch = () => screen.getByRole("switch", { name: n.returnMessage });
+  const kinds = () => phone.scheduled.map((r: { content: { data: { kind?: string } } }) => r.content.data.kind);
+  const returnMessageOn = () => created.db.select().from(supportPref).get()!.returnMessage;
+
+  test("Settings opens it, and opening it never asks for permission", async () => {
+    await open("/settings");
+    await press(t.notifications);
+    expect(screen).toHavePathname("/notifications");
+    expect(screen.getByText(n.status.undetermined)).toBeOnTheScreen();
+    expect(Notifications.requestPermissionsAsync).not.toHaveBeenCalled();
+  });
+
+  test("says when the phone allows reminders", async () => {
+    phone.status = "granted";
+    await open("/notifications");
+    expect(await screen.findByText(n.status.granted)).toBeOnTheScreen();
+  });
+
+  test("when the phone said no, it says so and offers the phone's settings", async () => {
+    phone.status = "denied";
+    await open("/notifications");
+    expect(await screen.findByText(n.status.denied)).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: n.openSettings })).toBeOnTheScreen();
+  });
+
+  test("the message after a quiet week: asks only when switched on, then keeps it", async () => {
+    await open("/notifications");
+    expect(messageSwitch()).not.toBeChecked();
+    await act(async () => fireEvent(messageSwitch(), "valueChange", true));
+    expect(Notifications.requestPermissionsAsync).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(returnMessageOn()).toBe(true));
+    await waitFor(() => expect(kinds()).toContain("return"));
+    expect(messageSwitch()).toBeChecked();
+  });
+
+  test("if the phone says no, the message stays off and it says why", async () => {
+    phone.answer = "denied";
+    await open("/notifications");
+    await act(async () => fireEvent(messageSwitch(), "valueChange", true));
+    expect(await screen.findByText(n.needsPermission)).toBeOnTheScreen();
+    expect(returnMessageOn()).toBe(false);
+    expect(messageSwitch()).not.toBeChecked();
+  });
+
+  test("switching it off cancels it", async () => {
+    phone.status = "granted";
+    await open("/notifications");
+    await act(async () => fireEvent(messageSwitch(), "valueChange", true));
+    await waitFor(() => expect(kinds()).toContain("return"));
+    await act(async () => fireEvent(messageSwitch(), "valueChange", false));
+    await waitFor(() => expect(kinds()).not.toContain("return"));
+    expect(returnMessageOn()).toBe(false);
+  });
+
+  test("below Guided it says in words that nothing is sent", async () => {
+    setSupportLevel(ctx, { level: "light", origin: "user" });
+    await open("/notifications");
+    expect(screen.getByText(n.notAtLevel(strings.support.levels.light.name))).toBeOnTheScreen();
+    expect(messageSwitch()).toBeDisabled();
+  });
+
+  test("a test reminder is set, says so, and isn't cancelled by leaving the page", async () => {
+    phone.status = "granted";
+    await open("/notifications");
+    await press(n.test);
+    expect(await screen.findByText(n.testSent)).toBeOnTheScreen();
+    expect(kinds()).toEqual(["test"]);
+    await press(strings.common.back);
+    await act(async () => router.navigate("/"));
+    await waitFor(() => expect(screen).toHavePathname("/"));
+    expect(kinds()).toEqual(["test"]);
+  });
+
+  test("a test reminder asks for permission at that moment, and says if it can't", async () => {
+    phone.answer = "denied";
+    await open("/notifications");
+    await press(n.test);
+    expect(Notifications.requestPermissionsAsync).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText(n.needsPermission)).toBeOnTheScreen();
+    expect(kinds()).toEqual([]);
   });
 });

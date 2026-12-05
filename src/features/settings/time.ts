@@ -11,7 +11,9 @@ export function timeToDate(time: string): Date {
 }
 
 /** The picker's time as a local "HH:mm". */
-export const dateToTime = (at: Date) => `${pad(at.getHours())}:${pad(at.getMinutes())}`;
+export const dateToTime = (at: Date) =>
+  `${pad(at.getHours())}:${pad(at.getMinutes())}`;
 
 /** "10:00 PM" or "22:00", as the phone writes times. */
-export const showTime = (time: string) => formatCueValue("time", timeToDate(time));
+export const showTime = (time: string) =>
+  formatCueValue("time", timeToDate(time));

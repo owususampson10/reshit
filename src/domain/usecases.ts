@@ -696,12 +696,13 @@ export function reminderTapped(
  */
 export function remindersToCancel(
   ctx: Ctx,
-  scheduled: readonly { id: string; episodeId: string | null; kind?: "return" }[],
+  scheduled: readonly { id: string; episodeId: string | null; kind?: "return" | "test" }[],
 ): string[] {
   return scheduled
     .filter(({ id, episodeId, kind }) => {
-      // The return message belongs to no attempt; it looks after itself.
-      if (kind === "return") return false;
+      // The return message and a test reminder belong to no attempt; they
+      // look after themselves.
+      if (kind === "return" || kind === "test") return false;
       if (!episodeId) return true;
       const kept = ctx.db
         .select()

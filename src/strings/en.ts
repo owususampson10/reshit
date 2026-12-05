@@ -253,6 +253,26 @@ export const strings = {
     purchases: "Purchases",
     supportLevel: "Support level",
   },
+  notifications: {
+    bar: "Notifications",
+    title: "Notifications.",
+    subtitle: "Only what you choose, never more than you asked for.",
+    status: {
+      granted: "Reminders are allowed on this phone.",
+      undetermined: "Your phone will ask the first time you turn one on.",
+      denied: "Reminders are off in your phone's settings.",
+      web: "Reminders work on a phone, not in the browser.",
+    },
+    openSettings: "Open phone settings",
+    returnMessage: "A message after a quiet week",
+    returnMessageDetail: "One gentle note if the app isn't opened for 7 days. Never more than one.",
+    notAtLevel: (level: string) =>
+      `At ${level}, the app sends no reminders and no message. Choose Guided in Support level to have them.`,
+    test: "Send a test reminder",
+    testSent: "A test reminder will arrive in about 5 seconds.",
+    testNotSent: "The test reminder couldn't be set. Please try again.",
+    needsPermission: "Reminders are off in your phone's settings, so nothing can be sent.",
+  },
   quietHours: {
     bar: "Quiet hours",
     title: "Quiet hours.",

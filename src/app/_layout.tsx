@@ -46,6 +46,7 @@ function Screens() {
         <Stack.Screen name="outcome" />
         <Stack.Screen name="support" />
         <Stack.Screen name="quiet-hours" />
+        <Stack.Screen name="notifications" />
       </Stack.Protected>
       <Stack.Protected guard={!started} redirectTo="/">
         <Stack.Screen name="welcome" />
