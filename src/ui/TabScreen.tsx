@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
-import { useWindowDimensions, View } from "react-native";
+import { View } from "react-native";
 import type { Edge } from "react-native-safe-area-context";
 
 import { Wordmark } from "./Logo";
 import { Screen } from "./Screen";
 import { useDesignScale } from "./scale";
+import { useScreen } from "./textSize";
 
 // The tab bar covers the bottom.
 const EDGES: Edge[] = ["top", "right", "left"];
@@ -33,7 +34,7 @@ export function TabScreen({
   children,
 }: Props) {
   const scale = useDesignScale();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useScreen();
   const showArt = fontScale < HIDE_ART_FROM;
 
   return (

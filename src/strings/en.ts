@@ -244,6 +244,9 @@ export const strings = {
     dark: "Dark",
     system: "System",
     textSize: "Text size",
+    textSizeNow: (percent: number, following: boolean) =>
+      following ? `${percent}%, your phone's size.` : `${percent}% of normal.`,
+    usePhoneSize: "Use my phone's text size",
     privacy: "Privacy",
     export: "Export data",
     delete: "Delete all data",

@@ -1,14 +1,10 @@
 import { randomUUID } from "expo-crypto";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { AccessibilityInfo, useWindowDimensions, View } from "react-native";
+import { AccessibilityInfo, View } from "react-native";
 
 import { useDb } from "@/db/provider";
-import {
-  clearDutyDraft,
-  loadDutyDraft,
-  saveDutyDraft,
-} from "@/domain/drafts";
+import { clearDutyDraft, loadDutyDraft, saveDutyDraft } from "@/domain/drafts";
 import { captureDuty } from "@/domain/usecases";
 import { validateTitle } from "@/domain/validation";
 import { useCurrentDuty } from "@/features/duty/useCurrentDuty";
@@ -23,13 +19,14 @@ import { SelectField } from "@/ui/SelectField";
 import { HIDE_ART_FROM } from "@/ui/TabScreen";
 import { TextField } from "@/ui/TextField";
 import { TopBar } from "@/ui/TopBar";
+import { useScreen } from "@/ui/textSize";
 
 const t = strings.responsibility;
 export default function Responsibility() {
   const router = useRouter();
   const db = useDb();
   const { ownerId } = useProfile();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useScreen();
   const current = useCurrentDuty();
   // Whatever was half-typed before the app closed.
   const [saved] = useState(() => (ownerId ? loadDutyDraft(db, ownerId) : null));

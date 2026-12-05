@@ -1,5 +1,6 @@
 import { Text as NativeText, type TextProps } from "react-native";
 
+import { useChosenTextStyle } from "./textSize";
 import type { TypeName } from "./tokens";
 
 // Written out in full so Tailwind can find the class names.
@@ -50,12 +51,20 @@ export function Text({
   color = "text",
   heading,
   className = "",
+  style,
   ...rest
 }: Props) {
+  // A size chosen in Settings replaces the phone's scaling (see textSize).
+  const chosen = useChosenTextStyle(
+    variant,
+    rest.maxFontSizeMultiplier ?? undefined,
+  );
   return (
     <NativeText
       accessibilityRole={heading ? "header" : undefined}
       {...rest}
+      allowFontScaling={chosen ? false : rest.allowFontScaling}
+      style={chosen ? [chosen, style] : style}
       className={`${VARIANTS[variant]} ${COLORS[color]} ${className}`}
     />
   );

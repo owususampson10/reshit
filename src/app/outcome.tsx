@@ -1,6 +1,6 @@
 import { Redirect } from "expo-router";
 import { useRef, useState } from "react";
-import { AccessibilityInfo, useWindowDimensions, View } from "react-native";
+import { AccessibilityInfo, View } from "react-native";
 
 import { OUTCOME_TYPES, type OutcomeType } from "@/domain/episode";
 import { recordOutcome } from "@/domain/usecases";
@@ -21,6 +21,7 @@ import { HIDE_ART_FROM } from "@/ui/TabScreen";
 import { Text } from "@/ui/Text";
 import { TextField } from "@/ui/TextField";
 import { TopBar } from "@/ui/TopBar";
+import { useScreen } from "@/ui/textSize";
 
 const t = strings.outcome;
 
@@ -38,7 +39,7 @@ export default function Outcome() {
   const duty = useCurrentDuty();
   const [episode] = useOpenEpisode(duty);
   const { goBack, goHome } = useCloseFlow();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useScreen();
   const scale = useDesignScale();
   const [type, setType] = useState<OutcomeType | null>(null);
   const [nextAction, setNextAction] = useState("");
@@ -77,7 +78,8 @@ export default function Outcome() {
       });
       if (!result.ok) {
         saving.current = false;
-        if (result.error === "next_action_too_long") return setProblem("nextAction");
+        if (result.error === "next_action_too_long")
+          return setProblem("nextAction");
         if (result.error === "note_too_long") return setProblem("note");
         throw new Error(result.error);
       }

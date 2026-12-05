@@ -1,6 +1,6 @@
 import { Redirect, useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import { useWindowDimensions, View } from "react-native";
+import { View } from "react-native";
 
 import { clearNeedDraft, loadNeedDraft, saveNeedDraft } from "@/domain/drafts";
 import { markBlocked } from "@/domain/usecases";
@@ -18,6 +18,7 @@ import { HIDE_ART_FROM } from "@/ui/TabScreen";
 import { Text } from "@/ui/Text";
 import { TextField } from "@/ui/TextField";
 import { TopBar } from "@/ui/TopBar";
+import { useScreen } from "@/ui/textSize";
 
 const t = strings.blocked;
 
@@ -29,21 +30,27 @@ export default function Blocked() {
   const duty = useCurrentDuty();
   const [episode] = useOpenEpisode(duty);
   const { goBack, goHome } = useCloseFlow();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useScreen();
   // Half-typed words from before the app closed, for this attempt only.
   const [need, setNeed] = useState(() =>
-    ctx && episode ? (loadNeedDraft(ctx.db, ctx.ownerId, episode.id) ?? "") : "",
+    ctx && episode
+      ? (loadNeedDraft(ctx.db, ctx.ownerId, episode.id) ?? "")
+      : "",
   );
   const [error, setError] = useState<string>();
   const saving = useRef(false);
 
   if (!ctx || !duty || !episode) return <Redirect href="/" />;
-  if (episode.barrier !== "missing_resource") return <Redirect href="/barrier" />;
+  if (episode.barrier !== "missing_resource")
+    return <Redirect href="/barrier" />;
 
   function keep(text: string) {
     if (!ctx || !episode) return;
     try {
-      saveNeedDraft(ctx.db, ctx.ownerId, ctx.now, { episodeId: episode.id, need: text });
+      saveNeedDraft(ctx.db, ctx.ownerId, ctx.now, {
+        episodeId: episode.id,
+        need: text,
+      });
     } catch (cause) {
       // Typing carries on; only the safety copy is missed.
       if (__DEV__) console.error("Draft didn't save", cause);
@@ -98,7 +105,11 @@ export default function Blocked() {
       </View>
       <View className="gap-6 px-2 pt-6">
         <View className="px-1">
-          <SuggestionNote ctx={ctx} episodeId={episode.id} wording={t.suggestions} />
+          <SuggestionNote
+            ctx={ctx}
+            episodeId={episode.id}
+            wording={t.suggestions}
+          />
         </View>
         <TextField
           label={t.need}

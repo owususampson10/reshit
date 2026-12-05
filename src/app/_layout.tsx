@@ -7,11 +7,15 @@ import { useCallback, useEffect, useState } from "react";
 
 import { DbProvider } from "@/db/provider";
 import { useReminders } from "@/features/cue/reminders";
-import { ProfileProvider, useProfile } from "@/features/profile/ProfileProvider";
+import {
+  ProfileProvider,
+  useProfile,
+} from "@/features/profile/ProfileProvider";
 import { useCtx } from "@/features/profile/useCtx";
 import { fonts } from "@/ui/fonts";
 import { Splash } from "@/ui/Splash";
 import { SPLASH_MS } from "@/ui/splash-time";
+import { TextSizeProvider } from "@/ui/textSize";
 import { ThemeProvider, useTheme } from "@/ui/theme";
 import { TransitionProvider } from "@/ui/Transition";
 
@@ -67,16 +71,18 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider>
-      <TransitionProvider>
-        <DbProvider onSettled={onDbSettled}>
-          {fontsSettled ? (
-            <ProfileProvider>
-              <Screens />
-            </ProfileProvider>
-          ) : null}
-        </DbProvider>
-        {ready ? null : <Splash />}
-      </TransitionProvider>
+      <TextSizeProvider>
+        <TransitionProvider>
+          <DbProvider onSettled={onDbSettled}>
+            {fontsSettled ? (
+              <ProfileProvider>
+                <Screens />
+              </ProfileProvider>
+            ) : null}
+          </DbProvider>
+          {ready ? null : <Splash />}
+        </TransitionProvider>
+      </TextSizeProvider>
     </ThemeProvider>
   );
 }

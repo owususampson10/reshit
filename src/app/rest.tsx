@@ -1,6 +1,6 @@
 import { Redirect, useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import { AccessibilityInfo, useWindowDimensions, View } from "react-native";
+import { AccessibilityInfo, View } from "react-native";
 
 import { recordOutcome } from "@/domain/usecases";
 import { useCurrentDuty } from "@/features/duty/useCurrentDuty";
@@ -16,6 +16,7 @@ import { Screen } from "@/ui/Screen";
 import { HIDE_ART_FROM } from "@/ui/TabScreen";
 import { Text } from "@/ui/Text";
 import { TopBar } from "@/ui/TopBar";
+import { useScreen } from "@/ui/textSize";
 
 const t = strings.rest;
 
@@ -27,7 +28,7 @@ export default function Rest() {
   const duty = useCurrentDuty();
   const [episode] = useOpenEpisode(duty);
   const { goBack, goHome } = useCloseFlow();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useScreen();
   const [failed, setFailed] = useState(false);
   const saving = useRef(false);
 
@@ -38,7 +39,10 @@ export default function Rest() {
     if (!ctx || !episode || saving.current) return;
     saving.current = true;
     try {
-      const result = recordOutcome(ctx, { episodeId: episode.id, type: "rested" });
+      const result = recordOutcome(ctx, {
+        episodeId: episode.id,
+        type: "rested",
+      });
       if (!result.ok) throw new Error(result.error);
       goHome();
     } catch (cause) {
@@ -78,7 +82,11 @@ export default function Rest() {
         </Text>
       </View>
       <View className="px-3 pt-6">
-        <SuggestionNote ctx={ctx} episodeId={episode.id} wording={t.suggestions} />
+        <SuggestionNote
+          ctx={ctx}
+          episodeId={episode.id}
+          wording={t.suggestions}
+        />
       </View>
     </Screen>
   );

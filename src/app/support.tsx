@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
-import { AccessibilityInfo, useWindowDimensions, View } from "react-native";
+import { AccessibilityInfo, View } from "react-native";
 
 import {
   declineSupportOffer,
@@ -22,6 +22,7 @@ import { Screen } from "@/ui/Screen";
 import { HIDE_ART_FROM } from "@/ui/TabScreen";
 import { Text } from "@/ui/Text";
 import { TopBar } from "@/ui/TopBar";
+import { useScreen } from "@/ui/textSize";
 
 const t = strings.support;
 
@@ -36,7 +37,7 @@ export default function Support() {
   const ctx = useCtx();
   const [{ level: current, offer }] = useSupport();
   const { offer: fromOffer } = useLocalSearchParams<{ offer?: string }>();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useScreen();
   const [picked, setPicked] = useState<SupportLevel | null>(null);
   const [notSaved, setNotSaved] = useState(false);
   const saving = useRef(false);
@@ -52,7 +53,8 @@ export default function Support() {
       if (answersOffer && level === current) {
         const result = declineSupportOffer(ctx);
         // "no_offer": it was already answered or isn't due; nothing to keep.
-        if (!result.ok && result.error !== "no_offer") throw new Error(result.error);
+        if (!result.ok && result.error !== "no_offer")
+          throw new Error(result.error);
       } else {
         const result = setSupportLevel(ctx, {
           level,

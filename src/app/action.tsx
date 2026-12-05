@@ -1,6 +1,6 @@
 import { Redirect, useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import { AccessibilityInfo, useWindowDimensions, View } from "react-native";
+import { AccessibilityInfo, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
 import { changePlan, confirmStart, planFor } from "@/domain/usecases";
@@ -21,6 +21,7 @@ import { useDesignScale } from "@/ui/scale";
 import { HIDE_ART_FROM } from "@/ui/TabScreen";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
+import { useScreen } from "@/ui/textSize";
 
 const t = strings.action;
 
@@ -37,7 +38,7 @@ export default function ActionMode() {
   const router = useRouter();
   const { colors } = useTheme();
   const scale = useDesignScale();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useScreen();
   const [plan] = useState(() =>
     ctx && episode ? planFor(ctx, { episodeId: episode.id }) : null,
   );
@@ -99,10 +100,7 @@ export default function ActionMode() {
             </Text>
           ) : null}
           {started ? (
-            <Button
-              label={t.finish}
-              onPress={() => router.push("/outcome")}
-            />
+            <Button label={t.finish} onPress={() => router.push("/outcome")} />
           ) : (
             <>
               <Button label={t.started} onPress={confirm} />

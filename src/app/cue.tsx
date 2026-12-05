@@ -1,6 +1,6 @@
 import { Redirect } from "expo-router";
 import { useRef, useState } from "react";
-import { AccessibilityInfo, TextInput, useWindowDimensions, View } from "react-native";
+import { AccessibilityInfo, TextInput, View } from "react-native";
 
 import { cueDate, localDay, localTime, parseDay, thenPart } from "@/domain/cue";
 import {
@@ -19,7 +19,13 @@ import {
   scheduleReminder,
 } from "@/device/notifications";
 import { cuePassed } from "@/domain/resume";
-import { chooseCue, hasReminder, keepReminder, planFor, reminderAt } from "@/domain/usecases";
+import {
+  chooseCue,
+  hasReminder,
+  keepReminder,
+  planFor,
+  reminderAt,
+} from "@/domain/usecases";
 import { useCurrentDuty } from "@/features/duty/useCurrentDuty";
 import { CueTimeRow } from "@/features/cue/CueTimeRow";
 import { ReminderRow } from "@/features/cue/ReminderRow";
@@ -40,6 +46,7 @@ import { HIDE_ART_FROM } from "@/ui/TabScreen";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
 import { TopBar } from "@/ui/TopBar";
+import { useChosenTextStyle, useScreen } from "@/ui/textSize";
 
 const t = strings.cue;
 type CueError = keyof typeof t.errors;
@@ -70,7 +77,8 @@ export default function Cue() {
   const duty = useCurrentDuty();
   const [episode] = useOpenEpisode(duty);
   const { goBack, goHome } = useCloseFlow();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useScreen();
+  const situationSize = useChosenTextStyle("heading");
   const scale = useDesignScale();
   const theme = useTheme();
   // The step comes from First action: its half-typed words, else its saved plan.
@@ -79,7 +87,9 @@ export default function Cue() {
     const kept = loadPlanDraft(ctx.db, ctx.ownerId, episode.id);
     if (kept) return kept;
     const plan = planFor(ctx, { episodeId: episode.id });
-    return plan ? { action: plan.actionText, startSignal: plan.startSignal } : null;
+    return plan
+      ? { action: plan.actionText, startSignal: plan.startSignal }
+      : null;
   });
   // This cue's half-done answers, else the one saved before, else nothing.
   const [cue, setCue] = useState<CueDraft>(() => {
@@ -89,18 +99,24 @@ export default function Cue() {
     if (kept) return kept;
     const plan = planFor(ctx, { episodeId: episode.id });
     // A time that has passed can't be saved again: the user picks a new one.
-    const cueAt = plan?.cueAt && !cuePassed(plan.cueAt, ctx.now()) ? plan.cueAt : null;
+    const cueAt =
+      plan?.cueAt && !cuePassed(plan.cueAt, ctx.now()) ? plan.cueAt : null;
     const at = cueAt ? cueDate(cueAt) : null;
     return {
       cueText: plan?.cueText ?? "",
       date: at ? localDay(at.day) : "",
       time: at?.time ? localTime(at.day) : "",
-      reminder: cueAt && hasReminder(ctx, { episodeId: episode.id }) ? "on" : "",
+      reminder:
+        cueAt && hasReminder(ctx, { episodeId: episode.id }) ? "on" : "",
     };
   });
   const [open, setOpen] = useState<Open>(null);
-  const [error, setError] = useState<CueError | "notSaved" | "reminderNotSet" | null>(null);
-  const [reminderNotice, setReminderNotice] = useState<"denied" | "web" | null>(null);
+  const [error, setError] = useState<
+    CueError | "notSaved" | "reminderNotSet" | null
+  >(null);
+  const [reminderNotice, setReminderNotice] = useState<"denied" | "web" | null>(
+    null,
+  );
   const [suggestedTime] = useState(nextHalfHour);
   const saving = useRef(false);
 
@@ -114,7 +130,10 @@ export default function Cue() {
     setCue(value);
     setError(null);
     try {
-      saveCueDraft(ctx.db, ctx.ownerId, ctx.now, { episodeId: episode.id, ...value });
+      saveCueDraft(ctx.db, ctx.ownerId, ctx.now, {
+        episodeId: episode.id,
+        ...value,
+      });
     } catch (cause) {
       if (__DEV__) console.error("Draft didn't save", cause);
     }
@@ -146,7 +165,11 @@ export default function Cue() {
     const at = reminderAt(ctx, cueAt);
     if (!at.ok) throw new Error(at.error);
     const id = await scheduleReminder(episodeId, at.value);
-    const kept = keepReminder(ctx, { episodeId, notificationId: id, fireAt: at.value });
+    const kept = keepReminder(ctx, {
+      episodeId,
+      notificationId: id,
+      fireAt: at.value,
+    });
     if (!kept.ok) {
       await cancelReminders([id]);
       throw new Error(kept.error);
@@ -245,7 +268,11 @@ export default function Cue() {
             <Art name="cue" />
             <View
               className="absolute"
-              style={{ left: 93 * scale, top: 51 * scale, transform: [{ scaleX: -1 }] }}
+              style={{
+                left: 93 * scale,
+                top: 51 * scale,
+                transform: [{ scaleX: -1 }],
+              }}
             >
               <Spark size={40 * scale} />
             </View>
@@ -266,13 +293,14 @@ export default function Cue() {
         </Text>
       </View>
       <View className="px-2 pt-6">
-        <View
-          style={SMOOTH}
-          className="rounded-xl bg-lilac-strong px-6 py-6"
-        >
+        <View style={SMOOTH} className="rounded-xl bg-lilac-strong px-6 py-6">
           <TextInput
             accessibilityLabel={t.situation}
-            accessibilityHint={error === "cue_empty" || error === "cue_too_long" ? t.errors[error] : undefined}
+            accessibilityHint={
+              error === "cue_empty" || error === "cue_too_long"
+                ? t.errors[error]
+                : undefined
+            }
             value={cue.cueText}
             onChangeText={(cueText) => edit({ cueText })}
             placeholder={t.situationPlaceholder}
@@ -283,6 +311,8 @@ export default function Cue() {
             // One line to start with; it grows as the words wrap.
             numberOfLines={1}
             scrollEnabled={false}
+            allowFontScaling={!situationSize}
+            style={situationSize ?? undefined}
             className="type-heading p-0 text-ink"
           />
           <Text variant="heading" color="ink">
@@ -322,23 +352,26 @@ export default function Cue() {
         />
         {/* Reminders are part of Guided only (RS11). */}
         {support.level === "guided" ? (
-        <ReminderRow
-          label={t.reminder}
-          on={cue.reminder === "on"}
-          onChange={switchReminder}
-          notice={
-            reminderNotice === "denied"
-              ? t.reminderDenied
-              : reminderNotice === "web"
-                ? t.reminderWeb
+          <ReminderRow
+            label={t.reminder}
+            on={cue.reminder === "on"}
+            onChange={switchReminder}
+            notice={
+              reminderNotice === "denied"
+                ? t.reminderDenied
+                : reminderNotice === "web"
+                  ? t.reminderWeb
+                  : null
+            }
+            action={
+              reminderNotice === "denied"
+                ? {
+                    label: t.openSettings,
+                    onPress: () => void openPhoneSettings(),
+                  }
                 : null
-          }
-          action={
-            reminderNotice === "denied"
-              ? { label: t.openSettings, onPress: () => void openPhoneSettings() }
-              : null
-          }
-        />
+            }
+          />
         ) : null}
       </View>
     </Screen>

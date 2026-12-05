@@ -1,6 +1,6 @@
 import { Redirect, useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useRef, useState } from "react";
-import { AccessibilityInfo, useWindowDimensions, View } from "react-native";
+import { AccessibilityInfo, View } from "react-native";
 
 import { BARRIERS, type Barrier } from "@/domain/barriers";
 import { chooseBarrier } from "@/domain/usecases";
@@ -16,6 +16,7 @@ import { Screen } from "@/ui/Screen";
 import { HIDE_ART_FROM } from "@/ui/TabScreen";
 import { Text } from "@/ui/Text";
 import { TopBar } from "@/ui/TopBar";
+import { useScreen } from "@/ui/textSize";
 
 const t = strings.barrier;
 
@@ -31,7 +32,7 @@ export default function BarrierScreen() {
   const ctx = useCtx();
   const duty = useCurrentDuty();
   const [episode, setEpisode] = useOpenEpisode(duty);
-  const window = useWindowDimensions();
+  const window = useScreen();
   const columns = barrierColumns(window);
   const [failed, setFailed] = useState(false);
   // A fast double tap must not push the next screen twice.

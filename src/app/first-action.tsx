@@ -1,11 +1,6 @@
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import {
-  AccessibilityInfo,
-  useWindowDimensions,
-  View,
-  type TextInputInstance,
-} from "react-native";
+import { AccessibilityInfo, View, type TextInputInstance } from "react-native";
 
 import {
   clearPlanDraft,
@@ -30,6 +25,7 @@ import { HIDE_ART_FROM } from "@/ui/TabScreen";
 import { Text } from "@/ui/Text";
 import { TextField } from "@/ui/TextField";
 import { TopBar } from "@/ui/TopBar";
+import { useScreen } from "@/ui/textSize";
 
 const t = strings.firstAction;
 type Errors = { action?: string; startSignal?: string; form?: string };
@@ -42,7 +38,7 @@ export default function FirstAction() {
   const [episode] = useOpenEpisode(duty);
   const { goBack, goHome } = useCloseFlow();
   const router = useRouter();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useScreen();
   // Only the exact value from "Do a smaller part" turns the prompt on.
   const { smaller } = useLocalSearchParams<{ smaller?: string }>();
   const [asking, setAsking] = useState(smaller === "1");
@@ -52,7 +48,10 @@ export default function FirstAction() {
     const kept = loadPlanDraft(ctx.db, ctx.ownerId, episode.id);
     if (kept) return kept;
     const plan = planFor(ctx, { episodeId: episode.id });
-    return { action: plan?.actionText ?? "", startSignal: plan?.startSignal ?? "" };
+    return {
+      action: plan?.actionText ?? "",
+      startSignal: plan?.startSignal ?? "",
+    };
   });
   const [errors, setErrors] = useState<Errors>({});
   const actionRef = useRef<TextInputInstance>(null);
@@ -69,7 +68,10 @@ export default function FirstAction() {
     setText(next);
     setErrors((now) => ({ ...now, [field]: undefined, form: undefined }));
     try {
-      savePlanDraft(ctx.db, ctx.ownerId, ctx.now, { episodeId: episode.id, ...next });
+      savePlanDraft(ctx.db, ctx.ownerId, ctx.now, {
+        episodeId: episode.id,
+        ...next,
+      });
     } catch (cause) {
       // Typing carries on; only the safety copy is missed.
       if (__DEV__) console.error("Draft didn't save", cause);
@@ -94,7 +96,9 @@ export default function FirstAction() {
     if (action.ok && signal.ok) return true;
     setErrors({
       action: action.ok ? undefined : t.errors[`action_${action.error}`],
-      startSignal: signal.ok ? undefined : t.errors[`start_signal_${signal.error}`],
+      startSignal: signal.ok
+        ? undefined
+        : t.errors[`start_signal_${signal.error}`],
     });
     // A quiet message under a box is easy to miss: buzz, and jump to the
     // first one that needs words.
@@ -107,7 +111,10 @@ export default function FirstAction() {
   function chooseCue() {
     if (!ctx || !episode || !checked()) return;
     try {
-      savePlanDraft(ctx.db, ctx.ownerId, ctx.now, { episodeId: episode.id, ...text });
+      savePlanDraft(ctx.db, ctx.ownerId, ctx.now, {
+        episodeId: episode.id,
+        ...text,
+      });
     } catch (cause) {
       if (__DEV__) console.error("Draft didn't save", cause);
       setErrors({ form: strings.common.notSaved });
@@ -123,7 +130,10 @@ export default function FirstAction() {
     try {
       const began = __DEV__ ? performance.now() : 0;
       const result = startPlan(ctx, { episodeId: episode.id, ...text });
-      if (__DEV__) console.log(`Start now saved in ${Math.round(performance.now() - began)} ms`);
+      if (__DEV__)
+        console.log(
+          `Start now saved in ${Math.round(performance.now() - began)} ms`,
+        );
       if (!result.ok) throw new Error(result.error);
       // The step is saved, so its words aren't a draft any more. A "what you
       // need" note stays: starting anyway doesn't mean it's no longer missing.
@@ -147,7 +157,9 @@ export default function FirstAction() {
       top={<TopBar onBack={goBack} onCancel={cancel} />}
       footer={
         <>
-          {errors.form ? <Text className="text-center">{errors.form}</Text> : null}
+          {errors.form ? (
+            <Text className="text-center">{errors.form}</Text>
+          ) : null}
           <Button label={t.start} onPress={start} />
           <Button kind="secondary" label={t.smaller} onPress={askSmaller} />
           {/* Independent has no prompts, so no cue step (RS11). */}

@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
-import { useWindowDimensions, View } from "react-native";
+import { View } from "react-native";
 
 import { Art } from "@/ui/Art";
 import { Panel } from "@/ui/Panel";
 import { HIDE_ART_FROM } from "@/ui/TabScreen";
 import { Text } from "@/ui/Text";
+import { useScreen } from "@/ui/textSize";
 
 type Props = {
   /** Small words above the title, such as "Your task". */
@@ -19,7 +20,7 @@ type Props = {
 
 /** The task card of Now and Resume: title with the desk picture, a line, then the step. */
 export function TaskCard({ caption, title, label, body, children }: Props) {
-  const showArt = useWindowDimensions().fontScale < HIDE_ART_FROM;
+  const showArt = useScreen().fontScale < HIDE_ART_FROM;
   return (
     <Panel>
       <View className="min-h-art justify-start">
@@ -34,7 +35,12 @@ export function TaskCard({ caption, title, label, body, children }: Props) {
               {caption}
             </Text>
           ) : null}
-          <Text heading variant="title" color="ink" className={showArt ? "max-w-title" : ""}>
+          <Text
+            heading
+            variant="title"
+            color="ink"
+            className={showArt ? "max-w-title" : ""}
+          >
             {title}
           </Text>
         </View>
