@@ -11,6 +11,7 @@ import { strings } from "@/strings/en";
 import { SMOOTH } from "@/ui/corners";
 import { haptic } from "@/ui/feedback";
 import { Icon } from "@/ui/Icon";
+import { Notice } from "@/ui/Notice";
 import { Panel } from "@/ui/Panel";
 import { Screen } from "@/ui/Screen";
 import { Text } from "@/ui/Text";
@@ -102,14 +103,7 @@ export default function QuietHoursScreen() {
         </Panel>
         {time("start", t.from)}
         {time("end", t.to)}
-        {problem ? (
-          <View className="flex-row items-start gap-2 px-3">
-            <Icon name="info" size={20} />
-            <Text selectable variant="caption" className="flex-1">
-              {problem}
-            </Text>
-          </View>
-        ) : null}
+        {problem ? <Notice>{problem}</Notice> : null}
       </View>
       <View
         style={SMOOTH}
