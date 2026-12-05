@@ -2,6 +2,7 @@ import { StatusBar } from "expo-status-bar";
 import { vars } from "nativewind";
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -9,6 +10,8 @@ import {
   type ReactNode,
 } from "react";
 import { Appearance, Platform, useColorScheme, View } from "react-native";
+
+import { readPref, writePref } from "@/device/prefs";
 
 import { colors, type ColorName, type ThemeName } from "./tokens";
 
@@ -42,13 +45,22 @@ const toVars = (theme: ThemeName) =>
 
 const themeVars = { light: toVars("light"), dark: toVars("dark") };
 
-/**
- * Gives every colour class its value. Opens in Light, as in the Settings design.
- * Task 24 makes the choice survive a restart.
- */
+const PREFERENCES: readonly ThemePreference[] = ["light", "dark", "system"];
+
+/** The saved choice, or Light: the app opens in Light, as in the design. */
+function savedPreference(): ThemePreference {
+  const saved = readPref("theme");
+  return PREFERENCES.find((p) => p === saved) ?? "light";
+}
+
+/** Gives every colour class its value, and keeps the user's choice. */
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
-  const [preference, setPreference] = useState<ThemePreference>("light");
+  const [preference, setChosen] = useState<ThemePreference>(savedPreference);
+  const setPreference = useCallback((next: ThemePreference) => {
+    setChosen(next);
+    writePref("theme", next);
+  }, []);
   const followed = system === "dark" ? "dark" : "light";
   const theme = preference === "system" ? followed : preference;
 
@@ -62,7 +74,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(
     () => ({ theme, colors: colors[theme], preference, setPreference }),
-    [theme, preference],
+    [theme, preference, setPreference],
   );
 
   return (

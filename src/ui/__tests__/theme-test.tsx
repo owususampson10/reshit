@@ -112,3 +112,45 @@ test("keyboards and alerts get the same choice", async () => {
   await choose("system");
   expect(setNative).toHaveBeenLastCalledWith("unspecified");
 });
+
+describe("the choice survives a restart", () => {
+  // The fake store in __mocks__/expo-sqlite/kv-store.ts.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { store } = require("expo-sqlite/kv-store");
+
+  test("Dark is still chosen after the app is closed and opened", async () => {
+    const first = await render(app);
+    await choose("dark");
+    await first.unmount();
+    await render(app);
+    shows(`dark dark ${colors.dark["bg-screen"]}`);
+  });
+
+  test("System is kept too, and still follows the phone", async () => {
+    mockSystem.mockReturnValue("dark");
+    const first = await render(app);
+    await choose("system");
+    await first.unmount();
+    await render(app);
+    shows(`system dark ${colors.dark["bg-screen"]}`);
+  });
+
+  test("with nothing saved, or something unreadable, it opens in Light", async () => {
+    store.values.set("theme", "purple");
+    await render(app);
+    shows(`light light ${colors.light["bg-screen"]}`);
+  });
+
+  test("a store that can't be read still opens in Light", async () => {
+    store.failNext = true;
+    await render(app);
+    shows(`light light ${colors.light["bg-screen"]}`);
+  });
+
+  test("a choice that can't be saved still changes the screen", async () => {
+    await render(app);
+    store.failNext = true;
+    await choose("dark");
+    shows(`dark dark ${colors.dark["bg-screen"]}`);
+  });
+});
