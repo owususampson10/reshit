@@ -15,6 +15,20 @@
       "when": 1796278746420,
       "tag": "0001_reminders",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796443636171,
+      "tag": "0002_return_message",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796500657239,
+      "tag": "0003_support_offer",
+      "breakpoints": true
     }
   ]
 }

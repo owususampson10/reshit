@@ -17,6 +17,7 @@
       "primary-text": "#00625a",
       "primary-tint": "#e3f0ec",
       "primary-tint-strong": "#d3eae5",
+      "radio-on": "#0F766E",
       "chart-line": "#008f72",
       "lilac": "#f5e1fa",
       "lilac-soft": "#f3e8f8",
@@ -48,6 +49,7 @@
       "primary-text": "#8fe3d3",
       "primary-tint": "#173330",
       "primary-tint-strong": "#1e4440",
+      "radio-on": "#8fe3d3",
       "chart-line": "#4fd1b4",
       "lilac": "#3a2546",
       "lilac-soft": "#2d2136",
@@ -82,6 +84,12 @@
       "lineHeight": 37,
       "letterSpacing": 0
     },
+    "banner-title": {
+      "fontFamily": "Nunito_900Black",
+      "fontSize": 36,
+      "lineHeight": 40,
+      "letterSpacing": 0
+    },
     "heading": {
       "fontFamily": "Nunito_800ExtraBold",
       "fontSize": 26,
@@ -92,6 +100,12 @@
       "fontFamily": "Nunito_800ExtraBold",
       "fontSize": 26,
       "lineHeight": 30,
+      "letterSpacing": 0
+    },
+    "button-large": {
+      "fontFamily": "Nunito_800ExtraBold",
+      "fontSize": 30,
+      "lineHeight": 34,
       "letterSpacing": 0
     },
     "button-secondary": {
@@ -158,6 +172,12 @@
       "fontFamily": "Nunito_500Medium",
       "fontSize": 18,
       "lineHeight": 24,
+      "letterSpacing": 0
+    },
+    "subtitle-lg": {
+      "fontFamily": "Nunito_500Medium",
+      "fontSize": 21,
+      "lineHeight": 26,
       "letterSpacing": 0
     },
     "question": {

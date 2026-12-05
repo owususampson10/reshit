@@ -69,15 +69,46 @@ export async function scheduleReminder(episodeId: string, at: Date): Promise<str
   });
 }
 
-export type Scheduled = { id: string; episodeId: string | null };
+export type Scheduled = { id: string; episodeId: string | null; kind?: "return" };
 
 export async function scheduledReminders(): Promise<Scheduled[]> {
   if (!remindersSupported) return [];
   const all = await Notifications.getAllScheduledNotificationsAsync();
   return all.map((request) => {
     const id = request.content.data?.episodeId;
-    return { id: request.identifier, episodeId: typeof id === "string" ? id : null };
+    const episodeId = typeof id === "string" ? id : null;
+    return request.content.data?.kind === "return"
+      ? { id: request.identifier, episodeId, kind: "return" }
+      : { id: request.identifier, episodeId };
   });
+}
+
+/** One fixed id, so a new return message always replaces the old one. */
+const RETURN_ID = "return-message";
+
+/** Whether reminders are already allowed. Never asks. */
+export async function remindersAllowed(): Promise<boolean> {
+  if (!remindersSupported) return false;
+  return read(await Notifications.getPermissionsAsync()).granted;
+}
+
+/**
+ * The one gentle message after a quiet week. Same plain words for everyone,
+ * nothing about the task, and no repeat: it is set again only when the app
+ * is opened.
+ */
+export async function scheduleReturnMessage(at: Date): Promise<void> {
+  await ensureChannel();
+  await Notifications.scheduleNotificationAsync({
+    identifier: RETURN_ID,
+    content: { title: "Reshit", body: "Whenever you're ready, one small step is waiting.", data: { kind: "return" } },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL },
+  });
+}
+
+export async function cancelReturnMessage(): Promise<void> {
+  if (!remindersSupported) return;
+  await Notifications.cancelScheduledNotificationAsync(RETURN_ID);
 }
 
 export async function cancelReminders(ids: readonly string[]) {

@@ -104,6 +104,16 @@ export function insertProfile(
   return queue(w, "support_pref", record);
 }
 
+export function updateProfile(
+  w: WriteContext,
+  current: SupportPref,
+  changes: Partial<Fields<SupportPref>>,
+): SupportPref {
+  const record: SupportPref = { ...current, ...changes, ...nextRevision(w, current) };
+  w.tx.update(supportPref).set(record).where(eq(supportPref.id, record.id)).run();
+  return queue(w, "support_pref", record);
+}
+
 // Duties
 
 export function findCurrentDuty(

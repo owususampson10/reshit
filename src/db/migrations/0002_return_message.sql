@@ -1,0 +1,1 @@
+ALTER TABLE `support_pref` ADD `return_message` integer DEFAULT false NOT NULL;

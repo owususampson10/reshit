@@ -1,0 +1,31 @@
+import { useCallback } from "react";
+
+import type { Duty } from "@/db/repositories";
+import { returnView, type ReturnView } from "@/domain/resume";
+import { useCtx } from "@/features/profile/useCtx";
+import { useFreshRead } from "@/ui/useFreshRead";
+
+const NOW: ReturnView = { kind: "now" };
+
+/**
+ * Whether Now shows itself or Resume. Read again each time Now is shown and
+ * each time the app comes back from the background, where a week can pass.
+ */
+export function useReturnView(duty: Duty | null): [ReturnView, () => void] {
+  const ctx = useCtx();
+  const ownerId = ctx?.ownerId;
+  const read = useCallback((): ReturnView => {
+    if (!ctx || !duty) return NOW;
+    try {
+      return returnView(ctx, { dutyId: duty.id });
+    } catch (cause) {
+      // Plain Now still works if this can't be read.
+      if (__DEV__) console.error("Couldn't read the return view", cause);
+      return NOW;
+    }
+    // ctx is rebuilt each render; the owner and duty are what matter.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ownerId, duty]);
+
+  return useFreshRead(read);
+}

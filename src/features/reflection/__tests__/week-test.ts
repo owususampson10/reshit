@@ -1,9 +1,8 @@
-import { lastSevenDays } from "../week";
+import { dayName } from "../week";
 
-test("ends on today", () => {
+test("names a saved local day", () => {
   // 6 December 2026 is a Sunday, as in the design.
-  expect(lastSevenDays(new Date(2026, 11, 6))).toEqual([
-    "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun",
-  ]);
-  expect(lastSevenDays(new Date(2026, 11, 2))[6]).toBe("Wed");
+  expect(dayName("2026-12-06")).toBe("Sun");
+  expect(dayName("2026-11-30")).toBe("Mon");
+  expect(dayName("not a day")).toBe("");
 });

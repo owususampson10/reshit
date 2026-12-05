@@ -119,12 +119,13 @@ test("Start now saves the step, starts it and opens Action mode, with Now behind
   expect(drafts()).toEqual([]);
 });
 
-test("after starting, Start now on Now reopens the step instead of an error", async () => {
+test("after starting, Continue on Now reopens the step instead of an error", async () => {
   await toFirstAction();
   await fill("Open the report", "It is open");
   await press(t.start);
   await act(async () => router.back());
-  await press("Start now");
+  // Interrupted: Now shows Resume (RS09), whose Continue reopens the step.
+  await press(strings.resume.continue);
   expect(screen).toHavePathname("/action");
   expect(screen.getByText("Open the report")).toBeOnTheScreen();
   expect(screen.queryByText(strings.common.notSaved)).toBeNull();

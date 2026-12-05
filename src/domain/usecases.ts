@@ -14,6 +14,7 @@ import {
   updateDuty,
   updateEpisode,
   updatePlan,
+  updateProfile,
   type Database,
   type Tx,
   type Duty,
@@ -33,6 +34,7 @@ import { and, eq } from "drizzle-orm";
 import { reminder } from "../db/schema";
 import { CUE_MAX, cueAtFor, tidySituation } from "./cue";
 import { reminderTime, type QuietHours } from "./reminder";
+import { remindersOn } from "./support";
 import {
   transition,
   type EpisodeEvent,
@@ -332,7 +334,8 @@ type CueError =
   | "cue_in_past"
   | "cue_invalid"
   | "reminder_needs_time"
-  | "reminder_quiet_hours";
+  | "reminder_quiet_hours"
+  | "reminder_off";
 
 function checkCue(input: CueInput, now: Date): Result<CueFields, CueError> {
   const situation = tidySituation(input.cueText);
@@ -356,6 +359,8 @@ export function chooseCue(ctx: Ctx, input: CueInput): Result<Plan, CueError> {
     const cue = checkCue(input, w.now);
     if (!cue.ok) return cue;
     if (input.reminder) {
+      // Only Guided has reminders (RS11).
+      if (!remindersOn(ctx)) return fail("reminder_off");
       const at = reminderTime(cue.value.cueAt, w.now, quietHoursOf(w.tx));
       if (!at.ok) return fail(at.error === "in_past" ? "cue_in_past" : `reminder_${at.error}`);
     }
@@ -649,6 +654,7 @@ export function keepReminder(
     const found = openEpisode(w, input.episodeId);
     if (!found.ok) return found;
     if (found.value.state !== "READY") return fail("not_allowed");
+    if (!remindersOn(ctx)) return fail("not_allowed");
     const row = {
       episodeId: input.episodeId,
       ownerId: w.ownerId,
@@ -690,10 +696,12 @@ export function reminderTapped(
  */
 export function remindersToCancel(
   ctx: Ctx,
-  scheduled: readonly { id: string; episodeId: string | null }[],
+  scheduled: readonly { id: string; episodeId: string | null; kind?: "return" }[],
 ): string[] {
   return scheduled
-    .filter(({ id, episodeId }) => {
+    .filter(({ id, episodeId, kind }) => {
+      // The return message belongs to no attempt; it looks after itself.
+      if (kind === "return") return false;
       if (!episodeId) return true;
       const kept = ctx.db
         .select()
@@ -705,4 +713,51 @@ export function remindersToCancel(
       return episode?.state !== "READY";
     })
     .map(({ id }) => id);
+}
+
+// Missed cues and coming back (RS09)
+
+/**
+ * "Remove the time" on a missed cue: the time and its reminder go, the cue's
+ * words and the step stay. Nothing new is ever scheduled in its place.
+ */
+export function removeCueTime(
+  ctx: Ctx,
+  input: { episodeId: string },
+): Result<Plan, "not_found" | "already_closed" | "not_allowed"> {
+  return inTransaction(ctx, (w) => {
+    const found = openEpisode(w, input.episodeId);
+    if (!found.ok) return found;
+    if (!beforeStart(found.value.state)) return fail("not_allowed");
+    const plan = findPlan(w.tx, found.value);
+    if (!plan) return fail("not_found");
+    w.tx.delete(reminder).where(eq(reminder.episodeId, found.value.id)).run();
+    return ok(plan.cueAt === null ? plan : updatePlan(w, plan, { cueAt: null }));
+  });
+}
+
+/** Whether the user opted in to one gentle message after a quiet week. */
+export function returnMessageWanted(ctx: Pick<Ctx, "db" | "ownerId">): boolean {
+  const profile = findProfile(ctx.db);
+  // Below Guided there are no prompts; the choice is kept for coming back.
+  return profile?.ownerId === ctx.ownerId && profile.returnMessage && profile.level === "guided";
+}
+
+export function setReturnMessage(
+  ctx: Ctx,
+  input: { on: boolean },
+): Result<true, "not_found"> {
+  return inTransaction(ctx, (w) => {
+    const profile = findProfile(w.tx);
+    if (profile?.ownerId !== w.ownerId) return fail("not_found");
+    if (profile.returnMessage !== input.on) {
+      updateProfile(w, profile, { returnMessage: input.on });
+    }
+    return ok(true);
+  });
+}
+
+/** Quiet hours, for anything the phone schedules on its own. */
+export function quietHours(ctx: Pick<Ctx, "db">): QuietHours {
+  return quietHoursOf(ctx.db);
 }

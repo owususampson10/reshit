@@ -54,15 +54,19 @@ export const requestPermissionsAsync = jest.fn(async () => {
   phone.status = phone.answer;
   return permission();
 });
-export const scheduleNotificationAsync = jest.fn(async (request: Omit<Request, "identifier">) => {
-  if (phone.failNextSchedule) {
-    phone.failNextSchedule = false;
-    throw new Error("could not schedule");
-  }
-  const identifier = `n${++phone.next}`;
-  phone.scheduled.push({ identifier, ...request });
-  return identifier;
-});
+export const scheduleNotificationAsync = jest.fn(
+  async (request: Omit<Request, "identifier"> & { identifier?: string }) => {
+    if (phone.failNextSchedule) {
+      phone.failNextSchedule = false;
+      throw new Error("could not schedule");
+    }
+    // Like the phone: a given id replaces whatever was scheduled under it.
+    const identifier = request.identifier ?? `n${++phone.next}`;
+    phone.scheduled = phone.scheduled.filter((r) => r.identifier !== identifier);
+    phone.scheduled.push({ ...request, identifier });
+    return identifier;
+  },
+);
 export const getAllScheduledNotificationsAsync = jest.fn(async () => [...phone.scheduled]);
 export const cancelScheduledNotificationAsync = jest.fn(async (id: string) => {
   phone.scheduled = phone.scheduled.filter((r) => r.identifier !== id);

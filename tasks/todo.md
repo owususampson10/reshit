@@ -156,23 +156,38 @@ Details, rules and risks: `tasks/plan.md`
   - Choices made (Claude): a reminder needs a time; a time in quiet hours is refused, not moved; Start now cancels the reminder (the cue stays); the switch starts off though the picture shows it on (rule wins); hiding it at Light/Independent waits for Task 23; Delete (Task 25) must also cancel every reminder
   - For later: Task 25 deletes `reminder` rows before `rescue_episode` (no cascade). Task 22: rest, blocked and archived closes can carry `promptSource: "cue"`, so "starts without a reminder" must count only real starts. Android without exact alarms delivers a reminder a few minutes late (checked in expo-notifications' Android code)
   - Phone-only checks (Checkpoint 4): a reminder going off, tapping it, Android channel. In Expo Go it shows as coming from Expo Go
+  - Passed on iPhone 2026-12-05: reminder arrives and opens Now (app open and force-quit), Start now cancels it, denied path shows the note and Open settings. Android still unchecked
 
-- [ ] **Task 21: Resume and missed cues: RS09** (M). Depends: 18, 20.
-  - [ ] Interrupted → "Continue where you left off."; after 7 days away → one next action, no backlog
-  - [ ] Missed cue → offer new cue or remove; never more reminders
-  - [ ] At most one opted-in return message after a quiet week
+- [x] **Task 21: Resume and missed cues: RS09** (M). Depends: 18, 20.
+  - [x] Interrupted → "Continue where you left off."; after 7 days away → one next action, no backlog
+  - [x] Missed cue → offer new cue or remove; never more reminders
+  - [x] At most one opted-in return message after a quiet week
+  - Files: `src/domain/resume.ts`, `src/features/resume/*`, `src/features/duty/TaskCard.tsx`, `src/features/cue/reminders.ts`, migration `0002_return_message` + tests
+  - Choices made (Claude): Resume is a version of the Now tab, not its own screen (the picture shows the Now tab selected). It shows when a step is active or started, when a waiting step's cue time has passed, or after 7 days with nothing saved. "Away" is counted from the last thing saved, so just opening the app doesn't reset it. Continue does what Now's Start now does. The missed-cue note (no picture shows it) sits under "No backlog to clear." with *Set a new time* and *Remove the time*; removing keeps the cue's words and the step. A timed cue is "missed" only 60 minutes after its time, and never once its reminder was tapped. The return message is pushed a week ahead each time the app is opened, moved out of quiet hours, and only set if the user opted in and the phone already allows reminders
+  - For later: the return-message switch has no place yet; Task 24 (Notifications page) must add it. Until then it can't be switched on. Task 25 must also cancel the return message
+  - Phone-only checks (Checkpoint 4): the return message going off, moving the date forward 7 days, a missed cue after a real reminder
 
 - [ ] **Checkpoint 4:** reminder allowed, denied and tapped on your iPhone; date moved forward 7 days.
 
 ## Phase 5: Reflection, support, settings
 
-- [ ] **Task 22: Reflection: RS10** (M). Depends: 18.
-  - [ ] Real 7-day counts by local day: starts, finishes, missing outcomes, starts without a reminder
-  - [ ] Chart has labels and a text version; empty week handled kindly; no scores or praise
+- [x] **Task 22: Reflection: RS10** (M). Depends: 18.
+  - [x] Real 7-day counts by local day: starts, finishes, missing outcomes, starts without a reminder
+  - [x] Chart has labels and a text version; empty week handled kindly; no scores or praise
+  - Files: `src/domain/reflection.ts`, `src/features/reflection/*`, `src/ui/useFreshRead.ts`, `(tabs)/reflection.tsx` + tests
+  - Choices made (Claude): the week is today plus the 6 days before, from local midnight. A start counts on the local day of its confirmed start (`started_at`); a finish on the day it was recorded. "Without a reminder" means not from a tapped reminder, so cue starts count. "Missing outcomes" shows as "N starts with no outcome yet", a 4th row only when above 0 (not in the picture; the rule wins). An empty week says "Nothing here this week, and that's okay." A failed read says so with Try again, never zeros
+  - Checked: about 2 ms for a year of data (1,000 attempts), every lookup on an index. Tests pass in Pacific/Auckland, America/Los_Angeles and UTC. The 4th row checked at 404 px: lines up with the others; Review support still reachable by scrolling. The empty-week line hides when anything finished this week, even from an older start
+  - For later: *Review support* still does nothing until Task 23. The picture's heavier Fri/Sat/Sun labels aren't tied to any data, so the labels stay as they were
+  - Phone-only checks: large text and VoiceOver on Reflection; the day rolling over at midnight with the app open
 
-- [ ] **Task 23: Support level: RS11** (M). Depends: 20, 22.
-  - [ ] Guided/Light/Independent change what's shown; each change records where it came from
-  - [ ] After 3 confirmed starts: one offer. Declining keeps the level. Never automatic
+- [x] **Task 23: Support level: RS11** (M). Depends: 20, 22.
+  - [x] Guided/Light/Independent change what's shown; each change records where it came from
+  - [x] After 3 confirmed starts: one offer. Declining keeps the level. Never automatic
+  - Files: `src/domain/support.ts`, `src/features/support/*`, `src/app/support.tsx`, migration `0003_support_offer`, changes in `usecases.ts`, `startRoute.ts`, `cue.tsx`, `first-action.tsx`, `(tabs)/reflection.tsx`, `(tabs)/settings.tsx`, `Art.tsx`, tokens (`subtitle-lg`, `radio`) + tests
+  - Choices made (Claude): Guided = barrier questions, cue and reminders. Light = cue only, no barrier questions, no reminders. Independent = no barrier questions, no cue step, no reminders. The return message only at Guided (the opt-in is kept). Leaving Guided drops reminders not yet gone off; a tapped one stays as the record. The offer counts confirmed starts since the level was last set and comes once per level. From the offer, saving the same level is "no thanks"; Back is no answer. The Reflection banner shows only when an offer is due (the picture always shows it; the rule wins); at Light it says "Ready for fewer prompts?". Support level opens with the current level chosen. A Settings row (under Quiet hours, not in `12_Settings.png`) opens it until Task 24's page. Chosen radio uses a new `radio-on` colour: the picture's green in Light, a lighter green in Dark (7.2:1; `primary` there was 1.96:1)
+  - Checked: the offer query takes about 3.5 ms with 1,000 attempts (owner index). At 404 px against `11_Support_Level.png`: cards and note within about 12 px, text widths within about 5 px. The Save button sits about 30 px lower (the shared button). The illustration keeps the person's real shape (the picture stretches her)
+  - For later: Task 24 must keep the Support level row. Task 25 deletes must include `level_set_at` and `offer_declined_at`. One full-suite run had `outcome-test.tsx` fail once and pass on rerun (timing under load)
+  - Phone-only checks: VoiceOver reads each level as a radio button, checked or not; Android ← arrow and press feel; large text on Support level; the return message gone after leaving Guided
 
 - [ ] **Task 24: Settings display: RS12** (M). Depends: 9, 20.
   - [ ] Theme, text size (follows phone by default), notifications + test reminder, quiet hours; all survive restart

@@ -178,7 +178,8 @@ describe("after the app closes", () => {
   test("an active step reopens in Action mode from Now", async () => {
     await toAction();
     await open("/");
-    await press("Start now");
+    // Interrupted: Now shows Resume (RS09).
+    await press(strings.resume.continue);
     expect(screen).toHavePathname("/action");
     expect(button(t.started)).toBeOnTheScreen();
   });
@@ -187,7 +188,8 @@ describe("after the app closes", () => {
     await toAction();
     await press(t.started);
     await open("/");
-    await press("Start now");
+    // Interrupted: Now shows Resume (RS09).
+    await press(strings.resume.continue);
     expect(screen).toHavePathname("/action");
     expect(button(t.started)).toBeNull();
     expect(button(t.finish)).toBeOnTheScreen();
@@ -250,7 +252,8 @@ describe("the timer", () => {
     await act(async () => router.back());
     expect(screen).toHavePathname("/");
     await act(async () => jest.advanceTimersByTime(60_000));
-    await press("Start now");
+    // Interrupted: Now shows Resume (RS09).
+    await press(strings.resume.continue);
     expect(screen).toHavePathname("/action");
     expect(timer().props.value).toBe(true);
     expect(screen.getByText("03:30")).toBeOnTheScreen();
@@ -263,7 +266,8 @@ describe("the timer", () => {
     await act(async () => jest.advanceTimersByTime(5 * 60_000));
     expect(screen.getByText("00:00")).toBeOnTheScreen();
     await act(async () => router.back());
-    await press("Start now");
+    // Interrupted: Now shows Resume (RS09).
+    await press(strings.resume.continue);
     expect(timer().props.value).toBe(false);
     expect(screen.getByText("05:00")).toBeOnTheScreen();
   });

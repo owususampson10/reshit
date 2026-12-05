@@ -24,9 +24,12 @@ export function startAsGuest(ctx: {
       {
         level: "guided",
         supportOrigin: "default",
+        levelSetAt: null,
+        offerDeclinedAt: null,
         probeOptIn: false,
         quietHours: null,
         reminders: false,
+        returnMessage: false,
       },
     );
     return ownerId;
