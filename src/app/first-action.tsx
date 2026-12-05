@@ -17,6 +17,7 @@ import { planFor, startPlan } from "@/domain/usecases";
 import { validateAction, validateStartSignal } from "@/domain/validation";
 import { useCurrentDuty } from "@/features/duty/useCurrentDuty";
 import { useCtx } from "@/features/profile/useCtx";
+import { useSupport } from "@/features/support/useSupport";
 import { SuggestionNote } from "@/features/rescue/SuggestionNote";
 import { useCloseFlow } from "@/features/rescue/useCloseFlow";
 import { useOpenEpisode } from "@/features/rescue/useOpenEpisode";
@@ -36,6 +37,7 @@ type Errors = { action?: string; startSignal?: string; form?: string };
 // RS05.
 export default function FirstAction() {
   const ctx = useCtx();
+  const [support] = useSupport();
   const duty = useCurrentDuty();
   const [episode] = useOpenEpisode(duty);
   const { goBack, goHome } = useCloseFlow();
@@ -148,7 +150,10 @@ export default function FirstAction() {
           {errors.form ? <Text className="text-center">{errors.form}</Text> : null}
           <Button label={t.start} onPress={start} />
           <Button kind="secondary" label={t.smaller} onPress={askSmaller} />
-          <Button kind="secondary" label={t.cue} onPress={chooseCue} />
+          {/* Independent has no prompts, so no cue step (RS11). */}
+          {support.level === "independent" ? null : (
+            <Button kind="secondary" label={t.cue} onPress={chooseCue} />
+          )}
         </>
       }
     >

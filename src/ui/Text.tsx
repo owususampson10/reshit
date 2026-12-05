@@ -18,6 +18,7 @@ const VARIANTS: Record<TypeName, string> = {
   caption: "type-caption",
   lead: "type-lead",
   subtitle: "type-subtitle",
+  "subtitle-lg": "type-subtitle-lg",
   question: "type-question",
   tagline: "type-tagline",
   "tagline-small": "type-tagline-small",

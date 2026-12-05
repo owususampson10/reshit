@@ -189,6 +189,23 @@ const PIECES = {
       aspectRatio: REST_RATIO,
     },
   },
+  // 11_Support_Level.png: the thinking scene on a wide sun blob. The picture
+  // stretches the person sideways; this keeps her shape and widens the blob.
+  support: {
+    width: 404,
+    height: 180,
+    shape: {
+      path: "M8 177C4 150 8 120 30 95C60 60 110 32 170 28C230 24 300 22 345 45C380 63 398 90 398 120C398 150 394 170 390 177Z",
+      color: "sun",
+    },
+    image: {
+      source: require("../../assets/illustrations/thinking.webp"),
+      left: 68,
+      top: 3,
+      width: 262,
+      aspectRatio: 1220 / 824,
+    },
+  },
   thinking: {
     width: 404,
     height: 273,

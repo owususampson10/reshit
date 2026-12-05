@@ -20,12 +20,13 @@ There are no streaks, scores or guilt. Everything stays on your phone: no accoun
 - **Reminders:** off until you switch one on, and only then does the phone ask for permission. If you say no, your cue still works. The lock screen only ever says "You have something planned."
 - **Coming back:** after an interruption, a missed cue or a week away, Now shows one next action and "No backlog to clear." A missed cue offers a new time or none; nothing is ever re-sent on its own. One gentle return message after a quiet week, only if you switch it on (the switch arrives with Settings).
 - **Reflection:** real counts for the last 7 days (confirmed starts, finished steps, starts without a reminder), with a chart you can also hear as text. An empty week is fine; no scores or praise.
+- **Support level:** Guided, Light or Independent, changed only by you. After 3 starts the app may offer less help, once; saying no keeps your level.
 - Works offline and survives a force-quit at every step (checked on an iPhone)
 - Feels native on iPhone and Android: the phone's own switches and pickers, haptics, a gentle press-in, and Android's back arrow
 - Light, Dark and System themes, with a gentle fade between screens
 - A local database with rules that keep data safe: all-or-nothing saves, one current task, and one outcome per attempt
 
-Still to come: coming back after time away and missed cues, the real 7-day reflection, support levels, the rest of Settings, and export and delete.
+Still to come: the rest of Settings, and export and delete.
 
 ## Built with
 

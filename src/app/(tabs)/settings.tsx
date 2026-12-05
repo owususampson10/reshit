@@ -1,11 +1,14 @@
+import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 
+import { useSupport } from "@/features/support/useSupport";
 import { strings } from "@/strings/en";
 import { Art } from "@/ui/Art";
 import { SMOOTH } from "@/ui/corners";
 import { Icon, type IconName } from "@/ui/Icon";
 import { Panel } from "@/ui/Panel";
+import { PressIn } from "@/ui/PressIn";
 import { SegmentedControl } from "@/ui/SegmentedControl";
 import { TabScreen } from "@/ui/TabScreen";
 import { Text } from "@/ui/Text";
@@ -24,15 +27,17 @@ function Row({
   title,
   value,
   last = false,
+  onPress,
   children,
 }: {
   icon: IconName;
   title: string;
   value?: string;
   last?: boolean;
+  onPress?: () => void;
   children?: ReactNode;
 }) {
-  return (
+  const row = (
     <View className="flex-row items-center pl-6">
       <Icon name={icon} size={32} />
       <View
@@ -52,12 +57,23 @@ function Row({
       </View>
     </View>
   );
+  if (!onPress) return row;
+  return (
+    <PressIn
+      accessibilityRole="button"
+      accessibilityLabel={value ? `${title}, ${value}` : title}
+      onPress={onPress}
+    >
+      {row}
+    </PressIn>
+  );
 }
 
 // Tasks 20, 24 and 25 make the other rows work.
 export default function Settings() {
   const { preference, setPreference } = useTheme();
   const transition = useTransition();
+  const [support] = useSupport();
   return (
     <TabScreen art={<Art name="settings" />} artTop={24} panelTop={117}>
       <View
@@ -71,7 +87,16 @@ export default function Settings() {
       <View className="gap-3 px-1 pt-4">
         <Panel>
           <Row icon="bell" title={t.notifications} />
-          <Row icon="moon" title={t.quietHours} value={t.off} last />
+          <Row icon="moon" title={t.quietHours} value={t.off} />
+          {/* Not in 12_Settings.png. The brief needs a way to change the level
+              at any time, so it sits with the other prompt settings. */}
+          <Row
+            icon="leaf"
+            title={t.supportLevel}
+            value={strings.support.levels[support.level].name}
+            last
+            onPress={() => router.push("/support")}
+          />
         </Panel>
         <Panel>
           <Row icon="sun" title={t.theme}>

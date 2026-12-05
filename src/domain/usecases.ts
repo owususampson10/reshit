@@ -34,6 +34,7 @@ import { and, eq } from "drizzle-orm";
 import { reminder } from "../db/schema";
 import { CUE_MAX, cueAtFor, tidySituation } from "./cue";
 import { reminderTime, type QuietHours } from "./reminder";
+import { remindersOn } from "./support";
 import {
   transition,
   type EpisodeEvent,
@@ -333,7 +334,8 @@ type CueError =
   | "cue_in_past"
   | "cue_invalid"
   | "reminder_needs_time"
-  | "reminder_quiet_hours";
+  | "reminder_quiet_hours"
+  | "reminder_off";
 
 function checkCue(input: CueInput, now: Date): Result<CueFields, CueError> {
   const situation = tidySituation(input.cueText);
@@ -357,6 +359,8 @@ export function chooseCue(ctx: Ctx, input: CueInput): Result<Plan, CueError> {
     const cue = checkCue(input, w.now);
     if (!cue.ok) return cue;
     if (input.reminder) {
+      // Only Guided has reminders (RS11).
+      if (!remindersOn(ctx)) return fail("reminder_off");
       const at = reminderTime(cue.value.cueAt, w.now, quietHoursOf(w.tx));
       if (!at.ok) return fail(at.error === "in_past" ? "cue_in_past" : `reminder_${at.error}`);
     }
@@ -650,6 +654,7 @@ export function keepReminder(
     const found = openEpisode(w, input.episodeId);
     if (!found.ok) return found;
     if (found.value.state !== "READY") return fail("not_allowed");
+    if (!remindersOn(ctx)) return fail("not_allowed");
     const row = {
       episodeId: input.episodeId,
       ownerId: w.ownerId,
@@ -734,7 +739,8 @@ export function removeCueTime(
 /** Whether the user opted in to one gentle message after a quiet week. */
 export function returnMessageWanted(ctx: Pick<Ctx, "db" | "ownerId">): boolean {
   const profile = findProfile(ctx.db);
-  return profile?.ownerId === ctx.ownerId && profile.returnMessage;
+  // Below Guided there are no prompts; the choice is kept for coming back.
+  return profile?.ownerId === ctx.ownerId && profile.returnMessage && profile.level === "guided";
 }
 
 export function setReturnMessage(

@@ -68,7 +68,7 @@ This plan turns the brief's **P0 (must-have)** features into small steps that ca
 | What a blocked user needs is saved in the outcome's `note` | Chosen by Claude, not confirmed. The brief has no column for it; `next_action` stays free for Task 18 |
 | Rest and Blocked screens have no picture; they follow `05_First_Action.png`'s layout with existing pictures | Chosen by Claude, not confirmed. The design set has no screen for these paths |
 | Resting or saving as blocked goes back to Now, with no way Back into the closed attempt | So a closed attempt can't be reopened by mistake |
-| Reminders: a time is needed; a time in quiet hours is refused, not moved; *Start now* cancels the reminder (the cue stays); reminders live in a local-only `reminder` table, never synced | Chosen by Claude in Task 20. The switch starts off though `06_Cue.png` shows it on (rule wins). Hiding it at Light/Independent waits for Task 23 |
+| Reminders: a time is needed; a time in quiet hours is refused, not moved; *Start now* cancels the reminder (the cue stays); reminders live in a local-only `reminder` table, never synced | Chosen by Claude in Task 20. The switch starts off though `06_Cue.png` shows it on (rule wins). Hidden below Guided since Task 23 |
 | Resume is the Now tab's other look, shown when a step is active or started, a waiting cue's time has passed, or nothing was saved for 7 days. Its Continue does what Start now does | Chosen by Claude in Task 21. `09_Resume.png` shows the Now tab selected |
 | A missed cue offers *Set a new time* or *Remove the time*, under "No backlog to clear." Removing keeps the cue's words | Chosen by Claude, not confirmed. No picture shows this note |
 | A timed cue counts as missed only 60 minutes after its time, and never if its reminder was tapped | Chosen by Claude, not confirmed. The reminder goes off at the cue time, so opening the app then must not say "missed" |
@@ -76,6 +76,8 @@ This plan turns the brief's **P0 (must-have)** features into small steps that ca
 | Resume's title is 36 px and its Continue label 30 px (new `banner-title` and `button-large` tokens) | Measured from `09_Resume.png` |
 | Reflection's "missing outcomes" is a 4th row, "N starts with no outcome yet", shown only when above 0 | Chosen by Claude, not confirmed. The brief asks for it; `10_Reflection.png` has 3 rows |
 | "Starts without a reminder" counts every confirmed start not from a tapped reminder, cue starts included | Chosen by Claude. Matches the picture's wording |
+| Support levels: Guided = barrier questions, cue, reminders; Light = cue only; Independent = no prompts. Reminders and the return message only at Guided | Chosen by Claude in Task 23, not confirmed |
+| The offer of less help comes once per level, after 3 confirmed starts since the level was set. Saving the same level from it is "no thanks"; Back is no answer. The banner shows only when due | Chosen by Claude in Task 23. `10_Reflection.png` always shows the banner (rule wins) |
 | First action shows the barrier's hint under the first field | The rule asks for a hint; the picture has none. Placed where it moves the layout least |
 | Typing on First action and Blocked is kept as a draft tied to that attempt | Drafts never go to the outbox; a draft from an older attempt is ignored |
 | *Make it smaller* shows a prompt and puts the cursor in the first field; it never clears the words | Chosen by Claude, not confirmed |

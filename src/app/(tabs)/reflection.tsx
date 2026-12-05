@@ -1,7 +1,9 @@
+import { router } from "expo-router";
 import { View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
 import { useWeek } from "@/features/reflection/useWeek";
+import { useSupport } from "@/features/support/useSupport";
 import { dayName } from "@/features/reflection/week";
 import type { WeekSummary } from "@/domain/reflection";
 import { strings } from "@/strings/en";
@@ -63,6 +65,7 @@ const EMPTY: WeekSummary = { days: [], starts: 0, finished: 0, withoutReminder: 
 export default function Reflection() {
   const { colors } = useTheme();
   const [state, retry] = useWeek();
+  const [support] = useSupport();
   const t = strings.reflection;
   const week = state.kind === "ready" ? state.week : EMPTY;
   const days = week.days.map((d) => ({ label: dayName(d.day), value: d.starts }));
@@ -124,14 +127,23 @@ export default function Reflection() {
             ) : null}
           </>
         )}
-        <View className="pt-2">
-          {/* Task 23 opens Support level, and offers this only after 3 starts. */}
-          <Banner
-            title={t.support}
-            spark
-            action={<Button compact label={t.review} onPress={() => {}} />}
-          />
-        </View>
+        {/* The one offer of less help (RS11): only once it is due. The
+            picture always shows it; the rule wins. */}
+        {support.offer ? (
+          <View className="pt-2">
+            <Banner
+              title={support.offer === "light" ? t.support : t.supportPrompts}
+              spark
+              action={
+                <Button
+                  compact
+                  label={t.review}
+                  onPress={() => router.push({ pathname: "/support", params: { offer: "1" } })}
+                />
+              }
+            />
+          </View>
+        ) : null}
       </View>
     </TabScreen>
   );

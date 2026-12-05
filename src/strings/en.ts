@@ -177,6 +177,7 @@ export const strings = {
       cue_invalid: "That date or time doesn't exist. Pick another.",
       reminder_needs_time: "A reminder needs a time. Pick one, or switch the reminder off.",
       reminder_quiet_hours: "That's in your quiet hours. Pick another time, or switch the reminder off.",
+      reminder_off: "Reminders are off at your support level. Your cue still works without one.",
     },
   },
   outcome: {
@@ -231,6 +232,7 @@ export const strings = {
     empty: "Nothing here this week, and that's okay. Your next small start will show up here.",
     notLoaded: "This week couldn't be loaded. Your steps are still saved.",
     support: "Ready for fewer reminders?",
+    supportPrompts: "Ready for fewer prompts?",
     review: "Review support",
   },
   settings: {
@@ -246,5 +248,19 @@ export const strings = {
     export: "Export data",
     delete: "Delete all data",
     purchases: "Purchases",
+    supportLevel: "Support level",
+  },
+  support: {
+    bar: "Support level",
+    title: "Choose your support level.",
+    subtitle: "Get the right amount of help for you right now.",
+    levels: {
+      guided: { name: "Guided", detail: "Full help + reminders" },
+      light: { name: "Light", detail: "Cue only" },
+      independent: { name: "Independent", detail: "No prompts" },
+    },
+    anyTime: "You can switch your support level any time.",
+    save: "Save support level",
+    saved: "Support level saved.",
   },
 } as const;

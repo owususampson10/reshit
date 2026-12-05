@@ -24,6 +24,7 @@ import { useCurrentDuty } from "@/features/duty/useCurrentDuty";
 import { CueTimeRow } from "@/features/cue/CueTimeRow";
 import { ReminderRow } from "@/features/cue/ReminderRow";
 import { useCtx } from "@/features/profile/useCtx";
+import { useSupport } from "@/features/support/useSupport";
 import { useCloseFlow } from "@/features/rescue/useCloseFlow";
 import { useOpenEpisode } from "@/features/rescue/useOpenEpisode";
 import { strings } from "@/strings/en";
@@ -65,6 +66,7 @@ function nextHalfHour(): Date {
 // rule wins) and asks the phone for permission only when switched on.
 export default function Cue() {
   const ctx = useCtx();
+  const [support] = useSupport();
   const duty = useCurrentDuty();
   const [episode] = useOpenEpisode(duty);
   const { goBack, goHome } = useCloseFlow();
@@ -169,7 +171,7 @@ export default function Cue() {
         cueText: cue.cueText,
         date: cue.date || null,
         time: cue.time || null,
-        reminder: cue.reminder === "on",
+        reminder: support.level === "guided" && cue.reminder === "on",
       });
       if (!result.ok) {
         saving.current = false;
@@ -182,7 +184,7 @@ export default function Cue() {
         }
         throw new Error(result.error);
       }
-      if (cue.reminder === "on") {
+      if (support.level === "guided" && cue.reminder === "on") {
         try {
           await setReminder(episode.id, result.value.cueAt);
         } catch (cause) {
@@ -318,6 +320,8 @@ export default function Cue() {
           onOpenChange={(on) => setOpen(on ? "time" : null)}
           onChange={(at) => edit({ time: at ? localTime(at) : "" })}
         />
+        {/* Reminders are part of Guided only (RS11). */}
+        {support.level === "guided" ? (
         <ReminderRow
           label={t.reminder}
           on={cue.reminder === "on"}
@@ -335,6 +339,7 @@ export default function Cue() {
               : null
           }
         />
+        ) : null}
       </View>
     </Screen>
   );

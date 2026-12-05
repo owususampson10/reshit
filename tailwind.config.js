@@ -72,6 +72,8 @@ module.exports = {
       segment: "42px",
       // 08_Outcome.png: the icon circle on each choice.
       chip: "52px",
+      // 11_Support_Level.png: the radio circle.
+      radio: "28px",
       ...spacing,
       ...sizes,
     },
@@ -81,6 +83,7 @@ module.exports = {
       half: "50%",
       lilac: "66%",
       chip: "52px",
+      radio: "28px",
       ...spacing,
       ...sizes,
     },

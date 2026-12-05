@@ -180,9 +180,14 @@ Details, rules and risks: `tasks/plan.md`
   - For later: *Review support* still does nothing until Task 23. The picture's heavier Fri/Sat/Sun labels aren't tied to any data, so the labels stay as they were
   - Phone-only checks: large text and VoiceOver on Reflection; the day rolling over at midnight with the app open
 
-- [ ] **Task 23: Support level: RS11** (M). Depends: 20, 22.
-  - [ ] Guided/Light/Independent change what's shown; each change records where it came from
-  - [ ] After 3 confirmed starts: one offer. Declining keeps the level. Never automatic
+- [x] **Task 23: Support level: RS11** (M). Depends: 20, 22.
+  - [x] Guided/Light/Independent change what's shown; each change records where it came from
+  - [x] After 3 confirmed starts: one offer. Declining keeps the level. Never automatic
+  - Files: `src/domain/support.ts`, `src/features/support/*`, `src/app/support.tsx`, migration `0003_support_offer`, changes in `usecases.ts`, `startRoute.ts`, `cue.tsx`, `first-action.tsx`, `(tabs)/reflection.tsx`, `(tabs)/settings.tsx`, `Art.tsx`, tokens (`subtitle-lg`, `radio`) + tests
+  - Choices made (Claude): Guided = barrier questions, cue and reminders. Light = cue only, no barrier questions, no reminders. Independent = no barrier questions, no cue step, no reminders. The return message only at Guided (the opt-in is kept). Leaving Guided drops reminders not yet gone off; a tapped one stays as the record. The offer counts confirmed starts since the level was last set and comes once per level. From the offer, saving the same level is "no thanks"; Back is no answer. The Reflection banner shows only when an offer is due (the picture always shows it; the rule wins); at Light it says "Ready for fewer prompts?". Support level opens with the current level chosen. A Settings row (under Quiet hours, not in `12_Settings.png`) opens it until Task 24's page. Chosen radio ring uses `primary-text` (3:1+ in dark)
+  - Checked at 404 px against `11_Support_Level.png`: cards and note within about 12 px, text widths within about 5 px. The Save button sits about 30 px lower (the shared button). The illustration keeps the person's real shape (the picture stretches her)
+  - For later: Task 24 must keep the Support level row. Task 25 deletes must include `level_set_at` and `offer_declined_at`. One full-suite run had `outcome-test.tsx` fail once and pass on rerun (timing under load)
+  - Phone-only checks: VoiceOver reads each level as a radio button, checked or not; Android ← arrow and press feel; large text on Support level; the return message gone after leaving Guided
 
 - [ ] **Task 24: Settings display: RS12** (M). Depends: 9, 20.
   - [ ] Theme, text size (follows phone by default), notifications + test reminder, quiet hours; all survive restart
