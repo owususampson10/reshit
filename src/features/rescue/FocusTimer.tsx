@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Switch, View } from "react-native";
+import { AccessibilityInfo, View } from "react-native";
 
 import { strings } from "@/strings/en";
 import { SMOOTH } from "@/ui/corners";
 import { Icon } from "@/ui/Icon";
 import { Text } from "@/ui/Text";
-import { useTheme } from "@/ui/theme";
+import { Toggle } from "@/ui/Toggle";
 
 import { clock, spokenTime, timeLeft, TIMER_MS } from "./timer";
 import { keepTimer, keptEndsAt } from "./timerMemory";
@@ -18,7 +18,6 @@ const TICK_MS = 250;
  * leave the screen and come back; once time is up and seen, it's forgotten.
  */
 export function FocusTimer({ episodeId }: { episodeId: string }) {
-  const { colors } = useTheme();
   const [endsAt, setEndsAt] = useState(() => keptEndsAt(episodeId));
   const [now, setNow] = useState(() => Date.now());
   const left = endsAt === null ? TIMER_MS : timeLeft(endsAt, now);
@@ -63,14 +62,7 @@ export function FocusTimer({ episodeId }: { episodeId: string }) {
       >
         {clock(left)}
       </Text>
-      <Switch
-        accessibilityLabel={strings.action.timer}
-        value={endsAt !== null}
-        onValueChange={toggle}
-        trackColor={{ false: colors.track, true: colors.primary }}
-        thumbColor={colors["on-primary"]}
-        ios_backgroundColor={colors.track}
-      />
+      <Toggle label={strings.action.timer} on={endsAt !== null} onChange={toggle} />
     </View>
   );
 }
