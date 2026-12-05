@@ -72,7 +72,7 @@ This plan turns the brief's **P0 (must-have)** features into small steps that ca
 | First action shows the barrier's hint under the first field | The rule asks for a hint; the picture has none. Placed where it moves the layout least |
 | Typing on First action and Blocked is kept as a draft tied to that attempt | Drafts never go to the outbox; a draft from an older attempt is ignored |
 | *Make it smaller* shows a prompt and puts the cursor in the first field; it never clears the words | Chosen by Claude, not confirmed |
-| Until Task 17, an ACTIVE attempt's *Start now* on Now reopens First action | Temporary. Avoids an error screen; Action mode replaces it |
+| An ACTIVE or STARTED attempt's *Start now* on Now opens Action mode; a READY one (cue saved) starts it and opens Action mode | Replaced the temporary reopen-First-action rule once Task 17 landed |
 | Every task runs the fitting review skills and is tested in the browser | User's rule, in `AGENTS.md` |
 | Code lives in a private GitHub repo; `build/v1` is merged into `main` when the user asks | User, 2026-12-02 |
 

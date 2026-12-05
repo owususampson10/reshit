@@ -143,7 +143,7 @@ Details, rules and risks: `tasks/plan.md`
 - [x] **Task 19: Cue without reminder: RS06** (M). Depends: 16.
   - [x] If/then text, optional date/time; works offline and with no permission; past times refused for reminders
   - *Choose a cue* on First action checks the step, then opens Cue. *Use this cue* saves step and cue together; the attempt waits (READY) and Now's *Start now* opens Action mode straight away
-  - Choices made (Claude): the Reminder row waits for Task 20 (a switch that did nothing breaks "buttons say exactly what happens"); the "if" part is typed in the bubble and the "then" part is the step, on its own line; a time alone means the next time the clock reads it; any time already gone is refused, reminder or not; cue text up to 240 characters; dates and times are kept in the phone's local time
+  - Choices made (Claude): the Reminder row waited for Task 20 (added there); the "if" part is typed in the bubble and the "then" part is the step, on its own line; a time alone means the next time the clock reads it; any time already gone is refused, reminder or not; cue text up to 240 characters; dates and times are kept in the phone's local time
   - iPhone: the picker opens under the row with Remove and Done. Android: the Material dialog, and a × removes a picked value
   - Files: `cue.tsx`, `src/features/cue/CueTimeRow.tsx`, `src/domain/cue.ts`, `chooseCue` in `usecases.ts`, cue drafts, "cue" art
 
