@@ -253,6 +253,20 @@ export const strings = {
     purchases: "Purchases",
     supportLevel: "Support level",
   },
+  quietHours: {
+    bar: "Quiet hours",
+    title: "Quiet hours.",
+    subtitle: "No reminders between these times.",
+    toggle: "Quiet hours",
+    from: "From",
+    to: "To",
+    done: "Done",
+    kept: "Reminders you've already set keep their times. New ones can't be set inside quiet hours.",
+    range: (from: string, to: string) => `${from} – ${to}`,
+    errors: {
+      same_times: "Start and end can't be the same time.",
+    },
+  },
   support: {
     bar: "Support level",
     title: "Choose your support level.",

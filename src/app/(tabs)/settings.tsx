@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 
 import { TextSizeRow } from "@/features/settings/TextSizeRow";
+import { showTime } from "@/features/settings/time";
+import { useQuietHours } from "@/features/settings/useQuietHours";
 import { useSupport } from "@/features/support/useSupport";
 import { strings } from "@/strings/en";
 import { Art } from "@/ui/Art";
@@ -75,6 +77,7 @@ export default function Settings() {
   const { preference, setPreference } = useTheme();
   const transition = useTransition();
   const [support] = useSupport();
+  const [quiet] = useQuietHours();
   return (
     <TabScreen art={<Art name="settings" />} artTop={24} panelTop={117}>
       <View
@@ -88,7 +91,16 @@ export default function Settings() {
       <View className="gap-3 px-1 pt-4">
         <Panel>
           <Row icon="bell" title={t.notifications} />
-          <Row icon="moon" title={t.quietHours} value={t.off} />
+          <Row
+            icon="moon"
+            title={t.quietHours}
+            value={
+              quiet
+                ? strings.quietHours.range(showTime(quiet.start), showTime(quiet.end))
+                : t.off
+            }
+            onPress={() => router.push("/quiet-hours")}
+          />
           {/* Not in 12_Settings.png. The brief needs a way to change the level
               at any time, so it sits with the other prompt settings. */}
           <Row

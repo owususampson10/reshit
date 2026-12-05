@@ -5,7 +5,8 @@ export type QuietHours = { start: string; end: string } | null;
 
 const TIME = /^(\d{2}):(\d{2})$/;
 
-function minutes(text: string): number | null {
+/** Minutes after midnight for a local "HH:mm", or null if it isn't one. */
+export function minutes(text: string): number | null {
   const m = TIME.exec(text);
   if (!m) return null;
   const [h, min] = [Number(m[1]), Number(m[2])];
