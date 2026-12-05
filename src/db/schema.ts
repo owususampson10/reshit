@@ -106,6 +106,10 @@ export const supportPref = sqliteTable("support_pref", {
     end: string;
   }>(),
   reminders: integer("reminders", { mode: "boolean" }).notNull().default(false),
+  /** At most one gentle message after a quiet week. Off until the user opts in. */
+  returnMessage: integer("return_message", { mode: "boolean" })
+    .notNull()
+    .default(false),
 });
 
 export const consent = sqliteTable(

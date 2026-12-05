@@ -18,6 +18,7 @@ There are no streaks, scores or guilt. Everything stays on your phone: no accoun
 - **Outcome:** five equal choices, an optional note and next action. Now then shows your last action, and *Start now* goes straight back in
 - **Cues:** an if/then plan ("After breakfast, I will open the report.") with an optional date and time
 - **Reminders:** off until you switch one on, and only then does the phone ask for permission. If you say no, your cue still works. The lock screen only ever says "You have something planned."
+- **Coming back:** after an interruption, a missed cue or a week away, Now shows one next action and "No backlog to clear." A missed cue offers a new time or none; nothing is ever re-sent on its own. One gentle return message after a quiet week, only if you switch it on (the switch arrives with Settings).
 - Works offline and survives a force-quit at every step (checked on an iPhone)
 - Feels native on iPhone and Android: the phone's own switches and pickers, haptics, a gentle press-in, and Android's back arrow
 - Light, Dark and System themes, with a gentle fade between screens

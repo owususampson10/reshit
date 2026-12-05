@@ -37,6 +37,8 @@ type Props = {
   chevron?: boolean;
   /** Shorter, for inside a banner. */
   compact?: boolean;
+  /** A bigger label, for the one button of Resume (as in its picture). */
+  large?: boolean;
   /** Disables the button and says why, next to it and to screen readers. */
   disabledReason?: string;
 };
@@ -47,6 +49,7 @@ export function Button({
   kind = "primary",
   chevron = false,
   compact = false,
+  large = false,
   disabledReason,
 }: Props) {
   const { box, height, variant, color, underline } = KINDS[kind];
@@ -62,7 +65,7 @@ export function Button({
         onPress={onPress}
         className={`flex-row items-center justify-center gap-1 px-5 ${box} ${compact ? "min-h-touch py-1" : height} ${disabled ? "opacity-40" : ""}`}
       >
-        <Text variant={compact ? "button-secondary" : variant} color={color} className={`shrink text-center ${chevron ? "" : underline}`}>
+        <Text variant={compact ? "button-secondary" : large ? "button-large" : variant} color={color} className={`shrink text-center ${chevron ? "" : underline}`}>
           {label}
         </Text>
         {chevron ? (

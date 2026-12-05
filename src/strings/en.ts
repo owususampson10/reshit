@@ -37,6 +37,18 @@ export const strings = {
     emptyBody: "Add one thing. We'll find a small first step.",
     add: "Add a responsibility",
   },
+  resume: {
+    title: "Continue where you left off.",
+    yourTask: "Your task",
+    nextAction: "Next action",
+    continue: "Continue",
+    noBacklog: "No backlog to clear.",
+    missedTitle: "The time you planned has passed.",
+    missedBody: "Pick a new time, or keep the step without one.",
+    newTime: "Set a new time",
+    removeTime: "Remove the time",
+    removed: "Time removed. Your step is still here.",
+  },
   responsibility: {
     title: "Responsibility",
     taskTitle: "Task title",

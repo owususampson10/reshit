@@ -158,10 +158,14 @@ Details, rules and risks: `tasks/plan.md`
   - Phone-only checks (Checkpoint 4): a reminder going off, tapping it, Android channel. In Expo Go it shows as coming from Expo Go
   - Passed on iPhone 2026-12-05: reminder arrives and opens Now (app open and force-quit), Start now cancels it, denied path shows the note and Open settings. Android still unchecked
 
-- [ ] **Task 21: Resume and missed cues: RS09** (M). Depends: 18, 20.
-  - [ ] Interrupted → "Continue where you left off."; after 7 days away → one next action, no backlog
-  - [ ] Missed cue → offer new cue or remove; never more reminders
-  - [ ] At most one opted-in return message after a quiet week
+- [x] **Task 21: Resume and missed cues: RS09** (M). Depends: 18, 20.
+  - [x] Interrupted → "Continue where you left off."; after 7 days away → one next action, no backlog
+  - [x] Missed cue → offer new cue or remove; never more reminders
+  - [x] At most one opted-in return message after a quiet week
+  - Files: `src/domain/resume.ts`, `src/features/resume/*`, `src/features/duty/TaskCard.tsx`, `src/features/cue/reminders.ts`, migration `0002_return_message` + tests
+  - Choices made (Claude): Resume is a version of the Now tab, not its own screen (the picture shows the Now tab selected). It shows when a step is active or started, when a waiting step's cue time has passed, or after 7 days with nothing saved. "Away" is counted from the last thing saved, so just opening the app doesn't reset it. Continue does what Now's Start now does. The missed-cue note (no picture shows it) sits under "No backlog to clear." with *Set a new time* and *Remove the time*; removing keeps the cue's words and the step. The return message is pushed a week ahead each time the app is opened, moved out of quiet hours, and only set if the user opted in and the phone already allows reminders
+  - For later: the return-message switch has no place yet; Task 24 (Notifications page) must add it. Until then it can't be switched on. Task 25 must also cancel the return message
+  - Phone-only checks (Checkpoint 4): the return message going off, moving the date forward 7 days, a missed cue after a real reminder
 
 - [ ] **Checkpoint 4:** reminder allowed, denied and tapped on your iPhone; date moved forward 7 days.
 

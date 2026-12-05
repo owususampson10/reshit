@@ -82,6 +82,12 @@
       "lineHeight": 37,
       "letterSpacing": 0
     },
+    "banner-title": {
+      "fontFamily": "Nunito_900Black",
+      "fontSize": 36,
+      "lineHeight": 40,
+      "letterSpacing": 0
+    },
     "heading": {
       "fontFamily": "Nunito_800ExtraBold",
       "fontSize": 26,
@@ -92,6 +98,12 @@
       "fontFamily": "Nunito_800ExtraBold",
       "fontSize": 26,
       "lineHeight": 30,
+      "letterSpacing": 0
+    },
+    "button-large": {
+      "fontFamily": "Nunito_800ExtraBold",
+      "fontSize": 30,
+      "lineHeight": 34,
       "letterSpacing": 0
     },
     "button-secondary": {

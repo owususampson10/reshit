@@ -41,3 +41,14 @@ export function startFromNow(ctx: Ctx, duty: Duty): StartHref {
   });
   return "/first-action";
 }
+
+/** startFromNow, but if saving fails the barrier questions still work. */
+export function startOrBarrier(ctx: Ctx, duty: Duty): StartHref {
+  try {
+    return startFromNow(ctx, duty);
+  } catch (cause) {
+    // Nothing was saved.
+    if (__DEV__) console.error("Start now didn't save", cause);
+    return "/barrier";
+  }
+}

@@ -27,6 +27,7 @@ export function startAsGuest(ctx: {
         probeOptIn: false,
         quietHours: null,
         reminders: false,
+        returnMessage: false,
       },
     );
     return ownerId;

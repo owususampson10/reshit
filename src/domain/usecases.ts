@@ -14,6 +14,7 @@ import {
   updateDuty,
   updateEpisode,
   updatePlan,
+  updateProfile,
   type Database,
   type Tx,
   type Duty,
@@ -690,10 +691,12 @@ export function reminderTapped(
  */
 export function remindersToCancel(
   ctx: Ctx,
-  scheduled: readonly { id: string; episodeId: string | null }[],
+  scheduled: readonly { id: string; episodeId: string | null; kind?: "return" }[],
 ): string[] {
   return scheduled
-    .filter(({ id, episodeId }) => {
+    .filter(({ id, episodeId, kind }) => {
+      // The return message belongs to no attempt; it looks after itself.
+      if (kind === "return") return false;
       if (!episodeId) return true;
       const kept = ctx.db
         .select()
@@ -705,4 +708,50 @@ export function remindersToCancel(
       return episode?.state !== "READY";
     })
     .map(({ id }) => id);
+}
+
+// Missed cues and coming back (RS09)
+
+/**
+ * "Remove the time" on a missed cue: the time and its reminder go, the cue's
+ * words and the step stay. Nothing new is ever scheduled in its place.
+ */
+export function removeCueTime(
+  ctx: Ctx,
+  input: { episodeId: string },
+): Result<Plan, "not_found" | "already_closed" | "not_allowed"> {
+  return inTransaction(ctx, (w) => {
+    const found = openEpisode(w, input.episodeId);
+    if (!found.ok) return found;
+    if (!beforeStart(found.value.state)) return fail("not_allowed");
+    const plan = findPlan(w.tx, found.value);
+    if (!plan) return fail("not_found");
+    w.tx.delete(reminder).where(eq(reminder.episodeId, found.value.id)).run();
+    return ok(plan.cueAt === null ? plan : updatePlan(w, plan, { cueAt: null }));
+  });
+}
+
+/** Whether the user opted in to one gentle message after a quiet week. */
+export function returnMessageWanted(ctx: Pick<Ctx, "db" | "ownerId">): boolean {
+  const profile = findProfile(ctx.db);
+  return profile?.ownerId === ctx.ownerId && profile.returnMessage;
+}
+
+export function setReturnMessage(
+  ctx: Ctx,
+  input: { on: boolean },
+): Result<true, "not_found"> {
+  return inTransaction(ctx, (w) => {
+    const profile = findProfile(w.tx);
+    if (profile?.ownerId !== w.ownerId) return fail("not_found");
+    if (profile.returnMessage !== input.on) {
+      updateProfile(w, profile, { returnMessage: input.on });
+    }
+    return ok(true);
+  });
+}
+
+/** Quiet hours, for anything the phone schedules on its own. */
+export function quietHours(ctx: Pick<Ctx, "db">): QuietHours {
+  return quietHoursOf(ctx.db);
 }

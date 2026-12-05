@@ -69,6 +69,10 @@ This plan turns the brief's **P0 (must-have)** features into small steps that ca
 | Rest and Blocked screens have no picture; they follow `05_First_Action.png`'s layout with existing pictures | Chosen by Claude, not confirmed. The design set has no screen for these paths |
 | Resting or saving as blocked goes back to Now, with no way Back into the closed attempt | So a closed attempt can't be reopened by mistake |
 | Reminders: a time is needed; a time in quiet hours is refused, not moved; *Start now* cancels the reminder (the cue stays); reminders live in a local-only `reminder` table, never synced | Chosen by Claude in Task 20. The switch starts off though `06_Cue.png` shows it on (rule wins). Hiding it at Light/Independent waits for Task 23 |
+| Resume is the Now tab's other look, shown when a step is active or started, a waiting cue's time has passed, or nothing was saved for 7 days. Its Continue does what Start now does | Chosen by Claude in Task 21. `09_Resume.png` shows the Now tab selected |
+| A missed cue offers *Set a new time* or *Remove the time*, under "No backlog to clear." Removing keeps the cue's words | Chosen by Claude, not confirmed. No picture shows this note |
+| The return message (one, a week after the app was last opened, out of quiet hours) is off until opted in; its switch comes with Task 24 | Chosen by Claude, not confirmed. Stored in `support_pref.return_message` |
+| Resume's title is 36 px and its Continue label 30 px (new `banner-title` and `button-large` tokens) | Measured from `09_Resume.png` |
 | First action shows the barrier's hint under the first field | The rule asks for a hint; the picture has none. Placed where it moves the layout least |
 | Typing on First action and Blocked is kept as a draft tied to that attempt | Drafts never go to the outbox; a draft from an older attempt is ignored |
 | *Make it smaller* shows a prompt and puts the cursor in the first field; it never clears the words | Chosen by Claude, not confirmed |
@@ -221,10 +225,11 @@ Tooling → database proof → schema + repositories ┐
 - [x] Records whether a start came from a reminder, a cue, or neither
 - Files: `src/device/notifications.ts`, `src/features/cue/*` + tests
 
-**21. Resume and missed cues: RS09** (M). Depends: 18, 20.
-- [ ] Interrupted → "Continue where you left off."; after 7 days away → one next action, no backlog
-- [ ] Missed cue → offer new cue or remove; never more reminders
-- [ ] At most one opted-in return message after a quiet week
+**21. Resume and missed cues: RS09** ✅ Done (M). Depends: 18, 20.
+- [x] Interrupted → "Continue where you left off."; after 7 days away → one next action, no backlog
+- [x] Missed cue → offer new cue or remove; never more reminders
+- [x] At most one opted-in return message after a quiet week
+- Files: `src/domain/resume.ts`, `src/features/resume/*`
 
 > **Checkpoint 4:** reminder allowed, denied and tapped on your iPhone; date moved forward 7 days.
 
