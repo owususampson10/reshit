@@ -79,11 +79,12 @@ describe("Text size", () => {
     StyleSheet.flatten(
       screen.getByRole("header", { name: strings.tabs.settings }).props.style,
     )?.fontSize;
-  const NORMAL = 2; // the stop at 100%
+  const NORMAL = 4; // the stop at 100%, in the middle
+  const TOP = 8; // 200%
 
   test("follows the phone until moved", async () => {
     await open("/settings");
-    expect(slider().props.value).toBe(7);
+    expect(slider().props.value).toBe(TOP);
     expect(screen.queryByRole("button", { name: t.usePhoneSize })).toBeNull();
     expect(titleSize()).toBeUndefined();
   });
@@ -111,7 +112,7 @@ describe("Text size", () => {
     await slide(0);
     await press(t.usePhoneSize);
     expect(titleSize()).toBeUndefined();
-    expect(slider().props.value).toBe(7);
+    expect(slider().props.value).toBe(TOP);
     expect(screen.queryByRole("button", { name: t.usePhoneSize })).toBeNull();
   });
 

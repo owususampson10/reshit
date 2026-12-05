@@ -115,6 +115,11 @@ describe("the steps", () => {
     expect([...steps].sort((a, b) => a - b)).toEqual(steps);
   });
 
+  test("normal is the middle stop, as in the picture", () => {
+    const steps = textSizeSteps(1);
+    expect(steps.indexOf(1)).toBe((steps.length - 1) / 2);
+  });
+
   test("never stop below the phone's own size", () => {
     expect(textSizeSteps(3.1).at(-1)).toBe(3.1);
     expect(textSizeSteps(1.3)).toContain(1.3);

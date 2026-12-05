@@ -12,8 +12,11 @@ import { readPref, writePref } from "@/device/prefs";
 
 import { type, type TypeName } from "./tokens";
 
-/** The sizes the Settings slider stops at, as a share of normal. */
-const STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2];
+/**
+ * The sizes the Settings slider stops at, as a share of normal. Normal is
+ * the middle stop, where 12_Settings.png shows the thumb.
+ */
+const STEPS = [0.8, 0.85, 0.9, 0.95, 1, 1.25, 1.5, 1.75, 2];
 /** Anything saved outside this is a broken value, not a choice. */
 const LOWEST = 0.8;
 const HIGHEST = 3.5;
