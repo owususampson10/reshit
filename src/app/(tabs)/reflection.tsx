@@ -1,7 +1,9 @@
 import { View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
-import { lastSevenDays } from "@/features/reflection/week";
+import { useWeek } from "@/features/reflection/useWeek";
+import { dayName } from "@/features/reflection/week";
+import type { WeekSummary } from "@/domain/reflection";
 import { strings } from "@/strings/en";
 import { Art } from "@/ui/Art";
 import { Banner } from "@/ui/Banner";
@@ -46,7 +48,7 @@ function Stat({
       <View style={SMOOTH} className={`rounded-sm px-4 py-2 ${CHIPS[chip]}`}>
         <Icon name={icon} size={26} />
       </View>
-      <Text variant="heading" color="ink">
+      <Text variant="heading" color="ink" style={{ fontVariant: ["tabular-nums"] }}>
         {count}
       </Text>
       <Text variant="body-lg" color="ink" className="flex-1">
@@ -56,13 +58,14 @@ function Stat({
   );
 }
 
-// Task 22 fills in the real counts. Nothing can be started yet, so all are zero.
-const COUNTS = { starts: 0, finished: 0, unprompted: 0 };
+const EMPTY: WeekSummary = { days: [], starts: 0, finished: 0, withoutReminder: 0, noOutcome: 0 };
 
 export default function Reflection() {
   const { colors } = useTheme();
-  const days = lastSevenDays(new Date()).map((label) => ({ label, value: 0 }));
+  const [state, retry] = useWeek();
   const t = strings.reflection;
+  const week = state.kind === "ready" ? state.week : EMPTY;
+  const days = week.days.map((d) => ({ label: dayName(d.day), value: d.starts }));
 
   return (
     <TabScreen art={<Art name="reflection" />} artTop={46} panelTop={106}>
@@ -85,32 +88,42 @@ export default function Reflection() {
         </View>
       </View>
       <View className="gap-2 px-1 pt-5">
-        <Panel className="px-2 py-3">
-          <WeekChart
-            days={days}
-            summary={t.chart(
-              days.map((d) => `${d.label} ${d.value}`).join(", "),
-            )}
-          />
-        </Panel>
-        <Stat
-          icon="check"
-          chip="mint"
-          count={COUNTS.starts}
-          words={t.starts(COUNTS.starts)}
-        />
-        <Stat
-          icon="flag"
-          chip="lilac"
-          count={COUNTS.finished}
-          words={t.finished(COUNTS.finished)}
-        />
-        <Stat
-          icon="bell"
-          chip="sun"
-          count={COUNTS.unprompted}
-          words={t.unprompted(COUNTS.unprompted)}
-        />
+        {state.kind === "error" ? (
+          <Panel className="gap-3 px-6 py-5">
+            <Text selectable variant="body-lg" color="ink" accessibilityLiveRegion="polite">
+              {t.notLoaded}
+            </Text>
+            <Button kind="secondary" label={strings.common.tryAgain} onPress={retry} />
+          </Panel>
+        ) : (
+          <>
+            <Panel className="gap-3 px-2 py-3">
+              {days.length ? (
+                <WeekChart
+                  days={days}
+                  summary={t.chart(days.map((d) => `${d.label} ${d.value}`).join(", "))}
+                />
+              ) : null}
+              {week.starts === 0 ? (
+                <Text variant="body" color="text-muted" className="px-3 text-center">
+                  {t.empty}
+                </Text>
+              ) : null}
+            </Panel>
+            <Stat icon="check" chip="mint" count={week.starts} words={t.starts(week.starts)} />
+            <Stat icon="flag" chip="lilac" count={week.finished} words={t.finished(week.finished)} />
+            <Stat
+              icon="bell"
+              chip="sun"
+              count={week.withoutReminder}
+              words={t.unprompted(week.withoutReminder)}
+            />
+            {/* Not in the picture: shown only when there is one (the rule wins). */}
+            {week.noOutcome > 0 ? (
+              <Stat icon="clock" chip="mint" count={week.noOutcome} words={t.noOutcome(week.noOutcome)} />
+            ) : null}
+          </>
+        )}
         <View className="pt-2">
           {/* Task 23 opens Support level, and offers this only after 3 starts. */}
           <Banner

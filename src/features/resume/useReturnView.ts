@@ -1,10 +1,9 @@
-import { useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
-import { AppState } from "react-native";
+import { useCallback } from "react";
 
 import type { Duty } from "@/db/repositories";
 import { returnView, type ReturnView } from "@/domain/resume";
 import { useCtx } from "@/features/profile/useCtx";
+import { useFreshRead } from "@/ui/useFreshRead";
 
 const NOW: ReturnView = { kind: "now" };
 
@@ -28,14 +27,5 @@ export function useReturnView(duty: Duty | null): [ReturnView, () => void] {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ownerId, duty]);
 
-  const [view, setView] = useState(read);
-  const refresh = useCallback(() => setView(read()), [read]);
-  useFocusEffect(refresh);
-  useEffect(() => {
-    const sub = AppState.addEventListener("change", (state) => {
-      if (state === "active") refresh();
-    });
-    return () => sub.remove();
-  }, [refresh]);
-  return [view, refresh];
+  return useFreshRead(read);
 }

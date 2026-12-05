@@ -225,7 +225,11 @@ export const strings = {
     finished: (n: number) => (n === 1 ? "finished step" : "finished steps"),
     unprompted: (n: number) =>
       n === 1 ? "start without a reminder" : "starts without a reminder",
+    noOutcome: (n: number) =>
+      n === 1 ? "start with no outcome yet" : "starts with no outcome yet",
     chart: (days: string) => `Confirmed starts each day. ${days}`,
+    empty: "Nothing here this week, and that's okay. Your next small start will show up here.",
+    notLoaded: "This week couldn't be loaded. Your steps are still saved.",
     support: "Ready for fewer reminders?",
     review: "Review support",
   },

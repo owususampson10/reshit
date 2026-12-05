@@ -171,9 +171,14 @@ Details, rules and risks: `tasks/plan.md`
 
 ## Phase 5: Reflection, support, settings
 
-- [ ] **Task 22: Reflection: RS10** (M). Depends: 18.
-  - [ ] Real 7-day counts by local day: starts, finishes, missing outcomes, starts without a reminder
-  - [ ] Chart has labels and a text version; empty week handled kindly; no scores or praise
+- [x] **Task 22: Reflection: RS10** (M). Depends: 18.
+  - [x] Real 7-day counts by local day: starts, finishes, missing outcomes, starts without a reminder
+  - [x] Chart has labels and a text version; empty week handled kindly; no scores or praise
+  - Files: `src/domain/reflection.ts`, `src/features/reflection/*`, `src/ui/useFreshRead.ts`, `(tabs)/reflection.tsx` + tests
+  - Choices made (Claude): the week is today plus the 6 days before, from local midnight. A start counts on the local day of its confirmed start (`started_at`); a finish on the day it was recorded. "Without a reminder" means not from a tapped reminder, so cue starts count. "Missing outcomes" shows as "N starts with no outcome yet", a 4th row only when above 0 (not in the picture; the rule wins). An empty week says "Nothing here this week, and that's okay." A failed read says so with Try again, never zeros
+  - Checked: about 2 ms for a year of data (1,000 attempts), every lookup on an index. Tests pass in three timezones
+  - For later: *Review support* still does nothing until Task 23. The picture's heavier Fri/Sat/Sun labels aren't tied to any data, so the labels stay as they were
+  - Phone-only checks: large text and VoiceOver on Reflection; the day rolling over at midnight with the app open
 
 - [ ] **Task 23: Support level: RS11** (M). Depends: 20, 22.
   - [ ] Guided/Light/Independent change what's shown; each change records where it came from

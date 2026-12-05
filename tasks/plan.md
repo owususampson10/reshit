@@ -74,6 +74,8 @@ This plan turns the brief's **P0 (must-have)** features into small steps that ca
 | A timed cue counts as missed only 60 minutes after its time, and never if its reminder was tapped | Chosen by Claude, not confirmed. The reminder goes off at the cue time, so opening the app then must not say "missed" |
 | The return message (one, a week after the app was last opened, out of quiet hours) is off until opted in; its switch comes with Task 24 | Chosen by Claude, not confirmed. Stored in `support_pref.return_message` |
 | Resume's title is 36 px and its Continue label 30 px (new `banner-title` and `button-large` tokens) | Measured from `09_Resume.png` |
+| Reflection's "missing outcomes" is a 4th row, "N starts with no outcome yet", shown only when above 0 | Chosen by Claude, not confirmed. The brief asks for it; `10_Reflection.png` has 3 rows |
+| "Starts without a reminder" counts every confirmed start not from a tapped reminder, cue starts included | Chosen by Claude. Matches the picture's wording |
 | First action shows the barrier's hint under the first field | The rule asks for a hint; the picture has none. Placed where it moves the layout least |
 | Typing on First action and Blocked is kept as a draft tied to that attempt | Drafts never go to the outbox; a draft from an older attempt is ignored |
 | *Make it smaller* shows a prompt and puts the cursor in the first field; it never clears the words | Chosen by Claude, not confirmed |
@@ -236,9 +238,10 @@ Tooling → database proof → schema + repositories ┐
 
 ## Phase 5: Reflection, support, settings
 
-**22. Reflection: RS10** (M). Depends: 18.
-- [ ] Real 7-day counts by local day: starts, finishes, missing outcomes, starts without a reminder
-- [ ] Chart has labels and a text version; empty week handled kindly; no scores or praise
+**22. Reflection: RS10** ✅ Done (M). Depends: 18.
+- [x] Real 7-day counts by local day: starts, finishes, missing outcomes, starts without a reminder
+- [x] Chart has labels and a text version; empty week handled kindly; no scores or praise
+- Files: `src/domain/reflection.ts`, `src/features/reflection/*`
 
 **23. Support level: RS11** (M). Depends: 20, 22.
 - [ ] Guided/Light/Independent change what's shown; each change records where it came from

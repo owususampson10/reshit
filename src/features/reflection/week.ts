@@ -1,9 +1,9 @@
+import { parseDay } from "@/domain/cue";
+
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-/** Day names for the last seven local days, today last. */
-export function lastSevenDays(today: Date): string[] {
-  return Array.from(
-    { length: 7 },
-    (_, i) => DAYS[(today.getDay() + 1 + i) % 7],
-  );
+/** "2026-12-06" as its short day name, "Sun". */
+export function dayName(day: string): string {
+  const at = parseDay(day);
+  return at ? DAYS[at.getDay()] : "";
 }
