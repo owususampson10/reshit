@@ -724,11 +724,13 @@ describe("outbox", () => {
     ]) {
       expect(latest.get(record.id)).toEqual(record);
     }
+    // Nothing was sent, so each record has one copy, based on revision 0.
     expect(
       rows
         .filter((r) => r.recordId === episodeId)
         .map((r) => r.baseRevision),
-    ).toEqual([0, 1, 2, 3, 4]);
+    ).toEqual([0]);
+    expect(new Set(rows.map((r) => r.recordId)).size).toBe(rows.length);
   });
 });
 
@@ -797,16 +799,23 @@ describe("all or nothing: if queuing fails, nothing is saved", () => {
     const act = arrange();
     const before = everything();
     // Refuses the LAST row it queues, so every earlier write has to be undone.
-    const allowed = before.outbox.length + queued - 1;
+    // Older copies are replaced, so it counts writes, not rows.
     sqlite.exec(
-      `CREATE TRIGGER refuse BEFORE INSERT ON outbox WHEN (SELECT count(*) FROM outbox) >= ${allowed} BEGIN SELECT RAISE(ABORT, 'no room'); END`,
+      `CREATE TEMP TABLE tries (n INTEGER); INSERT INTO tries VALUES (0);
+       CREATE TEMP TRIGGER refuse BEFORE INSERT ON outbox BEGIN
+         UPDATE tries SET n = n + 1;
+         SELECT RAISE(ABORT, 'no room') WHERE (SELECT n FROM tries) >= ${queued};
+       END`,
     );
     expect(act).toThrow(/no room/);
     expect(everything()).toEqual(before);
 
-    sqlite.exec("DROP TRIGGER refuse");
+    sqlite.exec(
+      `DROP TRIGGER refuse; UPDATE tries SET n = 0;
+       CREATE TEMP TRIGGER count AFTER INSERT ON outbox BEGIN UPDATE tries SET n = n + 1; END`,
+    );
     act();
-    expect(outboxRows()).toHaveLength(before.outbox.length + queued);
+    expect(sqlite.prepare("SELECT n FROM tries").get()).toEqual({ n: queued });
   });
 });
 

@@ -141,7 +141,11 @@ export const outbox = sqliteTable(
     createdAt: text("created_at").notNull(),
     sentAt: text("sent_at"),
   },
-  (t) => [index("outbox_sent_at").on(t.sentAt)],
+  (t) => [
+    index("outbox_sent_at").on(t.sentAt),
+    // Each save looks up the record's older unsent copy to replace it.
+    index("outbox_record").on(t.entity, t.recordId),
+  ],
 );
 
 /** Half-typed text. Stays on this phone and never goes to the outbox. */

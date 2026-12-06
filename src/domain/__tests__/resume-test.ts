@@ -234,10 +234,13 @@ describe("in the database", () => {
 
     test("is queued for sync once, and a second tap changes nothing", () => {
       const { episode } = cued("11:00");
-      const before = ctx.db.select().from(outbox).all().length;
+      const queuedNow = () => ctx.db.select().from(outbox).all();
+      const before = queuedNow();
       must(removeCueTime(ctx, { episodeId: episode.id }));
+      const once = queuedNow();
+      expect(once).not.toEqual(before);
       must(removeCueTime(ctx, { episodeId: episode.id }));
-      expect(ctx.db.select().from(outbox).all().length).toBe(before + 1);
+      expect(queuedNow()).toEqual(once);
     });
 
     test("only for this owner's attempt that hasn't started", () => {

@@ -106,10 +106,13 @@ describe("the offer", () => {
 
   test("declining twice is saved once", () => {
     for (let i = 0; i < 3; i++) confirmedStart();
-    const before = ctx.db.select().from(outbox).all().length;
+    const queuedNow = () => ctx.db.select().from(outbox).all();
+    const before = queuedNow();
     must(declineSupportOffer(ctx));
+    const once = queuedNow();
+    expect(once).not.toEqual(before);
     must(declineSupportOffer(ctx));
-    expect(ctx.db.select().from(outbox).all().length).toBe(before + 1);
+    expect(queuedNow()).toEqual(once);
   });
 
   test("declining with nothing offered changes nothing", () => {
