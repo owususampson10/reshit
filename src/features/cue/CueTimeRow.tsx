@@ -10,9 +10,11 @@ import { useTheme } from "@/ui/theme";
 type Props = {
   kind: "date" | "time";
   label: string;
-  optional: string;
+  /** "(optional)" after the label. Left out for a time that must be set. */
+  optional?: string;
   placeholder: string;
-  clearLabel: string;
+  /** Remove; left out when the time can't be removed. */
+  clearLabel?: string;
   doneLabel: string;
   value: Date | null;
   /** What the picker shows before anything is picked. */
@@ -20,6 +22,8 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onChange: (value: Date | null) => void;
+  /** For tests: the picker's id is `${testID}-picker` or `-dialog`. */
+  testID?: string;
 };
 
 export function formatCueValue(kind: "date" | "time", at: Date): string {
@@ -50,6 +54,7 @@ export function CueTimeRow({
   open,
   onOpenChange,
   onChange,
+  testID = `cue-${kind}`,
 }: Props) {
   const theme = useTheme();
   // Platform.OS rather than EXPO_OS, so tests can try each platform.
@@ -70,7 +75,7 @@ export function CueTimeRow({
       >
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${label} ${optional}, ${shown}`}
+          accessibilityLabel={`${optional ? `${label} ${optional}` : label}, ${shown}`}
           aria-expanded={android ? undefined : open}
           onPress={() => onOpenChange(!open)}
           style={SMOOTH}
@@ -82,17 +87,19 @@ export function CueTimeRow({
               <Text variant="caption" color="ink">
                 {label}
               </Text>
-              <Text variant="caption" color="text-muted">
-                {optional}
-              </Text>
+              {optional ? (
+                <Text variant="caption" color="text-muted">
+                  {optional}
+                </Text>
+              ) : null}
             </View>
             <Text variant="body-lg" color={value ? "ink" : "text-muted"}>
               {shown}
             </Text>
           </View>
-          {android && value ? null : <Icon name="chevron-down" />}
+          {android && value && clearLabel ? null : <Icon name="chevron-down" />}
         </Pressable>
-        {android && value ? (
+        {android && value && clearLabel ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={clearLabel}
@@ -106,7 +113,7 @@ export function CueTimeRow({
 
       {open && android ? (
         <DateTimePicker
-          testID={`cue-${kind}-dialog`}
+          testID={`${testID}-dialog`}
           mode={kind}
           value={value ?? suggested}
           minimumDate={kind === "date" ? startOfToday() : undefined}
@@ -122,7 +129,7 @@ export function CueTimeRow({
           className="gap-2 rounded-md border border-border-subtle bg-bg-surface p-3"
         >
           <DateTimePicker
-            testID={`cue-${kind}-picker`}
+            testID={`${testID}-picker`}
             mode={kind}
             display={kind === "date" ? "inline" : "spinner"}
             value={value ?? suggested}
@@ -131,7 +138,7 @@ export function CueTimeRow({
             onValueChange={(_event, at) => pick(at)}
           />
           <View className="flex-row justify-between">
-            {value ? (
+            {value && clearLabel ? (
               <Pressable
                 accessibilityRole="button"
                 onPress={() => {

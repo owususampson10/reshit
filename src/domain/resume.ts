@@ -55,18 +55,28 @@ export function cueMissed(cueAt: string | null, now: Date): boolean {
   if (!at) return false;
   const end = at.time
     ? at.day.getTime() + MISSED_GRACE_MS
-    : new Date(at.day.getFullYear(), at.day.getMonth(), at.day.getDate() + 1).getTime();
+    : new Date(
+        at.day.getFullYear(),
+        at.day.getMonth(),
+        at.day.getDate() + 1,
+      ).getTime();
   return now.getTime() >= end;
 }
 
 function reminderWasTapped(db: Database, episodeId: string): boolean {
-  const kept = db.select().from(reminder).where(eq(reminder.episodeId, episodeId)).get();
+  const kept = db
+    .select()
+    .from(reminder)
+    .where(eq(reminder.episodeId, episodeId))
+    .get();
   return Boolean(kept?.tappedAt);
 }
 
 /** When the last thing for this duty was saved. Only the newest attempt can be newer than the duty. */
 function lastSaved(db: Database, duty: Duty): number {
-  const episode = findOpenEpisode(db, duty) ?? findLastClosedEpisode(db, duty.ownerId, duty.id);
+  const episode =
+    findOpenEpisode(db, duty) ??
+    findLastClosedEpisode(db, duty.ownerId, duty.id);
   const times = [duty.updatedAt];
   if (episode) {
     times.push(episode.updatedAt);
@@ -90,15 +100,36 @@ export function returnView(
   const open = findOpenEpisode(ctx.db, duty);
   const plan = open ? findPlan(ctx.db, open) : undefined;
   if (plan && (open?.state === "ACTIVE" || open?.state === "STARTED")) {
-    return { kind: "resume", reason: "interrupted", nextAction: plan.actionText, missedCue: null };
+    return {
+      kind: "resume",
+      reason: "interrupted",
+      nextAction: plan.actionText,
+      missedCue: null,
+    };
   }
   // A tapped reminder means the user came when planned: never "missed".
-  if (plan && open?.state === "READY" && cueMissed(plan.cueAt, now) && !reminderWasTapped(ctx.db, open.id)) {
-    return { kind: "resume", reason: "missed_cue", nextAction: plan.actionText, missedCue: { episodeId: open.id } };
+  if (
+    plan &&
+    open?.state === "READY" &&
+    cueMissed(plan.cueAt, now) &&
+    !reminderWasTapped(ctx.db, open.id)
+  ) {
+    return {
+      kind: "resume",
+      reason: "missed_cue",
+      nextAction: plan.actionText,
+      missedCue: { episodeId: open.id },
+    };
   }
   if (now.getTime() - lastSaved(ctx.db, duty) >= AWAY_MS) {
     const last = lastAction(ctx, { dutyId: duty.id });
-    if (last) return { kind: "resume", reason: "away", nextAction: last.text, missedCue: null };
+    if (last)
+      return {
+        kind: "resume",
+        reason: "away",
+        nextAction: last.text,
+        missedCue: null,
+      };
   }
   return NOW;
 }
@@ -108,7 +139,13 @@ export function returnView(
  * The app picks this time itself, so quiet hours move it to when they end.
  */
 export function returnMessageAt(from: Date, quiet: QuietHours): Date {
-  const at = new Date(from.getFullYear(), from.getMonth(), from.getDate() + 7, from.getHours(), from.getMinutes());
+  const at = new Date(
+    from.getFullYear(),
+    from.getMonth(),
+    from.getDate() + 7,
+    from.getHours(),
+    from.getMinutes(),
+  );
   if (!quiet || !inQuietHours(at, quiet)) return at;
   const [h, m] = quiet.end.split(":").map(Number);
   const end = new Date(at.getFullYear(), at.getMonth(), at.getDate(), h, m);

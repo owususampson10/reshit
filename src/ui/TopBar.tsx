@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
-import { Platform, useWindowDimensions, View } from "react-native";
+import { Platform, View } from "react-native";
 
 import { strings } from "@/strings/en";
 
 import { Icon } from "./Icon";
 import { PressIn } from "./PressIn";
 import { Text } from "./Text";
+import { useScreen } from "./textSize";
 
 /**
  * Width that Back, the longest title and Cancel need side by side at normal
@@ -52,7 +53,7 @@ function BarButton({
 }
 
 export function TopBar({ onBack, onCancel, title }: Props) {
-  const { width, fontScale } = useWindowDimensions();
+  const { width, fontScale } = useScreen();
   const below = width < ONE_LINE_WIDTH * fontScale;
 
   const heading = title ? (
@@ -75,7 +76,10 @@ export function TopBar({ onBack, onCancel, title }: Props) {
             onPress={onBack}
             hideLabel={ANDROID()}
           >
-            <Icon name={ANDROID() ? "arrow-back" : "back"} color="primary-text" />
+            <Icon
+              name={ANDROID() ? "arrow-back" : "back"}
+              color="primary-text"
+            />
           </BarButton>
         </View>
         {below ? null : heading}

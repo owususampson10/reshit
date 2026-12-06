@@ -189,10 +189,15 @@ Details, rules and risks: `tasks/plan.md`
   - For later: Task 24 must keep the Support level row. Task 25 deletes must include `level_set_at` and `offer_declined_at`. One full-suite run had `outcome-test.tsx` fail once and pass on rerun (timing under load)
   - Phone-only checks: VoiceOver reads each level as a radio button, checked or not; Android ← arrow and press feel; large text on Support level; the return message gone after leaving Guided
 
-- [ ] **Task 24: Settings display: RS12** (M). Depends: 9, 20.
-  - [ ] Theme, text size (follows phone by default), notifications + test reminder, quiet hours; all survive restart
-  - [ ] Toggle's off colour `track` is only 1.58:1 on the screen (needs 3:1): give it an outline in `border-control`
-  - [ ] Help page with FAQ; Support level reachable from here
+- [x] **Task 24: Settings display: RS12** (M). Depends: 9, 20.
+  - [x] Theme, text size (follows phone by default), notifications + test reminder, quiet hours; all survive restart
+  - [x] Toggle's off colour `track` is only 1.58:1 on the screen (needs 3:1): give it an outline in `border-control`
+  - [x] Help page with FAQ; Support level reachable from here
+  - Files: `src/ui/Toggle.tsx`, `Notice.tsx`, `textSize.tsx`, `SegmentedControl.tsx`, `src/device/prefs.ts` (+ `.web.ts`), `src/domain/settings.ts`, `transaction.ts`, `src/features/settings/*`, routes `quiet-hours.tsx`, `notifications.tsx`, `help.tsx`, changes in `theme.tsx`, `Text.tsx`, `TextField.tsx`, `cue.tsx`, `notifications.ts`, every `fontScale` reader (now `useScreen()`), `(tabs)/settings.tsx`, `_layout.tsx` + tests
+  - Choices made (Claude): theme and text size are kept on this phone only, never synced. Text size runs 80% to 200% in 9 stops with normal in the middle (as in the picture), plus the phone's own size; it changes live while dragging; "Use my phone's text size" goes back to following the phone. Quiet hours default to 22:00 to 07:00, save at once, and refuse the same start and end; reminders already set keep their times. The test reminder comes after 5 s and works at any support level. The return-message switch sits on the Notifications page, off below Guided with a line saying why. A Help row is added under Purchases (not in the picture). Notifications, Quiet hours and Help have no pictures, so they follow Support level's layout
+  - Checked: 776 tests. At 404 px against `12_Settings.png`: Notifications row matches; the thumb's middle stop is proven by a unit test; lower rows sit about 30 to 50 px lower because of the Support level row (rule wins). At 200% text, nothing runs off the screen (the theme control now shrinks and wraps). Mutation checks caught: slider choose, the chosen text style, the return message refresh, the test-reminder cancel rule, and the "not saved" notice
+  - For later: Task 25's Delete must also call `clearPrefs()`, cancel the test reminder, and update the Help answer about export and delete. Keep the Support level and Help rows. A theme or text-size save that fails still works until the app closes. The text-size slider can't tell screen readers the size (`@expo/ui`'s community slider takes only a label and an iOS-only hint): VoiceOver and TalkBack will probably say the thumb's place ("50%" at normal size). Fix with a SwiftUI slider and its `accessibilityValue` on iPhone, or by putting the size in the label
+  - Phone-only checks: the slider's look and feel (SwiftUI on iPhone, Material on Android); what VoiceOver and TalkBack say on the slider (probably "50%" at normal size); the iOS switch's off outline; the permission prompt and the test reminder arriving; Android ← arrow and press feel; large text on the new pages
 
 - [ ] **Task 25: Privacy, export, delete** (M). Depends: 8, 20.
   - [ ] Privacy page says what's stored; consent defaults off

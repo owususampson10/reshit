@@ -1,4 +1,4 @@
-import { useWindowDimensions, View } from "react-native";
+import { View } from "react-native";
 import Svg, { G, Path } from "react-native-svg";
 
 import { strings } from "@/strings/en";
@@ -6,6 +6,7 @@ import { strings } from "@/strings/en";
 import logo from "./art/logo.json";
 import { Text } from "./Text";
 import { useTheme } from "./theme";
+import { useScreen } from "./textSize";
 
 // The logo's own colours. The splash is always light, so they never change.
 const BRAND = {
@@ -79,9 +80,8 @@ type WordmarkProps = {
 /** The green name with three bars, at the top of Welcome and the tab screens. */
 export function Wordmark({ width, tagline = "tab" }: WordmarkProps) {
   const { colors } = useTheme();
-  const { fontScale } = useWindowDimensions();
-  const full =
-    (width * Math.min(Math.max(fontScale, 1), MAX_GROWTH)) / LETTERS;
+  const { fontScale } = useScreen();
+  const full = (width * Math.min(Math.max(fontScale, 1), MAX_GROWTH)) / LETTERS;
 
   return (
     <View className="items-start">

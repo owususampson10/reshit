@@ -69,7 +69,7 @@ export async function scheduleReminder(episodeId: string, at: Date): Promise<str
   });
 }
 
-export type Scheduled = { id: string; episodeId: string | null; kind?: "return" };
+export type Scheduled = { id: string; episodeId: string | null; kind?: "return" | "test" };
 
 export async function scheduledReminders(): Promise<Scheduled[]> {
   if (!remindersSupported) return [];
@@ -77,14 +77,40 @@ export async function scheduledReminders(): Promise<Scheduled[]> {
   return all.map((request) => {
     const id = request.content.data?.episodeId;
     const episodeId = typeof id === "string" ? id : null;
-    return request.content.data?.kind === "return"
-      ? { id: request.identifier, episodeId, kind: "return" }
+    const kind = request.content.data?.kind;
+    return kind === "return" || kind === "test"
+      ? { id: request.identifier, episodeId, kind }
       : { id: request.identifier, episodeId };
   });
 }
 
 /** One fixed id, so a new return message always replaces the old one. */
 const RETURN_ID = "return-message";
+
+/** What the phone says about reminders now. Never asks. */
+export async function reminderPermission(): Promise<Permission> {
+  if (!remindersSupported) return { granted: false, canAskAgain: false };
+  return read(await Notifications.getPermissionsAsync());
+}
+
+const TEST_ID = "test-reminder";
+
+/**
+ * A test reminder in about 5 seconds, from Settings, so the user can see
+ * what one looks like. One fixed id: a second tap replaces the first.
+ */
+export async function scheduleTestReminder(): Promise<void> {
+  await ensureChannel();
+  await Notifications.scheduleNotificationAsync({
+    identifier: TEST_ID,
+    content: { title: "Reshit", body: "This is what a reminder looks like.", data: { kind: "test" } },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DATE,
+      date: new Date(Date.now() + 5000),
+      channelId: CHANNEL,
+    },
+  });
+}
 
 /** Whether reminders are already allowed. Never asks. */
 export async function remindersAllowed(): Promise<boolean> {

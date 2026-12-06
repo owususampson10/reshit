@@ -10,21 +10,17 @@ Skill used: `agent-skills:planning-and-task-breakdown`
 - By the end of **Phase 3**, the main thing works: type a task → name what's in the way → pick one small step → start → record what happened. All offline.
 - Everything stays on the phone. No accounts, no server, no payments in v1.0.
 
-## Where we are (updated 2026-12-02)
+## Where we are (updated 2026-12-05)
 
-**Tasks 0 to 16 are done.** The tick list is in [`todo.md`](todo.md). The code is on GitHub (private): `owususampson10/reshit`, branches `main` and `build/v1`.
+**Tasks 0 to 24 are done.** The tick list is in [`todo.md`](todo.md). The code is on GitHub (private): `owususampson10/reshit`, branches `main` and `build/v1`.
 
 | Phase | Status |
 |---|---|
-| 0. Safe starting point | Done |
-| 1. Prove the risky parts | Done. Checkpoint 1 passed on the iPhone: data survived a force-quit |
-| 2. Look and feel | Built. All screens were rebuilt on 2026-12-01 to match the pictures. Checkpoint 2 waits for your "good" on the iPhone |
-| 3. The rescue flow | **In progress.** Tasks 13 to 16 done; 17 and 18 to go |
-| 4 to 6 | Not started |
+| 0 to 4 | Done |
+| 5. Reflection, support, settings | Tasks 21 to 24 done; Task 25 (privacy, export, delete) to go |
+| 6. Ready for testers | Not started |
 
-**What works now:** splash, Welcome, guest start, the three tabs, adding a task (with drafts kept), *Choose another* with a confirm step, the Barrier screen, the Need rest and Missing something paths, and First action (*Make it doable.*) with *Start now*. Light/Dark/System with a soft fade. 480 tests.
-
-**Next:** Task 17 (Action mode). Until it exists, *Start now* saves the step and goes back to Now, and Now's *Start now* reopens that step.
+**Next:** Task 25 (Privacy, export, delete).
 
 ## Context
 
@@ -83,6 +79,9 @@ This plan turns the brief's **P0 (must-have)** features into small steps that ca
 | *Make it smaller* shows a prompt and puts the cursor in the first field; it never clears the words | Chosen by Claude, not confirmed |
 | An ACTIVE or STARTED attempt's *Start now* on Now opens Action mode; a READY one (cue saved) starts it and opens Action mode | Replaced the temporary reopen-First-action rule once Task 17 landed |
 | Every task runs the fitting review skills and is tested in the browser | User's rule, in `AGENTS.md` |
+| Theme and text size stay on this phone (never synced). Text size 80% to 200%, normal mid-slider, plus the phone's own size | Chosen by Claude in Task 24, not confirmed |
+| Quiet hours default 22:00 to 07:00, save at once; set reminders keep their times. Test reminder after 5 s at any level | Chosen by Claude in Task 24, not confirmed |
+| Settings adds Support level and Help rows that `12_Settings.png` doesn't have | Rules win; lower rows sit lower than the picture |
 | Code lives in a private GitHub repo; `build/v1` is merged into `main` when the user asks | User, 2026-12-02 |
 
 **For looks, pictures win (see AGENTS.md). For behaviour, rules win** (the design system says so): only *I've started* shows first, then *Finish for now* replaces it; reminders start off; the Reflection chart uses real data.

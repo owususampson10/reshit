@@ -6,6 +6,8 @@ import { Text } from "./Text";
 
 /** 42 tall plus 3 above and below makes the 48 a finger needs. */
 const SLOP = { top: 3, bottom: 3 };
+/** The moving wrapper may shrink too, so a long label wraps instead. */
+const SHRINK = { flexShrink: 1, minWidth: 0 };
 
 type Props<T extends string> = {
   label: string;
@@ -24,7 +26,9 @@ export function SegmentedControl<T extends string>({
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={label}
-      className="flex-row overflow-hidden rounded-pill border border-border-subtle bg-bg-surface"
+      // Shrinks to fit, and each label may wrap, so large text never pushes
+      // a choice off the screen. At normal size it is the design's 42 tall.
+      className="max-w-full shrink flex-row overflow-hidden rounded-pill border border-border-subtle bg-bg-surface"
     >
       {options.map((option) => {
         const chosen = option.value === value;
@@ -41,11 +45,13 @@ export function SegmentedControl<T extends string>({
             }}
             // Shorter than a touch target, as in the design; this makes up the rest.
             hitSlop={SLOP}
-            className={`h-segment justify-center rounded-pill px-4 ${chosen ? "bg-primary-tint-strong" : ""}`}
+            outerStyle={SHRINK}
+            className={`min-h-segment shrink items-center justify-center rounded-pill px-4 ${chosen ? "bg-primary-tint-strong" : ""}`}
           >
             <Text
               variant={chosen ? "tab-open" : "tab"}
               color={chosen ? "primary-text" : "text-muted"}
+              className="text-center"
             >
               {option.label}
             </Text>

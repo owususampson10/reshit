@@ -236,7 +236,8 @@ function checkPlan(input: PlanInput) {
   const action = validateAction(input.action);
   if (!action.ok) return fail(`action_${action.error}` as const);
   const startSignal = validateStartSignal(input.startSignal);
-  if (!startSignal.ok) return fail(`start_signal_${startSignal.error}` as const);
+  if (!startSignal.ok)
+    return fail(`start_signal_${startSignal.error}` as const);
   return ok({ actionText: action.value, startSignal: startSignal.value });
 }
 
@@ -254,7 +255,9 @@ function writePlan(
 ): { episode: Episode; plan: Plan } {
   const existing = findPlan(w.tx, episode);
   const moved =
-    episode.state === "DRAFT" ? move(w, episode, { type: "PLAN_VALID" }) : episode;
+    episode.state === "DRAFT"
+      ? move(w, episode, { type: "PLAN_VALID" })
+      : episode;
 
   if (!existing) {
     const plan = insertPlan(w, {
@@ -269,7 +272,10 @@ function writePlan(
   const same = (Object.keys(text) as (keyof typeof text)[]).every(
     (key) => existing[key] === text[key],
   );
-  return { episode: moved, plan: same ? existing : updatePlan(w, existing, text) };
+  return {
+    episode: moved,
+    plan: same ? existing : updatePlan(w, existing, text),
+  };
 }
 
 export function savePlan(ctx: Ctx, input: PlanInput): Result<Plan, PlanError> {
@@ -341,7 +347,8 @@ function checkCue(input: CueInput, now: Date): Result<CueFields, CueError> {
   const situation = tidySituation(input.cueText);
   if ([...situation].length > CUE_MAX) return fail("cue_too_long");
   const at = cueAtFor(input.date, input.time, now);
-  if (!at.ok) return fail(at.error === "in_past" ? "cue_in_past" : "cue_invalid");
+  if (!at.ok)
+    return fail(at.error === "in_past" ? "cue_in_past" : "cue_invalid");
   if (situation === "" && at.value === null) return fail("cue_empty");
   return ok({ cueText: situation === "" ? null : situation, cueAt: at.value });
 }
@@ -362,13 +369,17 @@ export function chooseCue(ctx: Ctx, input: CueInput): Result<Plan, CueError> {
       // Only Guided has reminders (RS11).
       if (!remindersOn(ctx)) return fail("reminder_off");
       const at = reminderTime(cue.value.cueAt, w.now, quietHoursOf(w.tx));
-      if (!at.ok) return fail(at.error === "in_past" ? "cue_in_past" : `reminder_${at.error}`);
+      if (!at.ok)
+        return fail(
+          at.error === "in_past" ? "cue_in_past" : `reminder_${at.error}`,
+        );
     }
     const found = openEpisode(w, input.episodeId);
     if (!found.ok) return found;
     let episode = found.value;
     if (episode.state === "STARTED") return fail("not_allowed");
-    if (episode.state === "ACTIVE") episode = move(w, episode, { type: "CHANGE_PLAN" });
+    if (episode.state === "ACTIVE")
+      episode = move(w, episode, { type: "CHANGE_PLAN" });
     // The old reminder goes with the old cue. A new one is kept only once the
     // phone has scheduled it (keepReminder); the sync then cancels the old one.
     w.tx.delete(reminder).where(eq(reminder.episodeId, episode.id)).run();
@@ -433,10 +444,7 @@ export const confirmStart = (ctx: Ctx, input: { episodeId: string }) =>
 
 // Outcome
 
-type OutcomeFields = Pick<
-  Outcome,
-  "type" | "note" | "nextAction"
->;
+type OutcomeFields = Pick<Outcome, "type" | "note" | "nextAction">;
 
 function close(
   w: WriteContext,
@@ -521,7 +529,9 @@ export function recordOutcome(
 export function markBlocked(
   ctx: Ctx,
   input: { episodeId: string; need: string },
-): ReturnType<typeof recordOutcome> | Result<never, "need_blank" | "need_too_long"> {
+):
+  | ReturnType<typeof recordOutcome>
+  | Result<never, "need_blank" | "need_too_long"> {
   const need = validateNeed(input.need);
   if (!need.ok) return fail(`need_${need.error}`);
   return recordOutcome(ctx, {
@@ -612,7 +622,6 @@ export function startDirect(
   });
 }
 
-
 // Reminders
 
 function quietHoursOf(tx: Tx | Database): QuietHours {
@@ -628,8 +637,15 @@ export function reminderAt(ctx: Ctx, cueAt: string | null) {
  * Where this attempt's start came from: a reminder the user tapped, a cue
  * they set, or neither. Worked out here so no screen can get it wrong.
  */
-function promptSourceOf(w: WriteContext, episode: Episode): Outcome["promptSource"] {
-  const kept = w.tx.select().from(reminder).where(eq(reminder.episodeId, episode.id)).get();
+function promptSourceOf(
+  w: WriteContext,
+  episode: Episode,
+): Outcome["promptSource"] {
+  const kept = w.tx
+    .select()
+    .from(reminder)
+    .where(eq(reminder.episodeId, episode.id))
+    .get();
   if (kept?.tappedAt) return "reminder";
   const plan = findPlan(w.tx, episode);
   return plan?.cueText || plan?.cueAt ? "cue" : "none";
@@ -640,7 +656,12 @@ export function hasReminder(ctx: Ctx, input: { episodeId: string }): boolean {
   const kept = ctx.db
     .select()
     .from(reminder)
-    .where(and(eq(reminder.episodeId, input.episodeId), eq(reminder.ownerId, ctx.ownerId)))
+    .where(
+      and(
+        eq(reminder.episodeId, input.episodeId),
+        eq(reminder.ownerId, ctx.ownerId),
+      ),
+    )
     .get();
   return kept !== undefined;
 }
@@ -679,11 +700,18 @@ export function reminderTapped(
   return inTransaction(ctx, (w) => {
     const found = openEpisode(w, input.episodeId);
     if (!found.ok) return found;
-    const mine = and(eq(reminder.episodeId, input.episodeId), eq(reminder.ownerId, w.ownerId));
+    const mine = and(
+      eq(reminder.episodeId, input.episodeId),
+      eq(reminder.ownerId, w.ownerId),
+    );
     const kept = w.tx.select().from(reminder).where(mine).get();
     if (!kept) return fail("not_found");
     if (!kept.tappedAt) {
-      w.tx.update(reminder).set({ tappedAt: w.now.toISOString() }).where(mine).run();
+      w.tx
+        .update(reminder)
+        .set({ tappedAt: w.now.toISOString() })
+        .where(mine)
+        .run();
     }
     return ok(true);
   });
@@ -696,17 +724,27 @@ export function reminderTapped(
  */
 export function remindersToCancel(
   ctx: Ctx,
-  scheduled: readonly { id: string; episodeId: string | null; kind?: "return" }[],
+  scheduled: readonly {
+    id: string;
+    episodeId: string | null;
+    kind?: "return" | "test";
+  }[],
 ): string[] {
   return scheduled
     .filter(({ id, episodeId, kind }) => {
-      // The return message belongs to no attempt; it looks after itself.
-      if (kind === "return") return false;
+      // The return message and a test reminder belong to no attempt; they
+      // look after themselves.
+      if (kind === "return" || kind === "test") return false;
       if (!episodeId) return true;
       const kept = ctx.db
         .select()
         .from(reminder)
-        .where(and(eq(reminder.episodeId, episodeId), eq(reminder.ownerId, ctx.ownerId)))
+        .where(
+          and(
+            eq(reminder.episodeId, episodeId),
+            eq(reminder.ownerId, ctx.ownerId),
+          ),
+        )
         .get();
       if (kept?.notificationId !== id) return true;
       const episode = findEpisode(ctx.db, ctx.ownerId, episodeId);
@@ -732,7 +770,9 @@ export function removeCueTime(
     const plan = findPlan(w.tx, found.value);
     if (!plan) return fail("not_found");
     w.tx.delete(reminder).where(eq(reminder.episodeId, found.value.id)).run();
-    return ok(plan.cueAt === null ? plan : updatePlan(w, plan, { cueAt: null }));
+    return ok(
+      plan.cueAt === null ? plan : updatePlan(w, plan, { cueAt: null }),
+    );
   });
 }
 
@@ -740,7 +780,11 @@ export function removeCueTime(
 export function returnMessageWanted(ctx: Pick<Ctx, "db" | "ownerId">): boolean {
   const profile = findProfile(ctx.db);
   // Below Guided there are no prompts; the choice is kept for coming back.
-  return profile?.ownerId === ctx.ownerId && profile.returnMessage && profile.level === "guided";
+  return (
+    profile?.ownerId === ctx.ownerId &&
+    profile.returnMessage &&
+    profile.level === "guided"
+  );
 }
 
 export function setReturnMessage(

@@ -1,9 +1,9 @@
-import { Pressable, Switch, View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { SMOOTH } from "@/ui/corners";
 import { Icon } from "@/ui/Icon";
 import { Text } from "@/ui/Text";
-import { useTheme } from "@/ui/theme";
+import { Toggle } from "@/ui/Toggle";
 
 type Props = {
   label: string;
@@ -15,11 +15,10 @@ type Props = {
 };
 
 /**
- * The Reminder row from 06_Cue.png, with the phone's own switch (the same
- * one as the focus timer) so it feels at home on iPhone and Android.
+ * The Reminder row from 06_Cue.png, with the shared Toggle (the phone's own
+ * switch) so it feels at home on iPhone and Android.
  */
 export function ReminderRow({ label, on, onChange, notice, action }: Props) {
-  const { colors } = useTheme();
   return (
     <View className="gap-2">
       <View
@@ -30,15 +29,7 @@ export function ReminderRow({ label, on, onChange, notice, action }: Props) {
         <Text variant="body-lg" color="ink" className="flex-1" aria-hidden>
           {label}
         </Text>
-        <Switch
-          accessibilityLabel={label}
-          accessibilityHint={notice ?? undefined}
-          value={on}
-          onValueChange={onChange}
-          trackColor={{ false: colors.track, true: colors.primary }}
-          thumbColor={colors["on-primary"]}
-          ios_backgroundColor={colors.track}
-        />
+        <Toggle label={label} hint={notice ?? undefined} on={on} onChange={onChange} />
       </View>
       {notice ? (
         <View className="flex-row items-start gap-2 px-3">

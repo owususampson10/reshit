@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AccessibilityInfo, useWindowDimensions, View } from "react-native";
+import { AccessibilityInfo, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
 import { useProfile } from "@/features/profile/ProfileProvider";
@@ -14,6 +14,7 @@ import { useDesignScale } from "@/ui/scale";
 import { HIDE_ART_FROM } from "@/ui/TabScreen";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
+import { useScreen } from "@/ui/textSize";
 
 // Traced from 01_Welcome.png: 404 wide, edge to edge.
 const BLOB =
@@ -23,7 +24,7 @@ export default function Welcome() {
   const { start } = useProfile();
   const { colors } = useTheme();
   const [failed, setFailed] = useState(false);
-  const screen = useWindowDimensions();
+  const screen = useScreen();
   const scale = useDesignScale();
   const hero = heroSize(screen);
   const tall = Math.min(1, screen.height / Math.min(screen.width, 480) / 2.2);

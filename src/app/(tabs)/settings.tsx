@@ -2,6 +2,9 @@ import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 
+import { TextSizeRow } from "@/features/settings/TextSizeRow";
+import { showTime } from "@/features/settings/time";
+import { useQuietHours } from "@/features/settings/useQuietHours";
 import { useSupport } from "@/features/support/useSupport";
 import { strings } from "@/strings/en";
 import { Art } from "@/ui/Art";
@@ -74,6 +77,7 @@ export default function Settings() {
   const { preference, setPreference } = useTheme();
   const transition = useTransition();
   const [support] = useSupport();
+  const [quiet] = useQuietHours();
   return (
     <TabScreen art={<Art name="settings" />} artTop={24} panelTop={117}>
       <View
@@ -86,8 +90,24 @@ export default function Settings() {
       </View>
       <View className="gap-3 px-1 pt-4">
         <Panel>
-          <Row icon="bell" title={t.notifications} />
-          <Row icon="moon" title={t.quietHours} value={t.off} />
+          <Row
+            icon="bell"
+            title={t.notifications}
+            onPress={() => router.push("/notifications")}
+          />
+          <Row
+            icon="moon"
+            title={t.quietHours}
+            value={
+              quiet
+                ? strings.quietHours.range(
+                    showTime(quiet.start),
+                    showTime(quiet.end),
+                  )
+                : t.off
+            }
+            onPress={() => router.push("/quiet-hours")}
+          />
           {/* Not in 12_Settings.png. The brief needs a way to change the level
               at any time, so it sits with the other prompt settings. */}
           <Row
@@ -107,33 +127,22 @@ export default function Settings() {
               onChange={(theme) => transition(() => setPreference(theme))}
             />
           </Row>
-          <View className="flex-row items-center pl-5">
-            <Text variant="lead" color="ink" aria-hidden>
-              Aa
-            </Text>
-            <View className="ml-5 min-h-row flex-1 gap-1 py-2 pr-4">
-              <Text variant="label" color="ink">
-                {t.textSize}
-              </Text>
-              {/* Task 24 makes this slide. */}
-              <View className="flex-row items-center gap-3" aria-hidden>
-                <Text color="text-muted">A</Text>
-                <View className="h-1 flex-1 justify-center rounded-pill bg-track">
-                  <View className="h-1 w-half rounded-pill bg-primary" />
-                  <View className="absolute left-half h-8 w-8 rounded-pill border border-border-subtle bg-on-primary" />
-                </View>
-                <Text variant="heading" color="text-muted">
-                  A
-                </Text>
-              </View>
-            </View>
-          </View>
+          <TextSizeRow />
         </Panel>
         <Panel>
           <Row icon="shield" title={t.privacy} />
           <Row icon="export" title={t.export} />
           <Row icon="trash" title={t.delete} />
           <Row icon="cart" title={t.purchases} last />
+        </Panel>
+        {/* Not in 12_Settings.png. The brief asks for Help with an FAQ. */}
+        <Panel>
+          <Row
+            icon="info"
+            title={t.help}
+            last
+            onPress={() => router.push("/help")}
+          />
         </Panel>
       </View>
     </TabScreen>

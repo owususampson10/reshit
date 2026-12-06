@@ -1,8 +1,4 @@
-import {
-  findProfile,
-  insertProfile,
-  type Database,
-} from "../db/repositories";
+import { findProfile, insertProfile, type Database } from "../db/repositories";
 
 /** The guest's id, or null before they start. */
 export function findGuest(db: Database): string | null {

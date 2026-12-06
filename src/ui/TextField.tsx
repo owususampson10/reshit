@@ -9,6 +9,7 @@ import {
 import { SMOOTH } from "./corners";
 import { Icon } from "./Icon";
 import { Text } from "./Text";
+import { useChosenTextStyle } from "./textSize";
 
 type Props = {
   label: string;
@@ -36,6 +37,8 @@ export function TextField({
   }, [error]);
 
   const hint = [error, helper].filter(Boolean).join(" ");
+  // type-input has no line height (it shifts text in iOS fields), so only the size.
+  const chosen = useChosenTextStyle("body-lg");
 
   return (
     <View>
@@ -57,7 +60,8 @@ export function TextField({
         multiline={multiline}
         scrollEnabled={!multiline}
         textAlignVertical={multiline ? "top" : "center"}
-        style={SMOOTH}
+        allowFontScaling={!chosen}
+        style={chosen ? [SMOOTH, { fontSize: chosen.fontSize }] : SMOOTH}
         className="type-input min-h-field rounded-md border border-border-control bg-bg-surface px-5 py-3 text-text"
       />
       {error ? (

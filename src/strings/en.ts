@@ -66,7 +66,8 @@ export const strings = {
       title_blank: "Type a title first.",
       title_too_long: "Shorten the title to 160 characters.",
       category_too_long: "Choose a shorter category.",
-      current_duty_exists: "You already have a task. Finish or change it first.",
+      current_duty_exists:
+        "You already have a task. Finish or change it first.",
       duty_changed: "Your task changed. Please go back and try again.",
     },
   },
@@ -105,7 +106,8 @@ export const strings = {
     need: "What you need",
     limit: "Up to 240 characters.",
     suggestions: {
-      request_resource: "If you can, ask for it now. A short message is enough.",
+      request_resource:
+        "If you can, ask for it now. A short message is enough.",
       mark_blocked: "It's fine to park this until you have it.",
     },
     save: "Save as blocked",
@@ -164,10 +166,13 @@ export const strings = {
     clear: (what: string) => `Remove ${what.toLowerCase()}`,
     done: "Done",
     reminder: "Reminder",
-    reminderDenied: "Reshit isn't allowed to send reminders. Your cue still works without one.",
-    reminderWeb: "Reminders only work on a phone. Your cue still works without one.",
+    reminderDenied:
+      "Reshit isn't allowed to send reminders. Your cue still works without one.",
+    reminderWeb:
+      "Reminders only work on a phone. Your cue still works without one.",
     openSettings: "Open settings",
-    reminderNotSet: "Your cue is saved, but the reminder couldn't be set. Try again, or switch it off.",
+    reminderNotSet:
+      "Your cue is saved, but the reminder couldn't be set. Try again, or switch it off.",
     save: "Use this cue",
     saved: "Cue saved. Start whenever it comes round.",
     errors: {
@@ -175,9 +180,12 @@ export const strings = {
       cue_too_long: "Shorten this to 240 characters.",
       cue_in_past: "That time has already gone. Pick a later one.",
       cue_invalid: "That date or time doesn't exist. Pick another.",
-      reminder_needs_time: "A reminder needs a time. Pick one, or switch the reminder off.",
-      reminder_quiet_hours: "That's in your quiet hours. Pick another time, or switch the reminder off.",
-      reminder_off: "Reminders are off at your support level. Your cue still works without one.",
+      reminder_needs_time:
+        "A reminder needs a time. Pick one, or switch the reminder off.",
+      reminder_quiet_hours:
+        "That's in your quiet hours. Pick another time, or switch the reminder off.",
+      reminder_off:
+        "Reminders are off at your support level. Your cue still works without one.",
     },
   },
   outcome: {
@@ -194,7 +202,7 @@ export const strings = {
     nextActionHelper: "The next small step, in your own words.",
     note: "Note (optional)",
     confirmStart: "Yes, I did start",
-    needsStart: "Tick \"Yes, I did start\" to save this, or pick another answer.",
+    needsStart: 'Tick "Yes, I did start" to save this, or pick another answer.',
     nextActionTooLong: "Shorten this to 240 characters.",
     noteTooLong: "Shorten this to 1000 characters.",
     save: "Save outcome",
@@ -229,7 +237,8 @@ export const strings = {
     noOutcome: (n: number) =>
       n === 1 ? "start with no outcome yet" : "starts with no outcome yet",
     chart: (days: string) => `Confirmed starts each day. ${days}`,
-    empty: "Nothing here this week, and that's okay. Your next small start will show up here.",
+    empty:
+      "Nothing here this week, and that's okay. Your next small start will show up here.",
     notLoaded: "This week couldn't be loaded. Your steps are still saved.",
     support: "Ready for fewer reminders?",
     supportPrompts: "Ready for fewer prompts?",
@@ -244,11 +253,83 @@ export const strings = {
     dark: "Dark",
     system: "System",
     textSize: "Text size",
+    textSizeNow: (percent: number, following: boolean) =>
+      following ? `${percent}%, your phone's size.` : `${percent}% of normal.`,
+    usePhoneSize: "Use my phone's text size",
     privacy: "Privacy",
     export: "Export data",
     delete: "Delete all data",
     purchases: "Purchases",
     supportLevel: "Support level",
+    help: "Help",
+  },
+  help: {
+    bar: "Help",
+    title: "Help.",
+    subtitle: "Short answers to common questions.",
+    // Only what the app does today. Task 25 must update the export answer.
+    faq: [
+      {
+        q: "What is Reshit for?",
+        a: "For the moment you are avoiding something. It helps you take one real first step now, and slowly need less help to start on your own.",
+      },
+      {
+        q: "Do I need an account?",
+        a: "No. There is no account. Everything you write stays on this phone, and nothing is sent anywhere.",
+      },
+      {
+        q: "What counts as a start?",
+        a: 'Only tapping "I\'ve started". A timer running never counts as a start.',
+      },
+      {
+        q: "What do the support levels change?",
+        a: "Guided asks what's in the way, offers a cue and allows reminders. Light gives a cue only. Independent gives no prompts. You can change it any time in Settings, under Support level.",
+      },
+      {
+        q: "Why didn't a reminder come?",
+        a: "A reminder needs a time, your phone's permission, and Guided support. It can't be set inside quiet hours. Settings > Notifications shows what your phone allows and can send a test.",
+      },
+      {
+        q: "Can I export or delete my data?",
+        a: "Not yet. Export and Delete all data come in a later update.",
+      },
+    ],
+  },
+  notifications: {
+    bar: "Notifications",
+    title: "Notifications.",
+    subtitle: "Only what you choose, never more than you asked for.",
+    status: {
+      granted: "Reminders are allowed on this phone.",
+      undetermined: "Your phone will ask the first time you turn one on.",
+      denied: "Reminders are off in your phone's settings.",
+      web: "Reminders work on a phone, not in the browser.",
+    },
+    openSettings: "Open phone settings",
+    returnMessage: "A message after a quiet week",
+    returnMessageDetail:
+      "One gentle note if the app isn't opened for 7 days. Never more than one.",
+    notAtLevel: (level: string) =>
+      `At ${level}, the app sends no reminders and no message. Choose Guided in Support level to have them.`,
+    test: "Send a test reminder",
+    testSent: "A test reminder will arrive in about 5 seconds.",
+    testNotSent: "The test reminder couldn't be set. Please try again.",
+    needsPermission:
+      "Reminders are off in your phone's settings, so nothing can be sent.",
+  },
+  quietHours: {
+    bar: "Quiet hours",
+    title: "Quiet hours.",
+    subtitle: "No reminders between these times.",
+    toggle: "Quiet hours",
+    from: "From",
+    to: "To",
+    done: "Done",
+    kept: "Reminders you've already set keep their times. New ones can't be set inside quiet hours.",
+    range: (from: string, to: string) => `${from} – ${to}`,
+    errors: {
+      same_times: "Start and end can't be the same time.",
+    },
   },
   support: {
     bar: "Support level",

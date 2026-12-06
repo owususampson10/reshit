@@ -20,14 +20,20 @@ export type WeekSummary = {
   noOutcome: number;
 };
 
-export function weekSummary(ctx: { db: Database; ownerId: string; now: () => Date }): WeekSummary {
+export function weekSummary(ctx: {
+  db: Database;
+  ownerId: string;
+  now: () => Date;
+}): WeekSummary {
   const now = ctx.now();
   const first = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
   const from = first.toISOString();
   const to = now.toISOString();
 
   const days = Array.from({ length: 7 }, (_, i) => ({
-    day: localDay(new Date(first.getFullYear(), first.getMonth(), first.getDate() + i)),
+    day: localDay(
+      new Date(first.getFullYear(), first.getMonth(), first.getDate() + i),
+    ),
     starts: 0,
   }));
   const byDay = new Map(days.map((d) => [d.day, d]));
@@ -60,7 +66,9 @@ export function weekSummary(ctx: { db: Database; ownerId: string; now: () => Dat
     const bucket = byDay.get(localDay(new Date(start.startedAt!)));
     if (bucket) bucket.starts += 1;
     // Closed: the outcome knows. Still open: a tapped reminder tells.
-    const fromReminder = start.outcomeId ? start.promptSource === "reminder" : Boolean(start.tappedAt);
+    const fromReminder = start.outcomeId
+      ? start.promptSource === "reminder"
+      : Boolean(start.tappedAt);
     if (!fromReminder) withoutReminder += 1;
     if (!start.outcomeId) noOutcome += 1;
   }
