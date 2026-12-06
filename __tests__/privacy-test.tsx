@@ -293,3 +293,23 @@ describe("Delete all data", () => {
     expect(screen).toHavePathname("/welcome");
   });
 });
+
+describe("screen readers", () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { AccessibilityInfo } = require("react-native");
+
+  test("hear what went wrong on Export", async () => {
+    const said = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+    sheet.available = false;
+    await open("/export");
+    await press(strings.exportData.shareJson);
+    expect(said).toHaveBeenLastCalledWith(strings.exportData.unavailable);
+  });
+
+  test("hear the Delete question when it appears", async () => {
+    const said = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+    await open("/delete");
+    await press(strings.deleteData.delete);
+    expect(said).toHaveBeenLastCalledWith(strings.deleteData.confirmTitle);
+  });
+});

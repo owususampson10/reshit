@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
+import { AccessibilityInfo, View } from "react-native";
 
 import { useDeleteAll } from "@/features/privacy/useDeleteAll";
 import { backToSettings } from "@/features/settings/leave";
@@ -42,16 +42,24 @@ export default function Delete() {
       <View className="gap-3 px-4 pb-8 pt-4">
         {asking ? (
           <Panel className="gap-4 p-5">
-            <Text heading variant="heading" color="ink" accessibilityLiveRegion="polite">
+            <Text heading variant="heading" color="ink">
               {t.confirmTitle}
             </Text>
             <Button label={t.confirm} onPress={deleteAll} />
             <Button kind="link" label={t.keep} onPress={() => setAsking(false)} />
           </Panel>
         ) : (
-          <Button kind="secondary" label={t.delete} onPress={() => setAsking(true)} />
+          <Button
+            kind="secondary"
+            label={t.delete}
+            onPress={() => {
+              setAsking(true);
+              // The question appears below; say it, so it isn't missed.
+              AccessibilityInfo.announceForAccessibility(t.confirmTitle);
+            }}
+          />
         )}
-        {failed ? <Notice>{t.failed}</Notice> : null}
+        {failed ? <Notice announce>{t.failed}</Notice> : null}
       </View>
     </Screen>
   );

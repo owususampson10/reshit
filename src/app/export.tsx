@@ -25,13 +25,16 @@ export default function Export() {
       <View className="gap-6 px-6 pt-6">
         <Answers items={t.formats} />
       </View>
-      <View className="gap-3 px-2 pt-4">
+      <View className="px-2 pt-4">
         <Notice>{t.leftOut}</Notice>
-        {notice ? <Notice>{notice}</Notice> : null}
       </View>
-      <View className="gap-3 px-4 pb-8 pt-6">
+      <View className="gap-3 px-4 pt-6">
         <Button label={t.shareJson} onPress={() => void share("json")} />
         <Button kind="secondary" label={t.shareCsv} onPress={() => void share("csv")} />
+      </View>
+      {/* Below the buttons, so a note appearing never moves them under a thumb. */}
+      <View className="px-2 pb-8 pt-4">
+        {notice ? <Notice announce>{notice}</Notice> : null}
       </View>
     </Screen>
   );

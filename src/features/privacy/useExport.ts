@@ -37,13 +37,11 @@ const FORMATS: Record<ExportKind, (date: string) => ExportFormat> = {
 export function useExport() {
   const ctx = useCtx();
   const [notice, setNotice] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
   const running = useRef(false);
 
   async function share(kind: ExportKind) {
     if (!ctx || running.current) return;
     running.current = true;
-    setBusy(true);
     setNotice(null);
     try {
       const now = ctx.now();
@@ -58,9 +56,8 @@ export function useExport() {
       setNotice(t.failed);
     } finally {
       running.current = false;
-      setBusy(false);
     }
   }
 
-  return { share, busy, notice };
+  return { share, notice };
 }

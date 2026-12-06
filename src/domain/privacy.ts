@@ -154,8 +154,11 @@ export function deleteAllData(db: Database): void {
   // Deleted rows can linger in the file's free space until it is rebuilt.
   // VACUUM can't run inside a transaction. If it fails, the data is still
   // gone from every table, so this is only best effort.
+  // The side file of recent changes (the WAL) can hold copies too, so it is
+  // folded into the main file and emptied.
   try {
     db.run(sql`VACUUM`);
+    db.run(sql`PRAGMA wal_checkpoint(TRUNCATE)`);
   } catch (cause) {
     if (typeof __DEV__ !== "undefined" && __DEV__)
       console.error("Couldn't compact the database", cause);
