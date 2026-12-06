@@ -10,17 +10,17 @@ Skill used: `agent-skills:planning-and-task-breakdown`
 - By the end of **Phase 3**, the main thing works: type a task → name what's in the way → pick one small step → start → record what happened. All offline.
 - Everything stays on the phone. No accounts, no server, no payments in v1.0.
 
-## Where we are (updated 2026-12-05)
+## Where we are (updated 2026-12-06)
 
-**Tasks 0 to 24 are done.** The tick list is in [`todo.md`](todo.md). The code is on GitHub (private): `owususampson10/reshit`, branches `main` and `build/v1`.
+**Tasks 0 to 25 are done.** The tick list is in [`todo.md`](todo.md). The code is on GitHub (private): `owususampson10/reshit`, branches `main` and `build/v1`.
 
 | Phase | Status |
 |---|---|
 | 0 to 4 | Done |
-| 5. Reflection, support, settings | Tasks 21 to 24 done; Task 25 (privacy, export, delete) to go |
+| 5. Reflection, support, settings | Done (Checkpoint 5 waits for your iPhone review) |
 | 6. Ready for testers | Not started |
 
-**Next:** Task 25 (Privacy, export, delete).
+**Next:** Checkpoint 5 on your iPhone, then Task 26 (Quality pass).
 
 ## Context
 
@@ -82,6 +82,10 @@ This plan turns the brief's **P0 (must-have)** features into small steps that ca
 | Theme and text size stay on this phone (never synced). Text size 80% to 200%, normal mid-slider, plus the phone's own size | Chosen by Claude in Task 24, not confirmed |
 | Quiet hours default 22:00 to 07:00, save at once; set reminders keep their times. Test reminder after 5 s at any level | Chosen by Claude in Task 24, not confirmed |
 | Settings adds Support level and Help rows that `12_Settings.png` doesn't have | Rules win; lower rows sit lower than the picture |
+| Export: two buttons (JSON, CSV), one file each; CSV in plain words with formula-safe cells; outbox, reminder ids and drafts left out; files removed after sharing | Chosen by Claude in Task 25, not confirmed. The share sheet takes one file at a time |
+| Delete asks on the page, wipes every table for every owner in one go, compacts the file, cancels every notification, clears display settings, returns to Welcome in Light; nothing queued for sync | Chosen by Claude in Task 25, not confirmed |
+| Outbox keeps only the newest unsent copy of each record, with the oldest unsent base revision | Chosen by Claude in Task 25: old private text doesn't pile up |
+| Android backups leave Reshit out (`allowBackup: false`); iPhone backups can include it, and Privacy says so | Chosen by Claude in Task 25, not confirmed |
 | Code lives in a private GitHub repo; `build/v1` is merged into `main` when the user asks | User, 2026-12-02 |
 
 **For looks, pictures win (see AGENTS.md). For behaviour, rules win** (the design system says so): only *I've started* shows first, then *Finish for now* replaces it; reminders start off; the Reflection chart uses real data.
@@ -252,10 +256,10 @@ Tooling → database proof → schema + repositories ┐
 - [ ] Theme, text size (follows phone by default), notifications + test reminder, quiet hours; all survive restart
 - [ ] Help page with FAQ; Support level reachable from here
 
-**25. Privacy, export, delete** (M). Depends: 8, 20.
-- [ ] Privacy page says what's stored; consent defaults off
-- [ ] Export readable JSON + CSV through the share sheet; temporary files removed
-- [ ] Delete confirms, cancels reminders, wipes all tables and drafts, returns to Welcome
+**25. Privacy, export, delete** ✅ Done (M). Depends: 8, 20.
+- [x] Privacy page says what's stored; consent defaults off
+- [x] Export readable JSON + CSV through the share sheet; temporary files removed
+- [x] Delete confirms, cancels reminders, wipes all tables and drafts, returns to Welcome
 
 > **Checkpoint 5:** every screen reviewed on your iPhone in light, dark and largest text.
 

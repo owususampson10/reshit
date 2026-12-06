@@ -199,13 +199,18 @@ Details, rules and risks: `tasks/plan.md`
   - For later: Task 25's Delete must also call `clearPrefs()`, cancel the test reminder, and update the Help answer about export and delete. Keep the Support level and Help rows. A theme or text-size save that fails still works until the app closes. The text-size slider can't tell screen readers the size (`@expo/ui`'s community slider takes only a label and an iOS-only hint): VoiceOver and TalkBack will probably say the thumb's place ("50%" at normal size). Fix with a SwiftUI slider and its `accessibilityValue` on iPhone, or by putting the size in the label
   - Phone-only checks: the slider's look and feel (SwiftUI on iPhone, Material on Android); what VoiceOver and TalkBack say on the slider (probably "50%" at normal size); the iOS switch's off outline; the permission prompt and the test reminder arriving; Android ← arrow and press feel; large text on the new pages
 
-- [ ] **Task 25: Privacy, export, delete** (M). Depends: 8, 20.
-  - [ ] Privacy page says what's stored; consent defaults off
-  - [ ] Export readable JSON + CSV through the share sheet; temporary files removed
-  - [ ] Export only includes the guest's own rows: the removed test screen may have left rows under owners starting `probe`
-  - [ ] Delete confirms, cancels reminders, wipes all tables and drafts, returns to Welcome
-  - [ ] The outbox keeps every old version of private text and nothing empties it in v1.0: decide whether to keep only the newest unsent copy
-  - [ ] Decide whether phone backups (Google and iCloud) may hold the database; Android allows it by default
+- [x] **Task 25: Privacy, export, delete** (M). Depends: 8, 20.
+  - [x] Privacy page says what's stored; consent defaults off
+  - [x] Export readable JSON + CSV through the share sheet; temporary files removed
+  - [x] Export only includes the guest's own rows: the removed test screen may have left rows under owners starting `probe`
+  - [x] Delete confirms, cancels reminders, wipes all tables and drafts, returns to Welcome
+  - [x] The outbox keeps every old version of private text and nothing empties it in v1.0: decide whether to keep only the newest unsent copy
+  - [x] Decide whether phone backups (Google and iCloud) may hold the database; Android allows it by default
+  - Files: `src/domain/privacy.ts`, `src/features/privacy/*` (`csv.ts`, `useExport.ts`, `useDeleteAll.ts`), `src/device/exportFile.ts` (+ `.web.ts`), routes `privacy.tsx`, `export.tsx`, `delete.tsx`, `src/ui/PageHeading.tsx`, `Answers.tsx`, `Notice.tsx` (`announce`), `queue()` in `repositories.ts`, migration `0004_outbox_record`, `cancelEverything` in `notifications.ts`, `forget` in `ProfileProvider.tsx`, `app.json` (`android.allowBackup: false`), packages `expo-file-system` + `expo-sharing` + tests
+  - Choices made (Claude, not confirmed): Export has two buttons (JSON, CSV), because the share sheet takes one file at a time. JSON is grouped by table with plain names; CSV is one row per attempt in plain words, every cell quoted, and cells that start with = + - @ get a leading ' so a spreadsheet can't run them. Both leave out the outbox, reminder ids and half-typed drafts. Files go in `cache/export`, emptied before and after each share and on Delete. Delete asks on the page (not a pop-up alert), removes every row of every table for every owner in one go, queues nothing for sync, then compacts the file (VACUUM) and empties the WAL, cancels every scheduled and showing notification, clears theme and text size, the timer and export files, and returns to Welcome in Light. If the wipe fails nothing is deleted. Consent: no rows are made and no switches added for features that don't exist; Privacy reads the table, so it shows "Off". The outbox keeps only the newest unsent copy of a record, with the oldest unsent base revision. Android backups leave Reshit out (`allowBackup: false`); iPhone backups (iCloud or a computer) can include it, and Privacy says so
+  - Checked: 822 tests. In the browser: Privacy, Export (both files read back: real data, plain words, only this guest) and Delete (Dark → Welcome in Light, display settings gone, browser Back lands on Welcome, a fresh guest exports empty lists, no console errors). Mutation checks caught: a skipped table, no formula guard, no owner filter, no reminder cancel, no outbox collapse, no VACUUM, no theme reset, no text-size reset. These pages have no pictures, so they follow Help's layout
+  - For later: Purchases is still shown and does nothing; it must be built or hidden before release. Delete uses an in-page question; the phone's own alert is the other option if wanted
+  - Phone-only checks: the share sheet on iPhone and Android (Save to Files, Mail) and that the file opens; on Android, that the share target has the file before it's removed (when the share sheet reports back isn't documented); `allowBackup` (only a store or dev build, not Expo Go); VoiceOver hearing the Delete question and export notes; reminders really gone after Delete; large text on the three pages
 
 - [ ] **Checkpoint 5:** every screen reviewed on your iPhone in light, dark and largest text.
 
