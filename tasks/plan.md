@@ -85,7 +85,7 @@ This plan turns the brief's **P0 (must-have)** features into small steps that ca
 | Export: two buttons (JSON, CSV), one file each; CSV in plain words with formula-safe cells; outbox, reminder ids and drafts left out; files removed after sharing | Chosen by Claude in Task 25, not confirmed. The share sheet takes one file at a time |
 | Delete asks on the page, wipes every table for every owner in one go, compacts the file, cancels every notification, clears display settings, returns to Welcome in Light; nothing queued for sync | Chosen by Claude in Task 25, not confirmed |
 | Outbox keeps only the newest unsent copy of each record, with the oldest unsent base revision | Chosen by Claude in Task 25: old private text doesn't pile up |
-| Android backups leave Reshit out (`allowBackup: false`); iPhone backups can include it, and Privacy says so | Chosen by Claude in Task 25, not confirmed |
+| Android's cloud backup leaves Reshit out (`allowBackup: false`; some makers still allow phone-to-phone transfer on Android 12+); iPhone backups can include it. Privacy says both | Chosen by Claude in Task 25, not confirmed |
 | Code lives in a private GitHub repo; `build/v1` is merged into `main` when the user asks | User, 2026-12-02 |
 
 **For looks, pictures win (see AGENTS.md). For behaviour, rules win** (the design system says so): only *I've started* shows first, then *Finish for now* replaces it; reminders start off; the Reflection chart uses real data.

@@ -369,7 +369,7 @@ export const strings = {
     backup: {
       ios: "Your iPhone's own backup (iCloud or a computer) can include Reshit's data, as it does for other apps.",
       android:
-        "Reshit's data is left out of Google backups, so it isn't copied off this phone.",
+        "Reshit's data is left out of Google's cloud backup. Some phones may still copy it across when you move to a new phone.",
       web: "In a browser, the data stays in this browser's storage.",
     },
     yoursTitle: "A copy, or a fresh start",
