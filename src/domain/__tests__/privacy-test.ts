@@ -196,6 +196,9 @@ describe("delete all data", () => {
 
   test("leaves no deleted text in the file's free space", () => {
     fill();
+    // Enough text to fill many pages, which deleting would leave free.
+    for (let i = 0; i < 200; i++)
+      saveDutyDraft(ctx.db, `owner-${i}`, ctx.now, { title: "x".repeat(1000), category: null });
     deleteAllData(ctx.db);
     expect(created.sqlite.prepare("PRAGMA freelist_count").get()).toEqual({ freelist_count: 0 });
   });

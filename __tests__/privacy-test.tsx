@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { renderRouter, testRouter } from "expo-router/testing-library";
+import { Appearance, StyleSheet } from "react-native";
 
 import { openDb } from "../src/db/client";
 import { createTestDb } from "../src/db/testing/test-db";
@@ -227,12 +228,21 @@ describe("Delete all data", () => {
     disk.dirs.add("file:///cache/export");
     disk.files.set("file:///cache/export/old.csv", "left over");
 
-    await open("/settings");
+    const scheme = jest.spyOn(Appearance, "setColorScheme");
+    const app = await open("/settings");
+    expect(scheme).toHaveBeenLastCalledWith("dark");
     await press(strings.settings.delete);
     await press(t.delete);
     await press(t.confirm);
 
     expect(screen).toHavePathname("/welcome");
+    // Light again, and text the size it is on a first start.
+    expect(scheme).toHaveBeenLastCalledWith("light");
+    const sizes = () =>
+      screen
+        .getAllByText(strings.welcome.title)
+        .map((text) => StyleSheet.flatten(text.props.style)?.fontSize);
+    const afterDelete = sizes();
     for (const table of [
       "responsibility", "rescue_episode", "action_plan", "outcome",
       "support_pref", "consent", "outbox", "draft", "reminder",
@@ -245,6 +255,10 @@ describe("Delete all data", () => {
     expect(testRouter.canGoBack()).toBe(false);
     // Nothing crashed while the old screens still held the deleted data.
     expect(errors).not.toHaveBeenCalled();
+
+    await app.unmount();
+    await open("/welcome");
+    expect(sizes()).toEqual(afterDelete);
   });
 
   test("a fresh start works afterwards", async () => {
