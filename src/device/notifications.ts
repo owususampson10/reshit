@@ -160,3 +160,13 @@ function useReminderTapOnPhone(ready: boolean, onTap: (episodeId: string | null)
 export const useReminderTap: typeof useReminderTapOnPhone = remindersSupported
   ? useReminderTapOnPhone
   : () => {};
+
+/**
+ * For Delete all data: cancels every reminder, the return message and the
+ * test reminder, and clears any already showing, so nothing is left behind.
+ */
+export async function cancelEverything(): Promise<void> {
+  if (!remindersSupported) return;
+  await Notifications.cancelAllScheduledNotificationsAsync();
+  await Notifications.dismissAllNotificationsAsync();
+}
