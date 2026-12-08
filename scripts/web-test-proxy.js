@@ -7,7 +7,23 @@ const net = require("node:net");
 const EXPO = { host: "127.0.0.1", port: 8081 };
 const PORT = 8090;
 
+// http://localhost:8090/__frame?w=360 shows the app in a frame that wide, since
+// a desktop browser window can't be made phone-narrow. Only digits are used.
+function frame(req, res) {
+  const w = Number(new URL(req.url, "http://x").searchParams.get("w")) || 404;
+  const width = Math.min(Math.max(Math.round(w), 280), 1200);
+  res.writeHead(200, {
+    "content-type": "text/html; charset=utf-8",
+    "cross-origin-embedder-policy": "credentialless",
+    "cross-origin-opener-policy": "same-origin",
+  });
+  res.end(
+    `<!doctype html><body style="margin:0;background:#888"><iframe id="f" src="/" style="width:${width}px;height:860px;border:0"></iframe></body>`,
+  );
+}
+
 const server = http.createServer((req, res) => {
+  if (req.url.startsWith("/__frame")) return frame(req, res);
   const upstream = http.request(
     {
       ...EXPO,
