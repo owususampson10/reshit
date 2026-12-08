@@ -3,7 +3,7 @@
 **DRAFT for attorney review. Fill in every [bracket] before publishing.**
 Effective date: [date you publish]
 
-These terms are an agreement between you and [legal name of the person or company that publishes Reshit] ("we", "us"). They cover the Reshit app ("Reshit" or "the app"). By installing or using Reshit, you agree to them. If you don't agree, please don't use the app.
+These terms are an agreement between you and Sampson Owusu ("we", "us"). They cover the Reshit app ("Reshit" or "the app"). By installing or using Reshit, you agree to them. If you don't agree, please don't use the app.
 
 ## 1. What Reshit is, and what it isn't
 
@@ -13,7 +13,7 @@ Reshit is a self-help tool. **It is not medical, psychological or professional a
 
 ## 2. Who can use Reshit
 
-You must be at least [13] years old to use Reshit. If you are under the age of majority where you live, a parent or guardian should agree to these terms with you.
+You must be at least 13 years old to use Reshit. If you are under the age of majority where you live, a parent or guardian should agree to these terms with you.
 
 ## 3. No account
 
@@ -51,11 +51,11 @@ Parts of Reshit come from third parties under their own licences. For example, t
 
 ## 9. Our intellectual property
 
-The Reshit name, logo, artwork and app design belong to [legal name] [or its licensors]. These terms don't give you any right to use them except as part of using the app.
+The Reshit name, logo, artwork and app design belong to Sampson Owusu or the people who licensed them to him. These terms don't give you any right to use them except as part of using the app.
 
 ## 10. App stores
 
-You got Reshit from an app store, such as Google Play [or the Apple App Store]. That store's own terms also apply to your download and to updates. The store is not responsible for Reshit or for supporting it.
+You got Reshit from an app store, such as Google Play or the Apple App Store. That store's own terms also apply to your download and to updates. The store is not responsible for Reshit or for supporting it.
 
 ## 11. Changes to the app
 
@@ -73,7 +73,7 @@ Reshit is provided **"as is" and "as available"**, without warranties of any kin
 
 ## 14. Limit of liability
 
-To the fullest extent the law allows, we are not liable for any indirect, incidental, special, consequential or punitive damages, or for lost data, lost profits or missed deadlines, arising from your use of Reshit. Our total liability for any claim about the app is limited to [the greater of the amount you paid us for the app in the 12 months before the claim, or USD 50]. Nothing in these terms limits liability that cannot be limited by law, such as liability for fraud or, where applicable, for death or personal injury caused by negligence.
+To the fullest extent the law allows, we are not liable for any indirect, incidental, special, consequential or punitive damages, or for lost data, lost profits or missed deadlines, arising from your use of Reshit. Our total liability for any claim about the app is limited to USD 50 (Reshit is free). Nothing in these terms limits liability that cannot be limited by law, such as liability for fraud or, where applicable, for death or personal injury caused by negligence.
 
 ## 15. Your consumer rights
 
@@ -93,8 +93,7 @@ If any part of these terms can't be enforced, the rest still applies. If we don'
 
 ## 19. Contact
 
-[legal name]
-[postal address, if required where you are based]
+Sampson Owusu
 [contact email]
 
 ---
@@ -118,10 +117,10 @@ If any part of these terms can't be enforced, the rest still applies. If we don'
 **Left out on purpose**, because Reshit doesn't have them: account rules, suspending accounts, payment and refund terms, AI output terms, user-to-user content or moderation, and an indemnity (Reshit has no shared content or account, so an indemnity has little to cover; your lawyer may still want one).
 
 **Assumptions to confirm:**
-1. **Publisher:** who publishes Reshit (you personally or a company), and the contact email.
-2. **Minimum age:** set to [13]. Google Play's target-audience form must match this. If younger children could use it, child-safety rules apply.
-3. **Governing law and courts:** [left blank]. Usually where you or your company are based.
-4. **Liability cap:** the amount is a placeholder.
+1. **Publisher:** Sampson Owusu, personally (confirmed 2026-12-08). Contact email still needed.
+2. **Minimum age:** 13 (confirmed). Google Play's target-audience form must say 13 and over.
+3. **Governing law and courts:** the country where Sampson lives (still to fill in).
+4. **Liability cap:** USD 50 (confirmed). Some countries' consumer laws don't allow a cap; section 15 covers that.
 5. **iOS:** if Reshit goes on the App Store, Apple requires certain terms. Either use Apple's standard EULA or add Apple's required terms here.
 
 **Found while checking: the repo's `LICENSE` file is Expo's starter licence** ("MIT License, Copyright 650 Industries, Inc. (aka Expo)"). It was copied in by the project template. If the code is ever made public, that file would offer Reshit's code under MIT in Expo's name, which conflicts with section 9. Replace or delete it unless you mean to open-source Reshit.
