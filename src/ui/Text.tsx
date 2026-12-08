@@ -1,7 +1,7 @@
 import { Text as NativeText, type TextProps } from "react-native";
 
 import { useChosenTextStyle } from "./textSize";
-import type { TypeName } from "./tokens";
+import { type, type TypeName } from "./tokens";
 
 // Written out in full so Tailwind can find the class names.
 const VARIANTS: Record<TypeName, string> = {
@@ -39,6 +39,19 @@ const COLORS = {
   "tab-inactive": "text-tab-inactive",
 };
 
+/**
+ * Big type (titles, headings, buttons) grows only to this many px. At 200% on a
+ * 360-wide phone a doubled title broke words in two (Task 26). iOS's own
+ * large titles also grow less than body text. Smaller type grows in full.
+ */
+export const BIG_TEXT_MAX = 48;
+
+/** The most a variant may grow, or undefined for no limit. */
+export function growthLimit(variant: TypeName): number | undefined {
+  const base = type[variant].fontSize;
+  return base * 2 > BIG_TEXT_MAX ? Math.max(1, BIG_TEXT_MAX / base) : undefined;
+}
+
 type Props = TextProps & {
   variant?: TypeName;
   color?: keyof typeof COLORS;
@@ -54,15 +67,15 @@ export function Text({
   style,
   ...rest
 }: Props) {
+  // A screen's own cap wins over the big-type limit.
+  const cap = rest.maxFontSizeMultiplier ?? growthLimit(variant);
   // A size chosen in Settings replaces the phone's scaling (see textSize).
-  const chosen = useChosenTextStyle(
-    variant,
-    rest.maxFontSizeMultiplier ?? undefined,
-  );
+  const chosen = useChosenTextStyle(variant, cap);
   return (
     <NativeText
       accessibilityRole={heading ? "header" : undefined}
       {...rest}
+      maxFontSizeMultiplier={cap}
       allowFontScaling={chosen ? false : rest.allowFontScaling}
       style={chosen ? [chosen, style] : style}
       className={`${VARIANTS[variant]} ${COLORS[color]} ${className}`}

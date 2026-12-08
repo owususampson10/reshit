@@ -5,6 +5,14 @@ import { haptic } from "@/ui/feedback";
 import { PressIn } from "@/ui/PressIn";
 import { Spark } from "@/ui/Spark";
 import { Text } from "@/ui/Text";
+import { useScreen } from "@/ui/textSize";
+
+/**
+ * Narrower than this per 1x of text, the circle goes above the words: at 200%
+ * on a 360-wide phone, "Independent" broke in two beside it (Task 26).
+ */
+const STACK_BELOW = 200;
+const STACKED = { flexDirection: "column", alignItems: "flex-start" } as const;
 
 type Props = {
   name: string;
@@ -19,9 +27,11 @@ type Props = {
  * radio button, checked or not, on both phones.
  */
 export function LevelChoice({ name, detail, chosen, onPress }: Props) {
+  const { width, fontScale } = useScreen();
+  const stacked = width < STACK_BELOW * fontScale;
   return (
     <PressIn
-      style={SMOOTH}
+      style={stacked ? [SMOOTH, STACKED] : SMOOTH}
       accessibilityRole="radio"
       accessibilityLabel={`${name}, ${detail}`}
       aria-checked={chosen}
@@ -45,7 +55,7 @@ export function LevelChoice({ name, detail, chosen, onPress }: Props) {
       >
         {chosen ? <View className="h-3 w-3 rounded-pill bg-radio-on" /> : null}
       </View>
-      <View className="flex-1">
+      <View className={stacked ? "self-stretch" : "flex-1"}>
         <Text variant="heading" color="ink">
           {name}
         </Text>

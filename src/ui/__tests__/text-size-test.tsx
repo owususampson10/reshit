@@ -33,6 +33,12 @@ function Probe() {
       <Text testID="capped" maxFontSizeMultiplier={1.2}>
         Capped
       </Text>
+      <Text testID="title" variant="display-title">
+        What happened?
+      </Text>
+      <Text testID="lead" variant="body-lg">
+        Lead
+      </Text>
       <Pressable accessibilityRole="button" onPress={() => size.choose(null)}>
         <NativeText>phone</NativeText>
       </Pressable>
@@ -74,6 +80,25 @@ describe("text size", () => {
     await show();
     await act(async () => seen.current!.choose(1.5));
     expect(style("capped").fontSize).toBe(type.body.fontSize * 1.2);
+  });
+
+  // Task 26: at 200% on a 360-wide phone, a doubled title broke words in two
+  // ("happene/d?"). Big type grows only to BIG_TEXT_MAX, as iOS's own large
+  // titles grow less than body text. Smaller type still grows in full.
+  test("big type stops growing at 48, smaller type still doubles", async () => {
+    await show();
+    await act(async () => seen.current!.choose(2));
+    expect(style("title").fontSize).toBe(48);
+    expect(style("title").lineHeight).toBeCloseTo((48 * type["display-title"].lineHeight) / type["display-title"].fontSize);
+    expect(style("lead").fontSize).toBe(type["body-lg"].fontSize * 2);
+    expect(style("body").fontSize).toBe(type.body.fontSize * 2);
+  });
+
+  test("following the phone, big type gets the same limit", async () => {
+    phone(3.1);
+    await show();
+    expect(screen.getByTestId("title").props.maxFontSizeMultiplier).toBeCloseTo(48 / type["display-title"].fontSize);
+    expect(screen.getByTestId("body").props.maxFontSizeMultiplier).toBeUndefined();
   });
 
   test("the choice survives a restart", async () => {
