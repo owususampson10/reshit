@@ -162,15 +162,28 @@ describe("the violet card", () => {
 
   // The shape dips in to 75% of its width beside the title. Bigger text makes
   // the card taller and the words longer, so they wrap before that dip.
-  test("with bigger text, the words wrap before the curve; at normal size they don't", async () => {
+  const card = () => StyleSheet.flatten(screen.getByTestId("reflection-card").props.style);
+
+  test("with bigger text, the words wrap before the curve", async () => {
     phone(393, 1.25);
     await openReflection();
-    const card = () => StyleSheet.flatten(screen.getByTestId("reflection-card").props.style);
     expect(card().paddingRight).toBe("17%");
-    screen.unmount();
-    jest.mocked(Dimensions.get).mockRestore();
+  });
+
+  test("at normal size the card keeps its own right padding", async () => {
     phone(393, 1);
     await openReflection();
-    expect(card().paddingRight).toBeUndefined();
+    // No key at all: on iPhone an undefined paddingRight wiped out pr-3.
+    expect(Object.keys(card())).not.toContain("paddingRight");
+  });
+
+  // On the iPhone, its narrower drawing of Nunito fitted "and" on the first
+  // line, right up to the curve. The picture wraps before "and"; a fixed
+  // width keeps that on any phone's font metrics.
+  test("the line under the title wraps as in the picture, before 'and'", async () => {
+    phone(393);
+    await openReflection();
+    const body = StyleSheet.flatten((await screen.findByText(t.body)).props.style);
+    expect(body.maxWidth).toBeCloseTo((232 * 393) / 404);
   });
 });

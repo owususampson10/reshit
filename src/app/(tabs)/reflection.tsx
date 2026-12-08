@@ -31,6 +31,12 @@ const CARD_HEIGHT = 166;
  * before 75% x 66% of the screen, leaving a gap.
  */
 const CLEAR_OF_CURVE = "17%";
+/**
+ * The line under the title wraps before "and", as in the picture. Wide enough
+ * for "...your progress", too narrow for "...progress and", whether the phone
+ * draws Nunito a little wider (Chrome) or narrower (iPhone). Design px.
+ */
+const BODY_WIDTH = 232;
 const LILAC =
   "M0 34C0 12 14 0 36 0H196C214 0 222 14 216 34C210 54 198 74 200 86C203 98 220 101 244 101C262 101 266 116 266 132C266 152 256 163 236 163H32C12 163 0 148 0 130Z";
 
@@ -103,15 +109,17 @@ export default function Reflection() {
         <View
           testID="reflection-card"
           className="w-lilac justify-center gap-1 py-3 pl-6 pr-3"
-          style={{
-            minHeight: CARD_HEIGHT * scale,
-            paddingRight: fontScale > 1 ? CLEAR_OF_CURVE : undefined,
-          }}
+          style={
+            fontScale > 1
+              ? { minHeight: CARD_HEIGHT * scale, paddingRight: CLEAR_OF_CURVE }
+              : // No paddingRight key here: on iPhone an undefined one wiped out pr-3.
+                { minHeight: CARD_HEIGHT * scale }
+          }
         >
           <Text heading variant="display-title" color="ink" scaleBy={scale}>
             {t.title}
           </Text>
-          <Text color="ink" scaleBy={scale}>
+          <Text color="ink" scaleBy={scale} style={{ maxWidth: BODY_WIDTH * scale }}>
             {t.body}
           </Text>
         </View>
