@@ -10,17 +10,17 @@ Skill used: `agent-skills:planning-and-task-breakdown`
 - By the end of **Phase 3**, the main thing works: type a task → name what's in the way → pick one small step → start → record what happened. All offline.
 - Everything stays on the phone. No accounts, no server, no payments in v1.0.
 
-## Where we are (updated 2026-12-05)
+## Where we are (updated 2026-12-08)
 
-**Tasks 0 to 24 are done.** The tick list is in [`todo.md`](todo.md). The code is on GitHub (private): `owususampson10/reshit`, branches `main` and `build/v1`.
+**Tasks 0 to 25 are done; Task 26's browser part is done.** The tick list is in [`todo.md`](todo.md). The code is on GitHub (private): `owususampson10/reshit`, branches `main` and `build/v1`.
 
 | Phase | Status |
 |---|---|
 | 0 to 4 | Done |
-| 5. Reflection, support, settings | Tasks 21 to 24 done; Task 25 (privacy, export, delete) to go |
-| 6. Ready for testers | Not started |
+| 5. Reflection, support, settings | Done (Checkpoint 5 waits for your iPhone review) |
+| 6. Ready for testers | Task 26 started: VoiceOver and the release-build start time wait |
 
-**Next:** Task 25 (Privacy, export, delete).
+**Next:** Checkpoints 4 and 5 on your iPhone (VoiceOver included), then Task 27. The start time is measured on the first build, with your OK.
 
 ## Context
 
@@ -49,7 +49,8 @@ This plan turns the brief's **P0 (must-have)** features into small steps that ca
 | The R logo is splash-only; screens use the green wordmark with three bars | User, 2026-12-01. Replaces "option A" |
 | App opens in Light | User, 2026-12-01, as in the Settings picture |
 | Text and control sizes come from the pictures, about 20% above the token numbers | User: screens must match the pictures |
-| Purchases row is shown | It's in the picture. Must be hidden or built before release |
+| Purchases row is hidden | Task 26: v1.0 sells nothing, so a row that does nothing is hidden |
+| Titles, headings and buttons grow only up to 48 px | Task 26: at 200% on a 360-wide phone, bigger words split in two. Body text still grows in full |
 | Tab labels stop growing at 1.5x | Three long words side by side would break |
 | `web.output` is `single`, used for browser testing only | A server build would try to open the phone database on the server |
 | Two suggestions per barrier, as in `src/domain/barriers.ts` | Approved 2026-12-01. The brief often gives only one |
@@ -82,11 +83,15 @@ This plan turns the brief's **P0 (must-have)** features into small steps that ca
 | Theme and text size stay on this phone (never synced). Text size 80% to 200%, normal mid-slider, plus the phone's own size | Chosen by Claude in Task 24, not confirmed |
 | Quiet hours default 22:00 to 07:00, save at once; set reminders keep their times. Test reminder after 5 s at any level | Chosen by Claude in Task 24, not confirmed |
 | Settings adds Support level and Help rows that `12_Settings.png` doesn't have | Rules win; lower rows sit lower than the picture |
+| Export: two buttons (JSON, CSV), one file each; CSV in plain words with formula-safe cells; outbox, reminder ids and drafts left out; files removed after sharing | Chosen by Claude in Task 25, not confirmed. The share sheet takes one file at a time |
+| Delete asks on the page, wipes every table for every owner in one go, compacts the file, cancels every notification, clears display settings, returns to Welcome in Light; nothing queued for sync | Chosen by Claude in Task 25, not confirmed |
+| Outbox keeps only the newest unsent copy of each record, with the oldest unsent base revision | Chosen by Claude in Task 25: old private text doesn't pile up |
+| Android's cloud backup leaves Reshit out (`allowBackup: false`; some makers still allow phone-to-phone transfer on Android 12+); iPhone backups can include it. Privacy says both | Chosen by Claude in Task 25, not confirmed |
 | Code lives in a private GitHub repo; `build/v1` is merged into `main` when the user asks | User, 2026-12-02 |
 
 **For looks, pictures win (see AGENTS.md). For behaviour, rules win** (the design system says so): only *I've started* shows first, then *Finish for now* replaces it; reminders start off; the Reflection chart uses real data.
 
-**Not in v1.0:** accounts, sync, payments, AI, analytics, programmes, probe mode, calendar. The *Purchases* row is shown because it's in the design, but it must be built or hidden before release.
+**Not in v1.0:** accounts, sync, payments, AI, analytics, programmes, probe mode, calendar. The *Purchases* row in the design is hidden (Task 26).
 
 ## What depends on what
 
@@ -244,18 +249,18 @@ Tooling → database proof → schema + repositories ┐
 - [x] Chart has labels and a text version; empty week handled kindly; no scores or praise
 - Files: `src/domain/reflection.ts`, `src/features/reflection/*`
 
-**23. Support level: RS11** (M). Depends: 20, 22.
-- [ ] Guided/Light/Independent change what's shown; each change records where it came from
-- [ ] After 3 confirmed starts: one offer. Declining keeps the level. Never automatic
+**23. Support level: RS11** ✅ Done (M). Depends: 20, 22.
+- [x] Guided/Light/Independent change what's shown; each change records where it came from
+- [x] After 3 confirmed starts: one offer. Declining keeps the level. Never automatic
 
-**24. Settings display: RS12** (M). Depends: 9, 20.
-- [ ] Theme, text size (follows phone by default), notifications + test reminder, quiet hours; all survive restart
-- [ ] Help page with FAQ; Support level reachable from here
+**24. Settings display: RS12** ✅ Done (M). Depends: 9, 20.
+- [x] Theme, text size (follows phone by default), notifications + test reminder, quiet hours; all survive restart
+- [x] Help page with FAQ; Support level reachable from here
 
-**25. Privacy, export, delete** (M). Depends: 8, 20.
-- [ ] Privacy page says what's stored; consent defaults off
-- [ ] Export readable JSON + CSV through the share sheet; temporary files removed
-- [ ] Delete confirms, cancels reminders, wipes all tables and drafts, returns to Welcome
+**25. Privacy, export, delete** ✅ Done (M). Depends: 8, 20.
+- [x] Privacy page says what's stored; consent defaults off
+- [x] Export readable JSON + CSV through the share sheet; temporary files removed
+- [x] Delete confirms, cancels reminders, wipes all tables and drafts, returns to Welcome
 
 > **Checkpoint 5:** every screen reviewed on your iPhone in light, dark and largest text.
 

@@ -15,6 +15,8 @@ type Profile = {
   ownerId: string | null;
   /** Throws if the guest can't be saved. */
   start: () => void;
+  /** After Delete all data: there is no guest any more, so Welcome shows. */
+  forget: () => void;
 };
 
 const ProfileContext = createContext<Profile | null>(null);
@@ -36,6 +38,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         setOwnerId(
           startAsGuest({ db, now: () => new Date(), newId: randomUUID }),
         ),
+      forget: () => setOwnerId(null),
     }),
     [db, ownerId],
   );

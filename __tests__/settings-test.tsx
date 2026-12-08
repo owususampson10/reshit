@@ -346,3 +346,13 @@ describe("Help", () => {
     expect(screen).toHavePathname("/settings");
   });
 });
+
+describe("Purchases", () => {
+  // In 12_Settings.png, but v1.0 sells nothing: a row that does nothing is hidden.
+  test("is not shown, and Help says nothing about buying", async () => {
+    await open("/settings");
+    expect(await screen.findByText(t.help)).toBeOnTheScreen();
+    expect(screen.queryByText(t.purchases)).toBeNull();
+    expect(JSON.stringify(strings.help)).not.toMatch(/purchas|buy|pay|subscri/i);
+  });
+});

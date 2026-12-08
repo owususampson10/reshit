@@ -27,7 +27,9 @@ There are no streaks, scores or guilt. Everything stays on your phone: no accoun
 - Light, Dark and System themes, with a gentle fade between screens
 - A local database with rules that keep data safe: all-or-nothing saves, one current task, and one outcome per attempt
 
-Still to come: privacy, export and delete.
+- **Privacy, export and delete:** a Privacy page that says what is kept and where; Export data shares a readable JSON or a spreadsheet-ready CSV; Delete all data asks twice, then removes everything, cancels every reminder and starts fresh
+
+Still to come: the quality pass and release setup.
 
 ## Built with
 
@@ -100,4 +102,4 @@ The rules for anyone (person or AI) changing this project are in [`AGENTS.md`](A
 
 ## Privacy
 
-Your tasks, notes and outcomes are stored only on your phone. Reshit sends nothing anywhere, and nothing needs an account.
+Your tasks, notes and outcomes are stored only on your phone. Reshit sends nothing anywhere, and nothing needs an account. You can export a copy or delete everything from Settings. Android's cloud backup leaves Reshit's data out (some phones may still copy it to a new phone); an iPhone's own backup can include it.

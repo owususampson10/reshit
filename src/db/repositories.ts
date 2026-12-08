@@ -57,7 +57,12 @@ const nextRevision = (w: WriteContext, current: { revision: number }) => ({
 
 type Saved = { id: string; revision: number };
 
-/** Queues a saved record for later sync. Runs in the same transaction as the save. */
+/**
+ * Queues a saved record for later sync. Runs in the same transaction as the
+ * save. Only the newest unsent copy of a record is kept, so old versions of
+ * private text don't pile up on the phone. That copy keeps the oldest unsent
+ * base revision: the last one the cloud could have seen.
+ */
 function queue<T extends Saved>(
   w: WriteContext,
   entity:
@@ -68,13 +73,24 @@ function queue<T extends Saved>(
     | "support_pref",
   record: T,
 ): T {
+  const unsent = and(
+    eq(outbox.entity, entity),
+    eq(outbox.recordId, record.id),
+    isNull(outbox.sentAt),
+  );
+  const older = w.tx
+    .select({ base: sql<number | null>`min(${outbox.baseRevision})` })
+    .from(outbox)
+    .where(unsent)
+    .get();
+  w.tx.delete(outbox).where(unsent).run();
   w.tx
     .insert(outbox)
     .values({
       mutationId: w.newId(),
       entity,
       recordId: record.id,
-      baseRevision: record.revision - 1,
+      baseRevision: older?.base ?? record.revision - 1,
       payload: record,
       createdAt: w.now.toISOString(),
       sentAt: null,

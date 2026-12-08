@@ -267,7 +267,7 @@ export const strings = {
     bar: "Help",
     title: "Help.",
     subtitle: "Short answers to common questions.",
-    // Only what the app does today. Task 25 must update the export answer.
+    // Only what the app does today.
     faq: [
       {
         q: "What is Reshit for?",
@@ -291,7 +291,7 @@ export const strings = {
       },
       {
         q: "Can I export or delete my data?",
-        a: "Not yet. Export and Delete all data come in a later update.",
+        a: "Yes. Settings > Export data shares a copy as JSON or CSV. Settings > Delete all data removes everything from this phone and cancels every reminder.",
       },
     ],
   },
@@ -343,5 +343,92 @@ export const strings = {
     anyTime: "You can switch your support level any time.",
     save: "Save support level",
     saved: "Support level saved.",
+  },
+  privacy: {
+    bar: "Privacy",
+    title: "Privacy.",
+    subtitle: "What Reshit keeps, and where.",
+    sections: [
+      {
+        q: "What is kept",
+        a: "Your tasks, what was in the way, your steps and cues, what happened, your notes and your settings. Half-typed text is kept too, so it isn't lost if the app closes.",
+      },
+      {
+        q: "Where it is kept",
+        a: "Only on this phone. There is no account, and nothing is sent anywhere. Every reminder says the same plain words, so nothing about your task shows on a locked screen.",
+      },
+    ],
+    consentTitle: "Analytics and sync",
+    consentDetail:
+      "Reshit has neither today. If one is ever added, it stays off until you say yes.",
+    analytics: "Usage analytics",
+    sync: "Cloud sync",
+    on: "On",
+    off: "Off",
+    backupTitle: "Phone backups",
+    backup: {
+      ios: "Your iPhone's own backup (iCloud or a computer) can include Reshit's data, as it does for other apps.",
+      android:
+        "Reshit's data is left out of Google's cloud backup. Some phones may still copy it across when you move to a new phone.",
+      web: "In a browser, the data stays in this browser's storage.",
+    },
+    yoursTitle: "A copy, or a fresh start",
+    yours:
+      "Export data gives you a copy to keep. Delete all data removes everything from this phone for good.",
+  },
+  exportData: {
+    bar: "Export data",
+    title: "Export data.",
+    subtitle: "A copy of everything you saved, to keep or move.",
+    formats: [
+      {
+        q: "JSON",
+        a: "Everything, with links between tasks and attempts. Best for moving to another app.",
+      },
+      {
+        q: "CSV",
+        a: "Opens in a spreadsheet, one row per attempt. Times are in UTC, except the cue time, which is your phone's own time.",
+      },
+    ],
+    leftOut:
+      "Half-typed text and this phone's reminder ids aren't included. The file is removed from the phone once it has been shared.",
+    shareJson: "Share as JSON",
+    shareCsv: "Share as CSV",
+    unavailable: "Sharing isn't available on this phone.",
+    failed: "The copy couldn't be made. Your data is unchanged. Please try again.",
+    downloaded: "The file was saved to your downloads.",
+    dialogTitle: "Your Reshit data",
+    columns: [
+      "Task",
+      "Category",
+      "Task status",
+      "Attempt opened (UTC)",
+      "What was in the way",
+      "Step",
+      "Start signal",
+      "Cue",
+      "Cue time (local)",
+      "Started (UTC)",
+      "Outcome",
+      "Note",
+      "Next action",
+      "Prompted by",
+      "Outcome saved (UTC)",
+    ],
+    status: { current: "Current", archived: "Archived" },
+    skipped: "Skipped",
+    promptedBy: { none: "Nothing", cue: "Cue", reminder: "Reminder" },
+  },
+  deleteData: {
+    bar: "Delete all data",
+    title: "Delete all data.",
+    subtitle: "A fresh start, on this phone.",
+    what: "This removes your tasks, steps, cues, outcomes, notes and settings, and cancels every reminder. It can't be undone.",
+    exportFirst: "Want a copy first? Export data",
+    delete: "Delete all data",
+    confirmTitle: "Delete everything for good?",
+    confirm: "Yes, delete everything",
+    keep: "Keep my data",
+    failed: "Nothing was deleted. Please try again.",
   },
 } as const;

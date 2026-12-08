@@ -72,7 +72,7 @@ function Row({
   );
 }
 
-// Tasks 20, 24 and 25 make the other rows work.
+// Purchases is in 12_Settings.png but v1.0 sells nothing, so the row is hidden (Task 26).
 export default function Settings() {
   const { preference, setPreference } = useTheme();
   const transition = useTransition();
@@ -130,10 +130,22 @@ export default function Settings() {
           <TextSizeRow />
         </Panel>
         <Panel>
-          <Row icon="shield" title={t.privacy} />
-          <Row icon="export" title={t.export} />
-          <Row icon="trash" title={t.delete} />
-          <Row icon="cart" title={t.purchases} last />
+          <Row
+            icon="shield"
+            title={t.privacy}
+            onPress={() => router.push("/privacy")}
+          />
+          <Row
+            icon="export"
+            title={t.export}
+            onPress={() => router.push("/export")}
+          />
+          <Row
+            icon="trash"
+            title={t.delete}
+            last
+            onPress={() => router.push("/delete")}
+          />
         </Panel>
         {/* Not in 12_Settings.png. The brief asks for Help with an FAQ. */}
         <Panel>

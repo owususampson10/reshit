@@ -1,0 +1,1 @@
+CREATE INDEX `outbox_record` ON `outbox` (`entity`,`record_id`);

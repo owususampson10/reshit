@@ -18,7 +18,10 @@ beforeEach(async () => {
 });
 afterEach(() => sqlite.close());
 
-const queued = () => ctx.db.select().from(outbox).all().length;
+const queued = () => ctx.db.select().from(outbox).all();
+/** The copy of the profile waiting to sync. */
+const queuedProfile = () =>
+  queued().find((r) => r.entity === "support_pref")?.payload as { quietHours: unknown };
 
 describe("setQuietHours", () => {
   test("starts off, and the usual times are 22:00 to 07:00", () => {
@@ -27,13 +30,12 @@ describe("setQuietHours", () => {
   });
 
   test("keeps the times, and queues the change", () => {
-    const before = queued();
     expect(setQuietHours(ctx, { start: "21:30", end: "06:45" })).toEqual({
       ok: true,
       value: { start: "21:30", end: "06:45" },
     });
     expect(quietHours(ctx)).toEqual({ start: "21:30", end: "06:45" });
-    expect(queued()).toBe(before + 1);
+    expect(queuedProfile().quietHours).toEqual({ start: "21:30", end: "06:45" });
   });
 
   test("off clears them", () => {
@@ -47,7 +49,7 @@ describe("setQuietHours", () => {
     const before = queued();
     setQuietHours(ctx, { ...DEFAULT_QUIET_HOURS });
     setQuietHours(ctx, DEFAULT_QUIET_HOURS);
-    expect(queued()).toBe(before);
+    expect(queued()).toEqual(before);
   });
 
   test.each([

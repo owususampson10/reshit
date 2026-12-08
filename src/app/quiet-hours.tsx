@@ -13,6 +13,7 @@ import { haptic } from "@/ui/feedback";
 import { Icon } from "@/ui/Icon";
 import { Notice } from "@/ui/Notice";
 import { Panel } from "@/ui/Panel";
+import { PageHeading } from "@/ui/PageHeading";
 import { Screen } from "@/ui/Screen";
 import { Text } from "@/ui/Text";
 import { Toggle } from "@/ui/Toggle";
@@ -79,14 +80,7 @@ export default function QuietHoursScreen() {
 
   return (
     <Screen bleed top={<TopBar onBack={backToSettings} title={t.bar} />}>
-      <View className="gap-1 px-6 pt-4">
-        <Text heading variant="display-title" color="ink">
-          {t.title}
-        </Text>
-        <Text variant="subtitle-lg" color="text">
-          {t.subtitle}
-        </Text>
-      </View>
+      <PageHeading title={t.title} subtitle={t.subtitle} />
       <View className="gap-3 px-2 pt-6">
         <Panel>
           <View className="min-h-row flex-row items-center gap-5 py-2 pl-6 pr-4">

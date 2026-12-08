@@ -8,6 +8,7 @@ import { strings } from "@/strings/en";
 import { Button } from "@/ui/Button";
 import { Icon } from "@/ui/Icon";
 import { Notice } from "@/ui/Notice";
+import { PageHeading } from "@/ui/PageHeading";
 import { Panel } from "@/ui/Panel";
 import { Screen } from "@/ui/Screen";
 import { Text } from "@/ui/Text";
@@ -30,14 +31,7 @@ export default function NotificationsScreen() {
 
   return (
     <Screen bleed top={<TopBar onBack={backToSettings} title={t.bar} />}>
-      <View className="gap-1 px-6 pt-4">
-        <Text heading variant="display-title" color="ink">
-          {t.title}
-        </Text>
-        <Text variant="subtitle-lg" color="text">
-          {t.subtitle}
-        </Text>
-      </View>
+      <PageHeading title={t.title} subtitle={t.subtitle} />
       <View className="gap-3 px-2 pt-6">
         {status ? (
           <Panel>

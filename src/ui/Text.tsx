@@ -1,7 +1,7 @@
 import { Text as NativeText, type TextProps } from "react-native";
 
 import { useChosenTextStyle } from "./textSize";
-import type { TypeName } from "./tokens";
+import { type, type TypeName } from "./tokens";
 
 // Written out in full so Tailwind can find the class names.
 const VARIANTS: Record<TypeName, string> = {
@@ -39,11 +39,30 @@ const COLORS = {
   "tab-inactive": "text-tab-inactive",
 };
 
+/**
+ * Big type (titles, headings, buttons) grows only to this many px. At 200% on a
+ * 360-wide phone a doubled title broke words in two (Task 26). iOS's own
+ * large titles also grow less than body text. Smaller type grows in full.
+ */
+export const BIG_TEXT_MAX = 48;
+
+/** The most a variant may grow, or undefined for no limit. */
+export function growthLimit(variant: TypeName): number | undefined {
+  const base = type[variant].fontSize;
+  return base * 2 > BIG_TEXT_MAX ? Math.max(1, BIG_TEXT_MAX / base) : undefined;
+}
+
 type Props = TextProps & {
   variant?: TypeName;
   color?: keyof typeof COLORS;
   /** Announced as a heading. */
   heading?: boolean;
+  /**
+   * Grows or shrinks the style with something drawn to the screen's width
+   * (useDesignScale), on top of the text size. For words inside a shape that
+   * scales, like Reflection's violet card.
+   */
+  scaleBy?: number;
 };
 
 export function Text({
@@ -52,19 +71,25 @@ export function Text({
   heading,
   className = "",
   style,
+  scaleBy,
   ...rest
 }: Props) {
+  // A screen's own cap wins over the big-type limit.
+  const cap = rest.maxFontSizeMultiplier ?? growthLimit(variant);
   // A size chosen in Settings replaces the phone's scaling (see textSize).
-  const chosen = useChosenTextStyle(
-    variant,
-    rest.maxFontSizeMultiplier ?? undefined,
-  );
+  const chosen = useChosenTextStyle(variant, cap);
+  const base = chosen ?? type[variant];
+  const sized =
+    scaleBy === undefined
+      ? chosen
+      : { fontSize: base.fontSize * scaleBy, lineHeight: (base.lineHeight ?? 0) * scaleBy || undefined };
   return (
     <NativeText
       accessibilityRole={heading ? "header" : undefined}
       {...rest}
+      maxFontSizeMultiplier={cap}
       allowFontScaling={chosen ? false : rest.allowFontScaling}
-      style={chosen ? [chosen, style] : style}
+      style={sized ? [sized, style] : style}
       className={`${VARIANTS[variant]} ${COLORS[color]} ${className}`}
     />
   );

@@ -199,21 +199,39 @@ Details, rules and risks: `tasks/plan.md`
   - For later: Task 25's Delete must also call `clearPrefs()`, cancel the test reminder, and update the Help answer about export and delete. Keep the Support level and Help rows. A theme or text-size save that fails still works until the app closes. The text-size slider can't tell screen readers the size (`@expo/ui`'s community slider takes only a label and an iOS-only hint): VoiceOver and TalkBack will probably say the thumb's place ("50%" at normal size). Fix with a SwiftUI slider and its `accessibilityValue` on iPhone, or by putting the size in the label
   - Phone-only checks: the slider's look and feel (SwiftUI on iPhone, Material on Android); what VoiceOver and TalkBack say on the slider (probably "50%" at normal size); the iOS switch's off outline; the permission prompt and the test reminder arriving; Android ← arrow and press feel; large text on the new pages
 
-- [ ] **Task 25: Privacy, export, delete** (M). Depends: 8, 20.
-  - [ ] Privacy page says what's stored; consent defaults off
-  - [ ] Export readable JSON + CSV through the share sheet; temporary files removed
-  - [ ] Export only includes the guest's own rows: the removed test screen may have left rows under owners starting `probe`
-  - [ ] Delete confirms, cancels reminders, wipes all tables and drafts, returns to Welcome
-  - [ ] The outbox keeps every old version of private text and nothing empties it in v1.0: decide whether to keep only the newest unsent copy
-  - [ ] Decide whether phone backups (Google and iCloud) may hold the database; Android allows it by default
+- [x] **Task 25: Privacy, export, delete** (M). Depends: 8, 20.
+  - [x] Privacy page says what's stored; consent defaults off
+  - [x] Export readable JSON + CSV through the share sheet; temporary files removed
+  - [x] Export only includes the guest's own rows: the removed test screen may have left rows under owners starting `probe`
+  - [x] Delete confirms, cancels reminders, wipes all tables and drafts, returns to Welcome
+  - [x] The outbox keeps every old version of private text and nothing empties it in v1.0: decide whether to keep only the newest unsent copy
+  - [x] Decide whether phone backups (Google and iCloud) may hold the database; Android allows it by default
+  - Files: `src/domain/privacy.ts`, `src/features/privacy/*` (`csv.ts`, `useExport.ts`, `useDeleteAll.ts`), `src/device/exportFile.ts` (+ `.web.ts`), routes `privacy.tsx`, `export.tsx`, `delete.tsx`, `src/ui/PageHeading.tsx`, `Answers.tsx`, `Notice.tsx` (`announce`), `queue()` in `repositories.ts`, migrations `0004_outbox_record` and `0005_outbox_newest_only` (folds copies saved before this task), `cancelEverything` in `notifications.ts`, `forget` in `ProfileProvider.tsx`, `app.json` (`android.allowBackup: false`), packages `expo-file-system` + `expo-sharing` + tests
+  - Choices made (Claude, not confirmed): Export has two buttons (JSON, CSV), because the share sheet takes one file at a time. JSON is grouped by table with plain names; CSV is one row per attempt in plain words, every cell quoted, and cells that start with = + - @ get a leading ' so a spreadsheet can't run them. Both leave out the outbox, reminder ids and half-typed drafts. Files go in `cache/export`, emptied before and after each share and on Delete. Delete asks on the page (not a pop-up alert), removes every row of every table for every owner in one go, queues nothing for sync, then compacts the file (VACUUM) and empties the WAL, cancels every scheduled and showing notification, clears theme and text size, the timer and export files, and returns to Welcome in Light. If the wipe fails nothing is deleted. Consent: no rows are made and no switches added for features that don't exist; Privacy reads the table, so it shows "Off". The outbox keeps only the newest unsent copy of a record, with the oldest unsent base revision. Android's cloud backup leaves Reshit out (`allowBackup: false`), but on Android 12+ some makers still allow phone-to-phone transfer, and Privacy says so; iPhone backups (iCloud or a computer) can include it, and Privacy says so too
+  - Checked: 824 tests. In the browser: Privacy, Export (both files read back: real data, plain words, only this guest) and Delete (Dark → Welcome in Light, display settings gone, browser Back lands on Welcome, a fresh guest exports empty lists, no console errors). Mutation checks caught: a skipped table, no formula guard, no owner filter, no reminder cancel, no outbox collapse, no VACUUM, no theme reset, no text-size reset. At 404 px in Dark at 200% text: all three pages wrap cleanly and every button stays reachable ("Off" drops under "Usage analytics"). These pages have no pictures, so they follow Help's layout
+  - Flaky test: one full-suite run (2026-12-06) had "Finish for now asks what happened" fail once; `action-test.tsx` and `outcome-test.tsx` pass alone (same timing-under-load issue as Task 23)
+  - Note: the `.sql` migration files are inlined by a Babel plugin whose cache doesn't notice a changed `.sql` file. After editing one, run `npx jest --clearCache` and start Expo with `--clear`, or the old text is used (and a phone would mark the migration done)
+  - For later: Purchases is still shown and does nothing; it must be built or hidden before release. Delete uses an in-page question; the phone's own alert is the other option if wanted
+  - Phone-only checks: the share sheet on iPhone and Android (Save to Files, Mail) and that the file opens; on Android, that the share target has the file before it's removed (when the share sheet reports back isn't documented); `allowBackup` (only a store or dev build, not Expo Go); VoiceOver hearing the Delete question and export notes; reminders really gone after Delete
 
 - [ ] **Checkpoint 5:** every screen reviewed on your iPhone in light, dark and largest text.
 
 ## Phase 6: Ready for testers
 
-- [ ] **Task 26: Quality pass** (M). Depends: all.
-  - [ ] Design `QA-CHECKLIST.md` done; VoiceOver through the whole flow; reduced motion; small screen
-  - [ ] Cold start under 3 s measured on a release build; upgrade from the first migration tested
+- [ ] **Task 26: Quality pass** (M). Depends: all. *Browser part done 2026-12-08; two parts wait (below).*
+  - [x] Design `QA-CHECKLIST.md` gone through: results in [`qa-checklist.md`](qa-checklist.md); reduced motion; small screen (360 and 390 px)
+  - [ ] VoiceOver through the whole flow (phone only: Checkpoint 5)
+  - [x] Upgrade from the first migration tested (`src/db/__tests__/upgrade-test.ts`)
+  - [ ] Cold start under 3 s measured on a release build (needs a build: waits for your OK, Task 27)
+  - [x] Purchases row hidden (v1.0 sells nothing)
+  - Files: `src/ui/Text.tsx` (`BIG_TEXT_MAX`), `src/features/support/LevelChoice.tsx`, `src/app/cue.tsx`, `(tabs)/settings.tsx`, `scripts/web-test-proxy.js` (`/__frame?w=360`), `src/db/testing/test-db.ts`, `tasks/qa-checklist.md` + tests
+  - Fixed: at 360 px and 200% text, big titles split words ("happene/d?"). Titles, headings and buttons now grow only up to 48 px; the Support level card puts its circle above the words when the screen is narrow for the text size. The cue box was 31 px tall to tap; the whole card now taps into it, and its typed words follow the same 48 px limit as the step under them
+  - Fixed after your iPhone check (Reflection): the violet "Your last 7 days" card ended below the picture and its words spilled past the curve on phones narrower than 404 px. The words now scale with the card and picture (`scaleBy` on `Text`), the card is as tall as the picture (166 design px), and the curve is retraced from `10_Reflection.png`. Checked at 360, 390, 393, 402, 404 and 430 px: bottoms level, every line inside the shape with 9 px or more to spare. With bigger text the card grows past the picture and the words wrap before the curve
+  - Fixed after your second iPhone check: "and" still fitted on the first line, touching the curve. An undefined `paddingRight` probably wiped out `pr-3` on iPhone (the browser kept it), and iPhone draws Nunito a little narrower than Chrome. The padding key is now left out, and the line has a fixed width (232 design px) that breaks before "and" in Chrome and with a 4% narrower font. The first line ends 15 to 27 px before the edge
+  - Choices made (Claude): 48 px limit (about 3x body text); the phones' own switches are kept though Apple's is 51x31; Purchases hidden, not built
+  - Checked: 843 tests, lint, typecheck. Every screen at 360 and 390 px (and Now, Support level, Settings, Reflection, Action and Outcome at 404 and 430 px), Light and Dark, 100% and 200%: nothing past the edge, no split words, contrast passes as drawn, every control named, picked states announced. Breaking the update order on purpose fails 5 upgrade tests; removing the card tap fails its test
+  - Not checked here: start-up time (the splash alone is held 1.5 s of the 3 s budget), keyboard, safe areas, Android back, real VoiceOver and TalkBack
+  - Phone-only checks: tapping inside the cue box still moves the cursor normally (the card around it is now tappable); large text on Outcome, Support level and Resume, including iPhone's biggest accessibility sizes (about 310%, beyond the 200% tested here)
 
 - [ ] **Task 27: Brand and release setup** (M). Depends: 26.
   - [x] Splash matches `00_Splash.png`

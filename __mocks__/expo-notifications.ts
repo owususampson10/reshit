@@ -74,6 +74,7 @@ export const cancelScheduledNotificationAsync = jest.fn(async (id: string) => {
 export const cancelAllScheduledNotificationsAsync = jest.fn(async () => {
   phone.scheduled = [];
 });
+export const dismissAllNotificationsAsync = jest.fn(async () => {});
 export const clearLastNotificationResponse = jest.fn(() => {
   phone.last = null;
   phone.listeners.forEach((l) => l());
