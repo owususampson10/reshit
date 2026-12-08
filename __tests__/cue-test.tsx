@@ -2,12 +2,14 @@ import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { router } from "expo-router";
 import { renderRouter } from "expo-router/testing-library";
 import * as Haptics from "expo-haptics";
-import { AccessibilityInfo, Dimensions, Platform, TextInput } from "react-native";
+import { AccessibilityInfo, Dimensions, Platform, StyleSheet, TextInput } from "react-native";
 
 import { openDb } from "../src/db/client";
 import { actionPlan, draft, outcome, reminder, rescueEpisode } from "../src/db/schema";
 import { createTestDb } from "../src/db/testing/test-db";
 import { strings } from "../src/strings/en";
+import { BIG_TEXT_MAX } from "../src/ui/Text";
+import { type } from "../src/ui/tokens";
 
 // The whole app with the real router and a real database, as in action-test.
 jest.mock("../src/ui/splash-time", () => ({ SPLASH_MS: 0 }));
@@ -158,6 +160,17 @@ test("tapping anywhere on the card puts the cursor in the cue box (a 48 target)"
   await fireEvent.press(screen.getByText("I will open the report."));
   expect(focus).toHaveBeenCalled();
   focus.mockRestore();
+});
+
+test("at 200% text, the typed cue is the same size as the step under it, and stops at the big-type limit", async () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  require("expo-sqlite/kv-store").store.values.set("textScale", "2");
+  await toCue();
+  const size = (node: { props: { style?: unknown } }) => StyleSheet.flatten(node.props.style as never)?.fontSize;
+  const typed = field(t.situation);
+  expect(size(typed)).toBe(BIG_TEXT_MAX);
+  expect(size(typed)).toBe(size(screen.getByText("I will open the report.")));
+  expect(typed.props.maxFontSizeMultiplier).toBeCloseTo(BIG_TEXT_MAX / type.heading.fontSize);
 });
 
 describe("Reminder", () => {
