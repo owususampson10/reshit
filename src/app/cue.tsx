@@ -1,6 +1,12 @@
 import { Redirect } from "expo-router";
 import { useRef, useState } from "react";
-import { AccessibilityInfo, TextInput, View } from "react-native";
+import {
+  AccessibilityInfo,
+  Pressable,
+  TextInput,
+  View,
+  type TextInputInstance,
+} from "react-native";
 
 import { cueDate, localDay, localTime, parseDay, thenPart } from "@/domain/cue";
 import {
@@ -119,6 +125,7 @@ export default function Cue() {
   );
   const [suggestedTime] = useState(nextHalfHour);
   const saving = useRef(false);
+  const situation = useRef<TextInputInstance>(null);
 
   if (!ctx || !duty || !episode || !step) return <Redirect href="/" />;
   // A confirmed start can't be re-planned.
@@ -293,8 +300,17 @@ export default function Cue() {
         </Text>
       </View>
       <View className="px-2 pt-6">
-        <View style={SMOOTH} className="rounded-xl bg-lilac-strong px-6 py-6">
+        {/* The whole card taps into the one-line box, so the target is the
+            card's height, not one line's (QA: 48 minimum). Screen readers
+            reach the box itself. */}
+        <Pressable
+          accessible={false}
+          onPress={() => situation.current?.focus()}
+          style={SMOOTH}
+          className="rounded-xl bg-lilac-strong px-6 py-6"
+        >
           <TextInput
+            ref={situation}
             accessibilityLabel={t.situation}
             accessibilityHint={
               error === "cue_empty" || error === "cue_too_long"
@@ -318,7 +334,7 @@ export default function Cue() {
           <Text variant="heading" color="ink">
             {t.then(thenPart(step.action))}
           </Text>
-        </View>
+        </Pressable>
         <View className="absolute right-2" style={{ top: 6 * scale }}>
           <Spark size={40 * scale} />
         </View>

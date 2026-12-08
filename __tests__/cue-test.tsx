@@ -152,6 +152,14 @@ test("the cue screen reads as an if/then plan with the step as the 'then'", asyn
   expect(Notifications.requestPermissionsAsync).not.toHaveBeenCalled();
 });
 
+test("tapping anywhere on the card puts the cursor in the cue box (a 48 target)", async () => {
+  await toCue();
+  const focus = jest.spyOn(TextInput.prototype, "focus");
+  await fireEvent.press(screen.getByText("I will open the report."));
+  expect(focus).toHaveBeenCalled();
+  focus.mockRestore();
+});
+
 describe("Reminder", () => {
   async function withTime() {
     await toCue();
