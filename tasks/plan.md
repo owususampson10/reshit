@@ -10,17 +10,17 @@ Skill used: `agent-skills:planning-and-task-breakdown`
 - By the end of **Phase 3**, the main thing works: type a task → name what's in the way → pick one small step → start → record what happened. All offline.
 - Everything stays on the phone. No accounts, no server, no payments in v1.0.
 
-## Where we are (updated 2026-12-06)
+## Where we are (updated 2026-12-08)
 
-**Tasks 0 to 25 are done.** The tick list is in [`todo.md`](todo.md). The code is on GitHub (private): `owususampson10/reshit`, branches `main` and `build/v1`.
+**Tasks 0 to 25 are done; Task 26's browser part is done.** The tick list is in [`todo.md`](todo.md). The code is on GitHub (private): `owususampson10/reshit`, branches `main` and `build/v1`.
 
 | Phase | Status |
 |---|---|
 | 0 to 4 | Done |
 | 5. Reflection, support, settings | Done (Checkpoint 5 waits for your iPhone review) |
-| 6. Ready for testers | Not started |
+| 6. Ready for testers | Task 26 started: VoiceOver and the release-build start time wait |
 
-**Next:** Checkpoint 5 on your iPhone, then Task 26 (Quality pass).
+**Next:** Checkpoints 4 and 5 on your iPhone (VoiceOver included), then Task 27. The start time is measured on the first build, with your OK.
 
 ## Context
 
@@ -49,7 +49,8 @@ This plan turns the brief's **P0 (must-have)** features into small steps that ca
 | The R logo is splash-only; screens use the green wordmark with three bars | User, 2026-12-01. Replaces "option A" |
 | App opens in Light | User, 2026-12-01, as in the Settings picture |
 | Text and control sizes come from the pictures, about 20% above the token numbers | User: screens must match the pictures |
-| Purchases row is shown | It's in the picture. Must be hidden or built before release |
+| Purchases row is hidden | Task 26: v1.0 sells nothing, so a row that does nothing is hidden |
+| Titles, headings and buttons grow only up to 48 px | Task 26: at 200% on a 360-wide phone, bigger words split in two. Body text still grows in full |
 | Tab labels stop growing at 1.5x | Three long words side by side would break |
 | `web.output` is `single`, used for browser testing only | A server build would try to open the phone database on the server |
 | Two suggestions per barrier, as in `src/domain/barriers.ts` | Approved 2026-12-01. The brief often gives only one |
@@ -90,7 +91,7 @@ This plan turns the brief's **P0 (must-have)** features into small steps that ca
 
 **For looks, pictures win (see AGENTS.md). For behaviour, rules win** (the design system says so): only *I've started* shows first, then *Finish for now* replaces it; reminders start off; the Reflection chart uses real data.
 
-**Not in v1.0:** accounts, sync, payments, AI, analytics, programmes, probe mode, calendar. The *Purchases* row is shown because it's in the design, but it must be built or hidden before release.
+**Not in v1.0:** accounts, sync, payments, AI, analytics, programmes, probe mode, calendar. The *Purchases* row in the design is hidden (Task 26).
 
 ## What depends on what
 
@@ -248,13 +249,13 @@ Tooling → database proof → schema + repositories ┐
 - [x] Chart has labels and a text version; empty week handled kindly; no scores or praise
 - Files: `src/domain/reflection.ts`, `src/features/reflection/*`
 
-**23. Support level: RS11** (M). Depends: 20, 22.
-- [ ] Guided/Light/Independent change what's shown; each change records where it came from
-- [ ] After 3 confirmed starts: one offer. Declining keeps the level. Never automatic
+**23. Support level: RS11** ✅ Done (M). Depends: 20, 22.
+- [x] Guided/Light/Independent change what's shown; each change records where it came from
+- [x] After 3 confirmed starts: one offer. Declining keeps the level. Never automatic
 
-**24. Settings display: RS12** (M). Depends: 9, 20.
-- [ ] Theme, text size (follows phone by default), notifications + test reminder, quiet hours; all survive restart
-- [ ] Help page with FAQ; Support level reachable from here
+**24. Settings display: RS12** ✅ Done (M). Depends: 9, 20.
+- [x] Theme, text size (follows phone by default), notifications + test reminder, quiet hours; all survive restart
+- [x] Help page with FAQ; Support level reachable from here
 
 **25. Privacy, export, delete** ✅ Done (M). Depends: 8, 20.
 - [x] Privacy page says what's stored; consent defaults off

@@ -218,9 +218,18 @@ Details, rules and risks: `tasks/plan.md`
 
 ## Phase 6: Ready for testers
 
-- [ ] **Task 26: Quality pass** (M). Depends: all.
-  - [ ] Design `QA-CHECKLIST.md` done; VoiceOver through the whole flow; reduced motion; small screen
-  - [ ] Cold start under 3 s measured on a release build; upgrade from the first migration tested
+- [ ] **Task 26: Quality pass** (M). Depends: all. *Browser part done 2026-12-08; two parts wait (below).*
+  - [x] Design `QA-CHECKLIST.md` gone through: results in [`qa-checklist.md`](qa-checklist.md); reduced motion; small screen (360 and 390 px)
+  - [ ] VoiceOver through the whole flow (phone only: Checkpoint 5)
+  - [x] Upgrade from the first migration tested (`src/db/__tests__/upgrade-test.ts`)
+  - [ ] Cold start under 3 s measured on a release build (needs a build: waits for your OK, Task 27)
+  - [x] Purchases row hidden (v1.0 sells nothing)
+  - Files: `src/ui/Text.tsx` (`BIG_TEXT_MAX`), `src/features/support/LevelChoice.tsx`, `src/app/cue.tsx`, `(tabs)/settings.tsx`, `scripts/web-test-proxy.js` (`/__frame?w=360`), `src/db/testing/test-db.ts`, `tasks/qa-checklist.md` + tests
+  - Fixed: at 360 px and 200% text, big titles split words ("happene/d?"). Titles, headings and buttons now grow only up to 48 px; the Support level card puts its circle above the words when the screen is narrow for the text size. The cue box was 31 px tall to tap; the whole card now taps into it
+  - Choices made (Claude): 48 px limit (about 3x body text); the phones' own switches are kept though Apple's is 51x31; Purchases hidden, not built
+  - Checked: 836 tests, lint, typecheck. Every screen at 360 and 390 px, Light and Dark, 100% and 200%: nothing past the edge, no split words, contrast passes as drawn, every control named, picked states announced. Breaking the update order on purpose fails 5 upgrade tests; removing the card tap fails its test
+  - Not checked here: start-up time (the splash alone is held 1.5 s of the 3 s budget), keyboard, safe areas, Android back, real VoiceOver and TalkBack
+  - Phone-only checks: tapping inside the cue box still moves the cursor normally (the card around it is now tappable); large text on Outcome, Support level and Resume
 
 - [ ] **Task 27: Brand and release setup** (M). Depends: 26.
   - [x] Splash matches `00_Splash.png`
