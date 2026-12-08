@@ -14,14 +14,25 @@ import { SMOOTH } from "@/ui/corners";
 import { Decorative } from "@/ui/Decorative";
 import { Icon, type IconName } from "@/ui/Icon";
 import { Panel } from "@/ui/Panel";
+import { useDesignScale } from "@/ui/scale";
+import { useScreen } from "@/ui/textSize";
 import { TabScreen } from "@/ui/TabScreen";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
 import { WeekChart } from "@/ui/WeekChart";
 
-// Traced from 10_Reflection.png.
+// Traced from 10_Reflection.png: the curve dips in beside the title and
+// bulges out to full width above the line under it. In design px; 166 tall
+// ends level with the picture beside it, as in the design.
+const CARD_HEIGHT = 166;
+/**
+ * With bigger text the card grows and the words get longer. The curve dips to
+ * 75% of the card's width (the card is 66% of the screen), so the words wrap
+ * before 75% x 66% of the screen, leaving a gap.
+ */
+const CLEAR_OF_CURVE = "17%";
 const LILAC =
-  "M0 34C0 12 14 0 36 0H196C214 0 214 18 206 36C190 64 172 82 192 102C212 112 244 100 258 116C272 132 262 163 236 163H32C12 163 0 148 0 130Z";
+  "M0 34C0 12 14 0 36 0H196C214 0 222 14 216 34C210 54 198 74 200 86C203 98 220 101 244 101C262 101 266 116 266 132C266 152 256 163 236 163H32C12 163 0 148 0 130Z";
 
 const CHIPS = {
   mint: "bg-mint",
@@ -64,6 +75,8 @@ const EMPTY: WeekSummary = { days: [], starts: 0, finished: 0, withoutReminder: 
 
 export default function Reflection() {
   const { colors } = useTheme();
+  const scale = useDesignScale();
+  const { fontScale } = useScreen();
   const [state, retry] = useWeek();
   const [support] = useSupport();
   const t = strings.reflection;
@@ -83,11 +96,24 @@ export default function Reflection() {
             <Path d={LILAC} fill={colors.lilac} />
           </Svg>
         </Decorative>
-        <View className="w-lilac gap-1 py-4 pl-6">
-          <Text heading variant="display-title" color="ink">
+        {/* As tall as the picture beside it, so their bottoms line up, and
+            the words scale with both, so they stay inside the curved edge on
+            any phone width. pr keeps a gap from that edge. With bigger text
+            the card grows past the picture; the words still stay inside. */}
+        <View
+          testID="reflection-card"
+          className="w-lilac justify-center gap-1 py-3 pl-6 pr-3"
+          style={{
+            minHeight: CARD_HEIGHT * scale,
+            paddingRight: fontScale > 1 ? CLEAR_OF_CURVE : undefined,
+          }}
+        >
+          <Text heading variant="display-title" color="ink" scaleBy={scale}>
             {t.title}
           </Text>
-          <Text color="ink">{t.body}</Text>
+          <Text color="ink" scaleBy={scale}>
+            {t.body}
+          </Text>
         </View>
       </View>
       <View className="gap-2 px-1 pt-5">

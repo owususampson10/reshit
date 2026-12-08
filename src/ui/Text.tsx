@@ -57,6 +57,12 @@ type Props = TextProps & {
   color?: keyof typeof COLORS;
   /** Announced as a heading. */
   heading?: boolean;
+  /**
+   * Grows or shrinks the style with something drawn to the screen's width
+   * (useDesignScale), on top of the text size. For words inside a shape that
+   * scales, like Reflection's violet card.
+   */
+  scaleBy?: number;
 };
 
 export function Text({
@@ -65,19 +71,25 @@ export function Text({
   heading,
   className = "",
   style,
+  scaleBy,
   ...rest
 }: Props) {
   // A screen's own cap wins over the big-type limit.
   const cap = rest.maxFontSizeMultiplier ?? growthLimit(variant);
   // A size chosen in Settings replaces the phone's scaling (see textSize).
   const chosen = useChosenTextStyle(variant, cap);
+  const base = chosen ?? type[variant];
+  const sized =
+    scaleBy === undefined
+      ? chosen
+      : { fontSize: base.fontSize * scaleBy, lineHeight: (base.lineHeight ?? 0) * scaleBy || undefined };
   return (
     <NativeText
       accessibilityRole={heading ? "header" : undefined}
       {...rest}
       maxFontSizeMultiplier={cap}
       allowFontScaling={chosen ? false : rest.allowFontScaling}
-      style={chosen ? [chosen, style] : style}
+      style={sized ? [sized, style] : style}
       className={`${VARIANTS[variant]} ${COLORS[color]} ${className}`}
     />
   );

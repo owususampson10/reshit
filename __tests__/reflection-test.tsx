@@ -1,6 +1,7 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { router } from "expo-router";
 import { renderRouter } from "expo-router/testing-library";
+import { Dimensions, StyleSheet } from "react-native";
 
 import { openDb } from "../src/db/client";
 import { createTestDb } from "../src/db/testing/test-db";
@@ -16,6 +17,7 @@ import {
 } from "../src/domain/usecases";
 import { dayName } from "../src/features/reflection/week";
 import { strings } from "../src/strings/en";
+import { type } from "../src/ui/tokens";
 
 // The whole app with the real router and a real database, as in resume-test.
 jest.mock("../src/ui/splash-time", () => ({ SPLASH_MS: 0 }));
@@ -126,4 +128,49 @@ test("a finish this week from an older start isn't called an empty week", async 
   await openReflection();
   expect(screen.getByLabelText("1 finished step")).toBeOnTheScreen();
   expect(screen.queryByText(t.empty)).toBeNull();
+});
+
+// The violet card and the picture beside it scale with the screen width; the
+// words in it must too, or on a narrower phone they spill past the card's
+// curved edge and push its bottom below the picture's (10_Reflection.png).
+describe("the violet card", () => {
+  const phone = (width: number, fontScale = 1) =>
+    jest.spyOn(Dimensions, "get").mockReturnValue({ width, height: 844, scale: 3, fontScale });
+  const size = (text: string) => StyleSheet.flatten(screen.getByText(text).props.style)?.fontSize;
+  afterEach(() => jest.mocked(Dimensions.get).mockRestore());
+
+  test("at the picture's width, the words are the picture's size", async () => {
+    phone(404);
+    await openReflection();
+    expect(size(t.title)).toBe(type["display-title"].fontSize);
+    expect(size(t.body)).toBe(type.body.fontSize);
+  });
+
+  test("on a narrower phone, the words shrink with the card and the picture", async () => {
+    phone(360);
+    await openReflection();
+    expect(size(t.title)).toBeCloseTo((type["display-title"].fontSize * 360) / 404);
+    expect(size(t.body)).toBeCloseTo((type.body.fontSize * 360) / 404);
+  });
+
+  test("the card is as tall as the picture, so their bottoms line up", async () => {
+    phone(360);
+    await openReflection();
+    const card = StyleSheet.flatten(screen.getByTestId("reflection-card").props.style);
+    expect(card.minHeight).toBeCloseTo((166 * 360) / 404);
+  });
+
+  // The shape dips in to 75% of its width beside the title. Bigger text makes
+  // the card taller and the words longer, so they wrap before that dip.
+  test("with bigger text, the words wrap before the curve; at normal size they don't", async () => {
+    phone(393, 1.25);
+    await openReflection();
+    const card = () => StyleSheet.flatten(screen.getByTestId("reflection-card").props.style);
+    expect(card().paddingRight).toBe("17%");
+    screen.unmount();
+    jest.mocked(Dimensions.get).mockRestore();
+    phone(393, 1);
+    await openReflection();
+    expect(card().paddingRight).toBeUndefined();
+  });
 });
