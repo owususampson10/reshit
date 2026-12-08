@@ -8,7 +8,7 @@ import * as schema from "../schema";
 
 // Makes Node's SQLite look like expo-sqlite, so tests run the same Drizzle
 // driver and the same migrations as the phone.
-function fakeExpoClient(sqlite: DatabaseSync) {
+export function fakeExpoClient(sqlite: DatabaseSync) {
   return {
     prepareSync(source: string) {
       const run = (params: SQLInputValue[]) => {
