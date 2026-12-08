@@ -72,7 +72,7 @@ function Row({
   );
 }
 
-// Purchases is in 12_Settings.png but not in v1.0: it must be built or hidden before release.
+// Purchases is in 12_Settings.png but v1.0 sells nothing, so the row is hidden (Task 26).
 export default function Settings() {
   const { preference, setPreference } = useTheme();
   const transition = useTransition();
@@ -143,9 +143,9 @@ export default function Settings() {
           <Row
             icon="trash"
             title={t.delete}
+            last
             onPress={() => router.push("/delete")}
           />
-          <Row icon="cart" title={t.purchases} last />
         </Panel>
         {/* Not in 12_Settings.png. The brief asks for Help with an FAQ. */}
         <Panel>
