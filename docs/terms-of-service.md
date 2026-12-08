@@ -81,7 +81,7 @@ If you are a consumer, you may have rights under the laws of your country that t
 
 ## 16. Governing law and disputes
 
-These terms are governed by the laws of [country or state]. Any dispute will be handled by the courts of [city, country], unless the consumer law where you live gives you the right to bring it in your local courts. Before going to court, please contact us so we can try to resolve it informally.
+These terms are governed by the laws of the Republic of Ghana. Any dispute will be handled by the courts of Kumasi, Ghana, unless the consumer law where you live gives you the right to bring it in your local courts. Before going to court, please contact us so we can try to resolve it informally.
 
 ## 17. Changes to these terms
 
@@ -94,7 +94,8 @@ If any part of these terms can't be enforced, the rest still applies. If we don'
 ## 19. Contact
 
 Sampson Owusu
-[contact email]
+Kumasi, Ghana
+osampson738@gmail.com
 
 ---
 
@@ -117,9 +118,9 @@ Sampson Owusu
 **Left out on purpose**, because Reshit doesn't have them: account rules, suspending accounts, payment and refund terms, AI output terms, user-to-user content or moderation, and an indemnity (Reshit has no shared content or account, so an indemnity has little to cover; your lawyer may still want one).
 
 **Assumptions to confirm:**
-1. **Publisher:** Sampson Owusu, personally (confirmed 2026-12-08). Contact email still needed.
+1. **Publisher:** Sampson Owusu, personally, Kumasi, Ghana; contact osampson738@gmail.com (confirmed 2026-12-08).
 2. **Minimum age:** 13 (confirmed). Google Play's target-audience form must say 13 and over.
-3. **Governing law and courts:** the country where Sampson lives (still to fill in).
+3. **Governing law and courts:** Ghana; courts of Kumasi (confirmed). A Ghanaian lawyer should check that a fixed liability cap and the courts clause hold up under Ghana's law, and whether Ghana's Data Protection Act 2012 (Act 843) asks anything of an app that collects no data.
 4. **Liability cap:** USD 50 (confirmed). Some countries' consumer laws don't allow a cap; section 15 covers that.
 5. **iOS:** if Reshit goes on the App Store, Apple requires certain terms. Either use Apple's standard EULA or add Apple's required terms here.
 

@@ -1,8 +1,9 @@
 # Reshit privacy policy
 
-**DRAFT. Fill in the two [brackets] before publishing.**
+**DRAFT. Fill in the date before publishing.**
 Effective date: [date you publish it]
-Contact: [an email address you read]
+Publisher: Sampson Owusu, Kumasi, Ghana
+Contact: osampson738@gmail.com
 
 Reshit helps you take one real first step on something you are avoiding. This policy says what the app keeps and where.
 
@@ -47,4 +48,4 @@ If this policy changes, the new version will be posted at this address with a ne
 
 ## Contact
 
-Questions: [an email address you read]
+Questions: osampson738@gmail.com
