@@ -235,8 +235,16 @@ Details, rules and risks: `tasks/plan.md`
 
 - [ ] **Task 27: Brand and release setup** (M). Depends: 26.
   - [x] Splash matches `00_Splash.png`
-  - [ ] App icon from the vector logo in `assets/brand`; Expo icon removed
-  - [ ] App IDs and EAS profiles ready. **Building or submitting waits for your separate OK**
-  - [ ] Nunito's licence notice (OFL-1.1) is included in the app
+  - [x] App icon from the vector logo in `assets/brand`; Expo icon removed
+  - [x] App IDs and EAS profiles ready. **Building or submitting waits for your separate OK**
+  - [x] Nunito's licence notice (OFL-1.1) is included in the app
+  - [x] Privacy policy drafted (`docs/privacy-policy.md`); needs a date, a contact email and a web address before Play
+  - Files: `app.json`, `eas.json`, `scripts/make-icons.js`, `assets/images/{icon,android-icon-foreground,android-icon-monochrome,favicon}.png`, `src/app/licences.tsx`, `src/strings/licences.ts`, `src/app/help.tsx`, `docs/privacy-policy.md` + test
+  - Name "Reshit"; app ID `com.reshit.app` (your choice, Android and iOS; it can never change after the first upload). Icons are drawn from `Reshit_Icon.svg` by `node scripts/make-icons.js` (macOS Quick Look, no new tools): a cream 1024 px app icon with no see-through layer, an Android foreground kept inside the safe circle, and a one-colour R for Android 13 themed icons. The Expo starter icons and the blue `#E6F4FE` background are gone
+  - `eas.json`: `preview` makes an APK to install on your Android phone; `production` makes the AAB Play wants. Version numbers are kept by Expo's servers and go up by one on each production build (`appVersionSource: remote`, `autoIncrement`), Expo's recommended setup
+  - `expo-doctor` asked for 3 small package updates (`expo` 58.1.1, `expo-router` 58.0.34, `@expo/ui` 58.1.0); done with `npx expo install --fix`. 20/20 checks pass
+  - Help ends with a Font note and "Read the licence", which opens Licences: Nunito's licence word for word, only re-wrapped for a phone
+  - Checked: 844 tests, lint, typecheck; Help and Licences in the browser at 393 px
+  - Not checked here: the icon on a real Android home screen (round, squircle and themed shapes)
 
 - [ ] **Checkpoint 6:** full acceptance list below passes.

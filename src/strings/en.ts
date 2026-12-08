@@ -267,6 +267,10 @@ export const strings = {
     bar: "Help",
     title: "Help.",
     subtitle: "Short answers to common questions.",
+    fontTitle: "Font",
+    fontNote:
+      "Reshit's text is set in Nunito, © 2014 The Nunito Project Authors, used under the SIL Open Font License 1.1.",
+    licences: "Read the licence",
     // Only what the app does today.
     faq: [
       {
@@ -294,6 +298,9 @@ export const strings = {
         a: "Yes. Settings > Export data shares a copy as JSON or CSV. Settings > Delete all data removes everything from this phone and cancels every reminder.",
       },
     ],
+  },
+  licences: {
+    bar: "Licences",
   },
   notifications: {
     bar: "Notifications",

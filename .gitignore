@@ -48,3 +48,6 @@ example
 /Reshit_Individual_Screens/
 /Reshit_Vector_Logo_Pack/
 /pictures/
+
+# Play upload key (never commit)
+google-service-account*.json

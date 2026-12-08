@@ -345,6 +345,18 @@ describe("Help", () => {
     await press(strings.common.back);
     expect(screen).toHavePathname("/settings");
   });
+
+  // Nunito's licence (SIL OFL 1.1) must ship with the font, where the user can read it.
+  test("names the font's licence and opens its full text", async () => {
+    await open("/help");
+    expect(screen.getByText(h.fontNote)).toBeOnTheScreen();
+    await press(h.licences);
+    expect(screen).toHavePathname("/licences");
+    expect(screen.getByText(/Copyright 2014 The Nunito Project Authors/)).toBeOnTheScreen();
+    expect(screen.getByText(/SIL OPEN FONT LICENSE Version 1\.1/)).toBeOnTheScreen();
+    await press(strings.common.back);
+    expect(screen).toHavePathname("/help");
+  });
 });
 
 describe("Purchases", () => {
