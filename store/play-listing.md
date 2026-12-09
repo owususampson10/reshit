@@ -56,7 +56,7 @@ Reshit is a self-help tool, not medical or psychological advice.
 |---|---|
 | App icon, 512 × 512 | `store/icon-512.png` |
 | Feature graphic, 1024 × 500 | `store/feature-graphic.jpg` |
-| Phone screenshots, 2 to 8 | Take on your Android phone once the test build is installed (Now, What is in the way, Make it doable, If/then plan, Your last 7 days) |
+| Phone screenshots, 2 to 8 (1080 × 1920) | `store/screens/01-now.jpg` to `06-support_level.jpg`, in that order. Made from the design pictures the app was built to match, without the iPhone status bar. Settings is left out: its picture shows a Purchases row the app hides. Remake with `node scripts/make-store-screens.js` |
 
 Remake the icon and banner with `node scripts/make-store-art.js` (on the Mac) if the logo changes.
 
