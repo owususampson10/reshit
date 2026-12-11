@@ -1,7 +1,6 @@
 # Reshit privacy policy
 
-**DRAFT. Fill in the date before publishing.**
-Effective date: [date you publish it]
+Effective date: 11 December 2026
 Publisher: Sampson Owusu, Kumasi, Ghana
 Contact: osampson738@gmail.com
 
