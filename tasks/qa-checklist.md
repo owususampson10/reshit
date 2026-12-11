@@ -18,7 +18,7 @@ How it was checked: the app ran in Chrome inside a frame 360 and 390 px wide (`h
 | 10 | No guilt, backlog, streaks, points, religion, fake progress | **pass**. "No backlog to clear." is the only use of "backlog", and it says the opposite of guilt |
 | 11 | Before and after starting can't both show | **pass**: *I've started* is replaced by *Finish for now* |
 | 12 | No permission asked before reminders are switched on | **pass**: only the Cue switch, the return-message switch and the test reminder ask |
-| 13 | Safe areas, Android back, real devices | **phone** |
+| 13 | Safe areas, Android back, real devices | **pass on Android** (your phone, Expo Go, 2026-12-11): back gesture, ← arrow, keyboard, screen edges, largest font. iPhone: **phone** |
 | 14 | Note approved differences; bump the version only after review | Differences are in `tasks/plan.md`. Version stays 1.0.0 |
 
 Also checked in Task 26:

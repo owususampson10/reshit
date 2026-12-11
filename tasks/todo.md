@@ -246,5 +246,6 @@ Details, rules and risks: `tasks/plan.md`
   - Help ends with a Font note and "Read the licence", which opens Licences: Nunito's licence word for word, only re-wrapped for a phone
   - Checked: 844 tests, lint, typecheck; Help and Licences in the browser at 393 px
   - Not checked here: the icon on a real Android home screen (round, squircle and themed shapes)
+  - Your Android phone, in Expo Go (2026-12-11): back gesture, ← arrow, keyboard, screen edges and largest font size all pass. Test reminder failed inside Expo Go's own notifications code (`setNotificationChannelAsync`: NullPointerException); Reshit caught it and showed "test not sent". Expo limits notifications in Expo Go on Android, so recheck on the preview APK
 
 - [ ] **Checkpoint 6:** full acceptance list below passes.
