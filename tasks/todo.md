@@ -247,5 +247,6 @@ Details, rules and risks: `tasks/plan.md`
   - Checked: 844 tests, lint, typecheck; Help and Licences in the browser at 393 px
   - Not checked here: the icon on a real Android home screen (round, squircle and themed shapes)
   - Your Android phone, in Expo Go (2026-12-11): back gesture, ← arrow, keyboard, screen edges and largest font size all pass. Test reminder failed inside Expo Go's own notifications code (`setNotificationChannelAsync`: NullPointerException); Reshit caught it and showed "test not sent". Expo limits notifications in Expo Go on Android, so recheck on the preview APK
+  - Preview APK (EAS build d93bcf87, versionCode 1) on your Android phone (2026-12-11): home-screen icon, the name "Reshit", splash and start-up, and the test reminder all pass. The reminder failure was Expo Go only
 
 - [ ] **Checkpoint 6:** full acceptance list below passes.
