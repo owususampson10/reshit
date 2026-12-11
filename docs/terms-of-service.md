@@ -1,7 +1,6 @@
 # Reshit Terms of Service
 
-**DRAFT for attorney review. Fill in every [bracket] before publishing.**
-Effective date: [date you publish]
+Effective date: 11 December 2026
 
 These terms are an agreement between you and Sampson Owusu ("we", "us"). They cover the Reshit app ("Reshit" or "the app"). By installing or using Reshit, you agree to them. If you don't agree, please don't use the app.
 
@@ -85,11 +84,11 @@ These terms are governed by the laws of the Republic of Ghana. Any dispute will 
 
 ## 17. Changes to these terms
 
-We may update these terms. If we do, we will post the new version at [web address] with a new effective date, and, for important changes, tell you in the app or the store listing. If you keep using Reshit after a change takes effect, you accept the new terms.
+We may update these terms. If we do, we will post the new version at https://docs.google.com/document/d/e/2PACX-1vRrdbnuc-EaxY3tLojJaPOuiy0EILWS51W1URTLAln7B_GIToGPr5x45WqHPNOcKuObkIOxCgf5g71d/pub with a new effective date, and, for important changes, tell you in the app or the store listing. If you keep using Reshit after a change takes effect, you accept the new terms.
 
 ## 18. General
 
-If any part of these terms can't be enforced, the rest still applies. If we don't enforce a right, we haven't given it up. You may not transfer these terms to anyone else; we may transfer them as part of a sale or reorganisation of the app. These terms, together with the [Privacy Policy](privacy-policy.md), are the whole agreement between you and us about Reshit.
+If any part of these terms can't be enforced, the rest still applies. If we don't enforce a right, we haven't given it up. You may not transfer these terms to anyone else; we may transfer them as part of a sale or reorganisation of the app. These terms, together with the Privacy Policy (https://docs.google.com/document/d/e/2PACX-1vQzcNsQ_1Hhr1L9l6-uXr83PTU1F7UNcPsfgiW-Tiq7FeB1mAhVLut92VxUNZ_8Krmh8wXlRtpaHNVI/pub), are the whole agreement between you and us about Reshit.
 
 ## 19. Contact
 

@@ -48,7 +48,8 @@ Reshit is a self-help tool, not medical or psychological advice.
 **App category:** Productivity
 **Tags (pick up to 5 that Play offers):** Productivity, Habits, To-do list, Planner, Self-improvement
 **Contact email:** osampson738@gmail.com
-**Privacy policy URL:** [link to the published privacy policy]
+**Privacy policy URL:** https://docs.google.com/document/d/e/2PACX-1vQzcNsQ_1Hhr1L9l6-uXr83PTU1F7UNcPsfgiW-Tiq7FeB1mAhVLut92VxUNZ_8Krmh8wXlRtpaHNVI/pub
+**Terms of Service:** https://docs.google.com/document/d/e/2PACX-1vRrdbnuc-EaxY3tLojJaPOuiy0EILWS51W1URTLAln7B_GIToGPr5x45WqHPNOcKuObkIOxCgf5g71d/pub
 
 ## Graphics
 
