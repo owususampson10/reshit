@@ -62,6 +62,7 @@
     "test": "jest --maxWorkers=1",
     "web:test-proxy": "node scripts/web-test-proxy.js"
   },
+  "license": "MIT",
   "private": true,
   "jest": {
     "preset": "jest-expo",

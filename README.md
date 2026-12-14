@@ -116,3 +116,7 @@ The rules for anyone (person or AI) changing this project are in [`AGENTS.md`](A
 ## Privacy
 
 Your tasks, notes and outcomes are stored only on your phone. Reshit sends nothing anywhere, and nothing needs an account. You can export a copy or delete everything from Settings. Android's cloud backup leaves Reshit's data out (some phones may still copy it to a new phone); an iPhone's own backup can include it.
+
+## Licence
+
+MIT, © 2026 Sampson Owusu. See [`LICENSE`](LICENSE).
