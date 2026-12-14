@@ -297,7 +297,7 @@ Guest offline · double tap Start/Outcome · force-quit mid-action · rest path 
 
 ## Needed from you later (blocks release only)
 
-Who owns the code (the `LICENSE` still says Expo) · the real design font, if not Nunito · Apple Developer account ($99/year) and Google Play account · an Android phone · privacy policy, support email, launch countries · name and trademark check for "Reshit". The brief also recommends user interviews and a pilot; those are yours to run.
+~~Who owns the code~~ (MIT under Sampson Owusu, 2026-12-14) · the real design font, if not Nunito · Apple Developer account ($99/year) and Google Play account · an Android phone · privacy policy, support email, launch countries · name and trademark check for "Reshit". The brief also recommends user interviews and a pilot; those are yours to run.
 
 ## How to run it
 
