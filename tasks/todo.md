@@ -258,5 +258,6 @@ Details, rules and risks: `tasks/plan.md`
   - Already right, no change: press-in (0.97, 120 ms, strong ease-out, Reduce Motion), haptics (iPhone only, one per action, never alone), empty Reflection's words, no emoji icons, one main button per screen
   - Open (P3): `CADisableMinimumFrameDurationOnPhone` (120 Hz animations on newer iPhones) isn't in `app.json`; Expo may set it by default. Check on the next iOS build. No buzz when everything is deleted (`animate-expo` suggests a medium one); left as is
   - Checked: 848 tests, lint, typecheck; making `hasAnyDuty` wrong on purpose fails 2 tests. Browser: first-visit banner (Light), Delete (Light and Dark), Export words (Light). Not checked here: Rest and Blocked, 360 px, 200% text, the new banner in Dark
+  - Your phone (2026-12-14): the red Delete button shows
 
 - [ ] **Checkpoint 6:** full acceptance list below passes.
