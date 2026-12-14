@@ -48,6 +48,7 @@ function Screens() {
         <Stack.Screen name="quiet-hours" />
         <Stack.Screen name="notifications" />
         <Stack.Screen name="help" />
+        <Stack.Screen name="licences" />
         <Stack.Screen name="privacy" />
         <Stack.Screen name="export" />
         <Stack.Screen name="delete" />

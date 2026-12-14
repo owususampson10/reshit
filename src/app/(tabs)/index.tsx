@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { View } from "react-native";
 
 import { useDb } from "@/db/provider";
+import { hasAnyDuty } from "@/db/repositories";
 import { lastAction } from "@/domain/usecases";
 import { TaskCard } from "@/features/duty/TaskCard";
 import { useCurrentDuty } from "@/features/duty/useCurrentDuty";
@@ -29,9 +30,19 @@ export default function Now() {
         : null,
     [db, ownerId, duty],
   );
+  const readReturning = useCallback(
+    () => duty !== null || (ownerId ? hasAnyDuty(db, ownerId) : false),
+    [db, ownerId, duty],
+  );
   const [last, setLast] = useState(readLast);
+  const [returning, setReturning] = useState(readReturning);
   // Read again each time Now is shown, as the duty is.
-  useFocusEffect(useCallback(() => setLast(readLast()), [readLast]));
+  useFocusEffect(
+    useCallback(() => {
+      setLast(readLast());
+      setReturning(readReturning());
+    }, [readLast, readReturning]),
+  );
   const [view, refreshView] = useReturnView(duty);
 
   if (ctx && duty && view.kind === "resume") {
@@ -47,8 +58,8 @@ export default function Now() {
     >
       <View className="gap-3 px-1">
         <Banner
-          title={strings.now.welcomeBack}
-          body={strings.now.continue}
+          title={returning ? strings.now.welcomeBack : strings.now.welcomeFirst}
+          body={returning ? strings.now.continue : strings.now.firstBody}
           spark
         />
         <TaskCard

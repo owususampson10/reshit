@@ -20,7 +20,7 @@ Skill used: `agent-skills:planning-and-task-breakdown`
 | 5. Reflection, support, settings | Done (Checkpoint 5 waits for your iPhone review) |
 | 6. Ready for testers | Task 26 started: VoiceOver and the release-build start time wait |
 
-**Next:** Checkpoints 4 and 5 on your iPhone (VoiceOver included), then Task 27. The start time is measured on the first build, with your OK.
+**Next:** Task 27's setup is done. Next: put the privacy policy online, then (with your OK) a `preview` APK build for your Android phone, then the first `production` upload to Play's internal track. Checkpoints 4 and 5 on your iPhone (VoiceOver included) are still open. The start time is measured on the first build.
 
 ## Context
 

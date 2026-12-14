@@ -66,7 +66,7 @@ describe("Text", () => {
 });
 
 describe("Button", () => {
-  test.each(["primary", "secondary", "link"] as const)(
+  test.each(["primary", "secondary", "link", "danger"] as const)(
     "%s is announced as a button and can be pressed",
     async (kind) => {
       const onPress = jest.fn();

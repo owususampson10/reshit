@@ -27,6 +27,9 @@ export const strings = {
   now: {
     welcomeBack: "Welcome back.\nNo backlog to clear.",
     continue: "Continue where you left off.",
+    // Before any task has been added: it isn't a return yet.
+    welcomeFirst: "Welcome.\nNo backlog to clear.",
+    firstBody: "Start with one small thing.",
     yourTask: "Your task",
     lastAction: "Last action",
     nothingYet: "Nothing yet.",
@@ -267,6 +270,10 @@ export const strings = {
     bar: "Help",
     title: "Help.",
     subtitle: "Short answers to common questions.",
+    fontTitle: "Font",
+    fontNote:
+      "Reshit's text is set in Nunito, © 2014 The Nunito Project Authors, used under the SIL Open Font License 1.1.",
+    licences: "Read the licence",
     // Only what the app does today.
     faq: [
       {
@@ -294,6 +301,9 @@ export const strings = {
         a: "Yes. Settings > Export data shares a copy as JSON or CSV. Settings > Delete all data removes everything from this phone and cancels every reminder.",
       },
     ],
+  },
+  licences: {
+    bar: "Licences",
   },
   notifications: {
     bar: "Notifications",
@@ -387,11 +397,11 @@ export const strings = {
       },
       {
         q: "CSV",
-        a: "Opens in a spreadsheet, one row per attempt. Times are in UTC, except the cue time, which is your phone's own time.",
+        a: "Opens in a spreadsheet, one row per attempt. Times use world time (UTC), except the cue time, which is your phone's own time.",
       },
     ],
     leftOut:
-      "Half-typed text and this phone's reminder ids aren't included. The file is removed from the phone once it has been shared.",
+      "Half-typed text and the phone's internal reminder codes aren't included. The file is removed from the phone once it has been shared.",
     shareJson: "Share as JSON",
     shareCsv: "Share as CSV",
     unavailable: "Sharing isn't available on this phone.",

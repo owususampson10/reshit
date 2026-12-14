@@ -84,6 +84,51 @@ test("starting creates the guest and opens Now", async () => {
   expect(created.db.select().from(supportPref).all()).toHaveLength(1);
 });
 
+describe("the Now banner", () => {
+  const BACK = "Welcome back.\nNo backlog to clear.";
+  const FIRST = "Welcome.\nNo backlog to clear.";
+
+  test("a first visit isn't greeted as a return", async () => {
+    await openAsGuest();
+    expect(screen.getByText(FIRST)).toBeOnTheScreen();
+    expect(screen.getByText("Start with one small thing.")).toBeOnTheScreen();
+    expect(screen.queryByText(BACK)).toBeNull();
+    expect(screen.queryByText("Continue where you left off.")).toBeNull();
+  });
+
+  test("once a task has been added, it says welcome back", async () => {
+    await addTask("Prepare client report");
+    await press("button", "Save");
+    expect(await screen.findByText(BACK)).toBeOnTheScreen();
+    expect(screen.getByText("Continue where you left off.")).toBeOnTheScreen();
+  });
+
+  test("a finished task still counts, so an empty Now says welcome back", async () => {
+    const now = "2026-12-01T10:00:00.000Z";
+    created.db
+      .insert(supportPref)
+      .values({ id: "s", ownerId: "me", createdAt: now, updatedAt: now })
+      .run();
+    created.db
+      .insert(responsibility)
+      .values({
+        id: "r",
+        ownerId: "me",
+        createdAt: now,
+        updatedAt: now,
+        title: "Old task",
+        status: "archived",
+        archivedAt: now,
+      })
+      .run();
+    await open();
+    expect(
+      await screen.findByText("What have you been putting off?"),
+    ).toBeOnTheScreen();
+    expect(screen.getByText(BACK)).toBeOnTheScreen();
+  });
+});
+
 test("there's no way back to Welcome after starting", async () => {
   await openAsGuest();
   expect(testRouter.canGoBack()).toBe(false);

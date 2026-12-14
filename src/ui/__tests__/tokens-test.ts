@@ -44,7 +44,7 @@ describe.each(THEMES)("%s contrast", (theme) => {
     // Too faint for tinted panels: use text-muted there.
     ["text-subtle", PLAIN],
     ["tab-inactive", PLAIN],
-    ["on-primary", ["primary", "primary-pressed"]],
+    ["on-primary", ["primary", "primary-pressed", "danger", "danger-pressed"]],
   ])("%s text is readable (4.5:1)", (text, backgrounds) => {
     for (const background of backgrounds) {
       expect(contrast(c[text], c[background])).toBeGreaterThanOrEqual(4.5);

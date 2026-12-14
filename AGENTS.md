@@ -68,6 +68,14 @@ After each task is built, and before it is ticked off, invoke every agent skill 
 | Release: store builds, OTA updates, CI | `eas-app-stores`, `eas-update`, `eas-workflows` (paid EAS steps wait for the user's OK) |
 
   Not used here: `expo-app-clip`, `expo-brownfield`, `expo-dom`, `expo-web-to-native`, `expo-module`, `eas-hosting`.
+- Design skills (user's choice 2026-12-14, installed globally): invoke these too, so the UI doesn't look AI-generated. They polish what the pictures leave open (spacing rhythm, empty/loading/error states, copy, contrast, motion feel). They never override a picture: if a skill's advice disagrees with a `Reshit_Individual_Screens/*.png`, the picture wins; tell the user.
+
+| Task touches | Design skills |
+|---|---|
+| Screens or components | `impeccable`, `ui-ux-pro-max`, `no-ai-design-slop` |
+| Motion, gestures, press feedback, haptics | `animate-expo` (alongside `expo-animation`) |
+
+  Installed with them but not used here: `design`, `brand`, `design-system`, `ui-styling` (shadcn/web), `slides`, `banner-design`.
 - End every task report with a `Skills:` line: which agent and Expo skills ran, what they found, what was fixed.
 - Claude tests in the browser itself (see `tasks/plan.md`, rule 5). Never ask the user for screenshots; they cost the user tokens. Ask for a one-word reply only when a phone is the only way to know.
 

@@ -210,6 +210,9 @@ describe("Delete all data", () => {
     await open("/delete");
     await press(t.delete);
     expect(screen.getByText(t.confirmTitle)).toBeOnTheScreen();
+    // The one button that destroys data doesn't wear the encouraging green.
+    expect(screen.getByRole("button", { name: t.confirm }).props.className).toContain("bg-danger");
+    expect(screen.getByRole("button", { name: t.confirm }).props.className).not.toContain("bg-primary");
     await press(t.keep);
     expect(screen.queryByText(t.confirmTitle)).toBeNull();
     expect(count("responsibility")).toBe(1);

@@ -2,6 +2,19 @@
 
 **Start the work that matters.**
 
+![Reshit: start the work that matters](store/feature-graphic.jpg)
+
+<p align="center">
+  <img src="store/screens/01-now.jpg" width="250" alt="Now: one task that matters, right now">
+  <img src="store/screens/02-barrier.jpg" width="250" alt="Say what is in the way">
+  <img src="store/screens/03-first_action.jpg" width="250" alt="Pick one small first step">
+</p>
+<p align="center">
+  <img src="store/screens/04-cue.jpg" width="250" alt="Plan a cue">
+  <img src="store/screens/05-reflection.jpg" width="250" alt="Reflection on the last 7 days">
+  <img src="store/screens/06-support_level.jpg" width="250" alt="Choose your support level">
+</p>
+
 Reshit is a gentle rescue for the moment you are avoiding a task. You name the one thing you have been putting off, say what is in the way, choose one small first step, and start. Then you record honestly what happened.
 
 There are no streaks, scores or guilt. Everything stays on your phone: no account, no server, and no internet needed.

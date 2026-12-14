@@ -45,7 +45,7 @@ export default function Delete() {
             <Text heading variant="heading" color="ink">
               {t.confirmTitle}
             </Text>
-            <Button label={t.confirm} onPress={deleteAll} />
+            <Button kind="danger" label={t.confirm} onPress={deleteAll} />
             <Button kind="link" label={t.keep} onPress={() => setAsking(false)} />
           </Panel>
         ) : (

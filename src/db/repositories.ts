@@ -149,6 +149,18 @@ export function findCurrentDuty(
     .get();
 }
 
+/** True once the owner has ever added a task, finished or not. */
+export function hasAnyDuty(tx: Tx | Database, ownerId: string): boolean {
+  return (
+    tx
+      .select({ id: responsibility.id })
+      .from(responsibility)
+      .where(eq(responsibility.ownerId, ownerId))
+      .limit(1)
+      .get() !== undefined
+  );
+}
+
 export function insertDuty(w: WriteContext, fields: Fields<Duty>): Duty {
   const record: Duty = { ...newRecord(w), ...fields };
   w.tx.insert(responsibility).values(record).run();

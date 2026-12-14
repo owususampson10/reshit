@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "reshit",
+    "name": "Reshit",
     "slug": "reshit",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,13 +8,14 @@
     "scheme": "reshit",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/images/icon.png",
+      "bundleIdentifier": "com.reshit.app"
     },
     "android": {
+      "package": "com.reshit.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FEF5F1",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
@@ -50,6 +51,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "2fb607f1-921e-45c0-8152-a1afe35f67ef"
+      }
+    },
+    "owner": "osampson078"
   }
 }
