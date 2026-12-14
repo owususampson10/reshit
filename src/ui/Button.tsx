@@ -13,6 +13,14 @@ const KINDS = {
     color: "on-primary",
     underline: "",
   },
+  /** Only for the one tap that destroys data, so it never looks like the safe choice. */
+  danger: {
+    box: "rounded-lg bg-danger active:bg-danger-pressed",
+    height: "min-h-button py-2",
+    variant: "button",
+    color: "on-primary",
+    underline: "",
+  },
   secondary: {
     box: "rounded-md bg-primary-tint-strong active:bg-primary-tint",
     height: "min-h-button-secondary py-2",

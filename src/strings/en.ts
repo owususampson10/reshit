@@ -27,6 +27,9 @@ export const strings = {
   now: {
     welcomeBack: "Welcome back.\nNo backlog to clear.",
     continue: "Continue where you left off.",
+    // Before any task has been added: it isn't a return yet.
+    welcomeFirst: "Welcome.\nNo backlog to clear.",
+    firstBody: "Start with one small thing.",
     yourTask: "Your task",
     lastAction: "Last action",
     nothingYet: "Nothing yet.",
@@ -394,11 +397,11 @@ export const strings = {
       },
       {
         q: "CSV",
-        a: "Opens in a spreadsheet, one row per attempt. Times are in UTC, except the cue time, which is your phone's own time.",
+        a: "Opens in a spreadsheet, one row per attempt. Times use world time (UTC), except the cue time, which is your phone's own time.",
       },
     ],
     leftOut:
-      "Half-typed text and this phone's reminder ids aren't included. The file is removed from the phone once it has been shared.",
+      "Half-typed text and the phone's internal reminder codes aren't included. The file is removed from the phone once it has been shared.",
     shareJson: "Share as JSON",
     shareCsv: "Share as CSV",
     unavailable: "Sharing isn't available on this phone.",

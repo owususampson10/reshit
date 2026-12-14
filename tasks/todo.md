@@ -250,4 +250,13 @@ Details, rules and risks: `tasks/plan.md`
   - Preview APK (EAS build d93bcf87, versionCode 1) on your Android phone (2026-12-11): home-screen icon, the name "Reshit", splash and start-up, and the test reminder all pass. The reminder failure was Expo Go only
   - First Play build (EAS build e23c71a4, production AAB, versionCode 2) finished 2026-12-11. First upload to Play's Internal testing is done by hand in Play Console
 
+- [x] **Task 28: Design pass with the design skills** (S). 2026-12-14. Skills: `impeccable`, `ui-ux-pro-max`, `no-ai-design-slop`, `animate-expo`. Pictured screens left as drawn; looked at screens with no picture (Privacy, Export, Delete, Help, Notifications, Quiet hours) and states the pictures don't draw (first visit, empty Reflection), at 404 px in Light; Delete also in Dark
+  - Fixed (P1): a brand-new user saw "Welcome back… Continue where you left off." Before any task has ever been added, the banner now says "Welcome. / No backlog to clear." and "Start with one small thing." (`hasAnyDuty` in `src/db/repositories.ts`). A finished task still counts, so a returning user keeps the picture's words
+  - Fixed (P1): "Yes, delete everything" wore the encouraging green. New `danger` colour (Light `#B42318`, Dark `#C4301F`; white text 6.57:1 and 5.54:1; shape 3.38:1 on the dark screen) and a `danger` button kind, used only there. Your choice; no picture shows it
+  - Fixed (P2): Export's words made plain: "Times use world time (UTC)…" and "the phone's internal reminder codes" (not "reminder settings": cue times *are* exported)
+  - Kept by your choice: the 180 ms tab fade (`animate-expo` prefers none for tabs)
+  - Already right, no change: press-in (0.97, 120 ms, strong ease-out, Reduce Motion), haptics (iPhone only, one per action, never alone), empty Reflection's words, no emoji icons, one main button per screen
+  - Open (P3): `CADisableMinimumFrameDurationOnPhone` (120 Hz animations on newer iPhones) isn't in `app.json`; Expo may set it by default. Check on the next iOS build. No buzz when everything is deleted (`animate-expo` suggests a medium one); left as is
+  - Checked: 848 tests, lint, typecheck; making `hasAnyDuty` wrong on purpose fails 2 tests. Browser: first-visit banner (Light), Delete (Light and Dark), Export words (Light). Not checked here: Rest and Blocked, 360 px, 200% text, the new banner in Dark
+
 - [ ] **Checkpoint 6:** full acceptance list below passes.
